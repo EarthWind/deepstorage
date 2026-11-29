@@ -169,7 +169,7 @@ Pangu 是阿里统一存储底座（支撑 EBS、OSS、NAS、PolarDB、MaxComput
 - **作者/机构**：Yiduo Wang、Cheng Li 等 10 人，中国科学技术大学 + 百度（中国）有限公司（百度官方发文确认为百度沧海·文件存储 CFS 的论文）
 - **会议与年份**：ACM EuroSys 2023
 - **论文链接**：<https://dl.acm.org/doi/10.1145/3552326.3587443>（百度官方解读：<https://cloud.baidu.com/article/320331>）
-- **逐节精读**：[cfs-eurosys2023.md](cfs-eurosys2023.md)
+- **逐节精读**：[cfs-eurosys2023/deep-read.md](cfs-eurosys2023/deep-read.md)
 
 ### 解决的问题
 

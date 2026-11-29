@@ -15,7 +15,7 @@
 > - [InfiniFS（FAST 2022）精读](infinifs-fast2022/deep-read.md)：同一作者（Wenhao Lv）的前作，HMFS 沿用其按目录分区方案，并把它作为基线。
 > - [SingularFS（ATC 2023）精读](singularfs-atc2023.md)：同组（Hao Guo）的前作，同样在 PM 上做无日志元数据更新，是 HMFS 最强的基线。
 > - [MesaFS（EuroSys 2026）精读](mesafs-eurosys2026.md)：同组同期工作，把同样的思路用在 NVMe SSD 上（目录间哈希 + 目录内 WO-HTree，父目录延迟持久化）。
-> - [Mantle（SOSP 2025）精读](mantle-sosp2025.md)、[CFS（EuroSys 2023）精读](cfs-eurosys2023.md)：同样讨论"目录语义 / 元数据拆分"，但关注点在分区与协调，而不是单机存储引擎。
+> - [Mantle（SOSP 2025）精读](mantle-sosp2025.md)、[CFS（EuroSys 2023）精读](cfs-eurosys2023/deep-read.md)：同样讨论"目录语义 / 元数据拆分"，但关注点在分区与协调，而不是单机存储引擎。
 
 ## 目录
 
@@ -602,7 +602,7 @@ HMFS 的定位：无序索引 + 每目录链表，同时获得 O(1) 查找和快
 | **HMFS** | PM 哈希表（DASH） | 目录内链表（child_ptr / sibling_ptr） | 8/16 字节原子写 + 有序写，按需恢复 | 按目录，多台服务器 | 单机存储引擎 |
 | [SingularFS](singularfs-atc2023.md) | PM 有序树（P-Masstree） | 有序范围扫描 | 无日志有序更新 + 时间戳，锁持久化在 PM | 单台服务器，NUMA 间/内混合分区 | 单机存储引擎 + NUMA |
 | [InfiniFS](infinifs-fast2022/deep-read.md) | RocksDB（有序 LSM） | 范围查询 | RocksDB 事务 + 跨服务器 2PC | 按目录（访问 / 内容元数据分离） | 分区与路径解析 |
-| [CFS](cfs-eurosys2023.md) | TafDB（有序，范围分区）+ FileStore（RocksDB） | 范围查询 | 单分片原语，跨层不做 2PC | 范围 + 哈希两种存储 | 临界区裁剪 |
+| [CFS](cfs-eurosys2023/deep-read.md) | TafDB（有序，范围分区）+ FileStore（RocksDB） | 范围查询 | 单分片原语，跨层不做 2PC | 范围 + 哈希两种存储 | 临界区裁剪 |
 | [Mantle](mantle-sosp2025.md) | TafDB + IndexNode 内存表 | TafDB 范围查询 | 数据库事务 + delta 记录 | 共享 TafDB + 每命名空间 IndexNode | 对象存储的路径解析与目录竞争 |
 | [FalconFS](falconfs-nsdi2026.md) | PostgreSQL（B-link 树） | 数据库查询 | 数据库事务 + 请求合并 | 文件名哈希 + 全量复制目录树 | AI 负载的无状态客户端 |
 | [3FS](3fs-fireflyer-sc2024.md) | FoundationDB（有序 KV） | 范围查询 | FoundationDB 事务 | 无状态元数据服务 | 工业实现 |
@@ -697,7 +697,7 @@ flowchart TB
 - Se Kwon Lee et al. *RECIPE: Converting Concurrent DRAM Indexes to Persistent-Memory Indexes*（P-Masstree）. ACM SOSP 2019.
 - Anuj Kalia, Michael Kaminsky, David G. Andersen. *Datacenter RPCs Can Be General and Fast*（eRPC）. USENIX NSDI 2019.
 - Anuj Kalia, David Andersen, Michael Kaminsky. *Challenges and Solutions for Fast Remote Persistent Memory Access*. ACM SoCC 2020.
-- Yiduo Wang et al. *CFS: Scaling Metadata Service for Distributed File System via Pruned Scope of Critical Sections*. ACM EuroSys 2023.（本仓库精读：[cfs-eurosys2023.md](cfs-eurosys2023.md)）
+- Yiduo Wang et al. *CFS: Scaling Metadata Service for Distributed File System via Pruned Scope of Critical Sections*. ACM EuroSys 2023.（本仓库精读：[cfs-eurosys2023/deep-read.md](cfs-eurosys2023/deep-read.md)）
 - Jian Xu, Steven Swanson. *NOVA: A Log-Structured File System for Hybrid Volatile/Non-Volatile Main Memories*. USENIX FAST 2016.
 - Swapnil Patil, Garth Gibson. *Scale and Concurrency of GIGA+: File System Directories with Millions of Files*. USENIX FAST 2011.
-- 本仓库相关：[元数据扩展性综述](metadata-scalability.md)、[InfiniFS 精读](infinifs-fast2022/deep-read.md)、[SingularFS 精读](singularfs-atc2023.md)、[CFS 精读](cfs-eurosys2023.md)、[Mantle 精读](mantle-sosp2025.md)、[FalconFS 精读](falconfs-nsdi2026.md)、[3FS 精读](3fs-fireflyer-sc2024.md)
+- 本仓库相关：[元数据扩展性综述](metadata-scalability.md)、[InfiniFS 精读](infinifs-fast2022/deep-read.md)、[SingularFS 精读](singularfs-atc2023.md)、[CFS 精读](cfs-eurosys2023/deep-read.md)、[Mantle 精读](mantle-sosp2025.md)、[FalconFS 精读](falconfs-nsdi2026.md)、[3FS 精读](3fs-fireflyer-sc2024.md)

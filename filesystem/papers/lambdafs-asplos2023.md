@@ -12,7 +12,7 @@
 >
 > 相关文档：
 > - [元数据扩展性综述 §2.5](metadata-scalability.md#25-λfs-a-scalable-and-elastic-distributed-file-system-metadata-service-using-serverless-functionsasplos-2023)：本文的简述版。
-> - [CFS（EuroSys 2023）精读](cfs-eurosys2023.md)：同样以 HopsFS 为基线，但路线相反，CFS 去掉代理层，λFS 把代理层做成弹性缓存。
+> - [CFS（EuroSys 2023）精读](cfs-eurosys2023/deep-read.md)：同样以 HopsFS 为基线，但路线相反，CFS 去掉代理层，λFS 把代理层做成弹性缓存。
 > - [InfiniFS（FAST 2022）精读](infinifs-fast2022/deep-read.md)：λFS 论文中的对比对象之一，固定规模的元数据集群。
 > - [Tectonic（FAST 2021）精读](tectonic-fast2021/deep-read.md)：同属"无状态元数据层 + 分片事务存储"的分离式架构。
 > - [FileScale（SoCC 2023）精读](filescale-socc2023.md)：同样在数据库之上加缓存，但用前缀独占的写回缓存，写也能接近单机 HDFS。
@@ -98,7 +98,7 @@ flowchart LR
 1. **无状态 NameNode 意味着每个操作都要访问 NDB**。HopsFS 的性能上限就是 NDB 的能力；计算层（NameNode）和存储层（NDB）物理上分离，逻辑上却必须一起配置，任何一层成为瓶颈都会拖垮整体。HopsFS 论文报告需要多达 60 个 NameNode 和 12 台 NDB 服务器才能显著超过原版 HDFS（论文 §1 引 [51]）。
 2. **缺乏弹性**。IndexFS、InfiniFS、HopsFS 都要管理员凭经验静态配置集群规模：按峰值配置，低负载时资源闲置；按平均需求配置，负载超出时性能下降。真实 MDS 负载是突发的（论文引 [35, 55, 60]），离线也很难确定合适的规模（引 [27, 58]）。
 
-**解读**：λFS 明确声明"不解决 HopsFS 已经解决的问题"（论文 §2），沿用同样的计算存储分离架构和 DAL。它针对的是第二层问题：计算层如何既缓存又弹性。这与 [CFS](cfs-eurosys2023.md) 针对 HopsFS 的锁开销正好是两个正交方向。
+**解读**：λFS 明确声明"不解决 HopsFS 已经解决的问题"（论文 §2），沿用同样的计算存储分离架构和 DAL。它针对的是第二层问题：计算层如何既缓存又弹性。这与 [CFS](cfs-eurosys2023/deep-read.md) 针对 HopsFS 的锁开销正好是两个正交方向。
 
 ---
 
@@ -760,7 +760,7 @@ xychart-beta
 | 系统 | 元数据层是否有状态 | 弹性 | 一致性 | 与 λFS 的关系 |
 |------|-------------------|------|--------|--------------|
 | HopsFS（FAST 2017） | 无状态代理 | 静态 | NDB 行锁 + 事务 | λFS 的基础系统 |
-| [CFS](cfs-eurosys2023.md)（EuroSys 2023） | **去掉代理层**，客户端直接访问 TafDB | 依赖底层 KV | 单分片原语 + 裁剪临界区 | 同样以 HopsFS 为基线；CFS 攻锁开销，λFS 攻弹性和缓存，正交 |
+| [CFS](cfs-eurosys2023/deep-read.md)（EuroSys 2023） | **去掉代理层**，客户端直接访问 TafDB | 依赖底层 KV | 单分片原语 + 裁剪临界区 | 同样以 HopsFS 为基线；CFS 攻锁开销，λFS 攻弹性和缓存，正交 |
 | [InfiniFS](infinifs-fast2022/deep-read.md)（FAST 2022） | 有状态 MDS | 静态 | 本地事务 + 跨服务器 2PC | λFS 论文点名的"固定集群"代表 |
 | [Tectonic](tectonic-fast2021/deep-read.md)（FAST 2021） | 无状态元数据服务 | 改路由即可扩缩 | ZippyDB 单分片事务 | 同属"计算无状态 + 状态下沉到 KV"的分离式架构 |
 | [SingularFS](singularfs-atc2023.md)（ATC 2023） | 单台元数据服务器 | 无 | 无日志操作 + 层级并发控制 | 路线相反：单机做到极致，不需要弹性 |
@@ -858,4 +858,4 @@ flowchart TB
 - Liang Wang et al. *Peeking Behind the Curtains of Serverless Platforms*. USENIX ATC 2018.
 - Sadjad Fouladi et al. *Encoding, Fast and Slow: Low-Latency Video Processing Using Thousands of Tiny Threads*. USENIX NSDI 2017.
 - Kai Li, Paul Hudak. *Memory Coherence in Shared Virtual Memory Systems*. ACM TOCS 7(4), 1989.
-- 本仓库相关：[元数据扩展性综述](metadata-scalability.md)、[CFS 精读](cfs-eurosys2023.md)、[InfiniFS 精读](infinifs-fast2022/deep-read.md)、[SingularFS 精读](singularfs-atc2023.md)、[Tectonic 精读](tectonic-fast2021/deep-read.md)、[3FS 精读](3fs-fireflyer-sc2024.md)、[FalconFS 精读](falconfs-nsdi2026.md)
+- 本仓库相关：[元数据扩展性综述](metadata-scalability.md)、[CFS 精读](cfs-eurosys2023/deep-read.md)、[InfiniFS 精读](infinifs-fast2022/deep-read.md)、[SingularFS 精读](singularfs-atc2023.md)、[Tectonic 精读](tectonic-fast2021/deep-read.md)、[3FS 精读](3fs-fireflyer-sc2024.md)、[FalconFS 精读](falconfs-nsdi2026.md)

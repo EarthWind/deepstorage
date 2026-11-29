@@ -15,7 +15,7 @@
 > - [Assise（OSDI 2020）精读](assise-osdi2020.md)：同为 Optane + RDMA 时代的 DFS，但把 NVM 放在客户端本地，并把 Octopus 当作主要对比对象。
 > - [LineFS（SOSP 2021）精读](linefs-sosp2021.md)：把 PM DFS 的后台工作卸载到 SmartNIC，相关工作中把 Octopus 列为"PM 优化的客户端-服务器 DFS"。
 > - [SingularFS（ATC 2023）精读](singularfs-atc2023.md)：同一研究组在 PM 上做单机元数据服务，延续了"少日志、少往返"的思路。
-> - [CFS（EuroSys 2023）精读](cfs-eurosys2023.md)、[MesaFS（EuroSys 2026）精读](mesafs-eurosys2026.md)：用分布式事务或有序更新解决跨服务器元数据一致性的其他做法。
+> - [CFS（EuroSys 2023）精读](cfs-eurosys2023/deep-read.md)、[MesaFS（EuroSys 2026）精读](mesafs-eurosys2026.md)：用分布式事务或有序更新解决跨服务器元数据一致性的其他做法。
 
 ## 目录
 
@@ -700,7 +700,7 @@ Octopus+ 在**没有客户端缓存**的情况下仍取得全场最低延迟。M
 | [Assise](assise-osdi2020.md)（OSDI'20） | 客户端本地 NVM 缓存 + 热副本 | 层级租约，集群管理器 | CC-NVM：操作日志 + 租约，线性一致 | `fsync` 时 RDMA 链式复制 | Optane + RDMA |
 | [LineFS](linefs-sosp2021.md)（SOSP'21） | 同 Assise | 同 Assise | 同 Assise | 复制与发布卸载到 SmartNIC 流水线 | Optane + BlueField |
 | [SingularFS](singularfs-atc2023.md)（ATC'23） | 单机 PM | 单机 PM 上的混合索引 | 单机内的无日志元数据更新 | 不涉及 | Optane |
-| [CFS](cfs-eurosys2023.md)（EuroSys'23） | 对象存储 | TafDB 分片，属性与 dentry 拆分 | 单分片原语，去掉大部分分布式事务 | 底层数据库复制 | 通用硬件 |
+| [CFS](cfs-eurosys2023/deep-read.md)（EuroSys'23） | 对象存储 | TafDB 分片，属性与 dentry 拆分 | 单分片原语，去掉大部分分布式事务 | 底层数据库复制 | 通用硬件 |
 | [MesaFS](mesafs-eurosys2026.md)（EuroSys'26） | 分布式存储 | 分布式元数据服务 | 按不变量排序的有序更新，避免日志双写 | 元数据服务复制 | 通用硬件 |
 | [DAOS](daos-scfa2020.md)（SCFA'20） | 服务器 PM（元数据）+ NVMe（数据） | 对象模型 | 分布式事务 | 复制 / EC | Optane + NVMe + RDMA |
 

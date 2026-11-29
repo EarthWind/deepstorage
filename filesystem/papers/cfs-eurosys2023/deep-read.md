@@ -4,13 +4,15 @@
 >
 > 机构：中国科学技术大学、百度（中国）有限公司、安徽省高性能计算重点实验室。通讯作者 Cheng Li（李诚）。
 >
-> 链接：<https://dl.acm.org/doi/10.1145/3552326.3587443>（开放获取，CC BY 4.0）
+> 链接：<https://dl.acm.org/doi/10.1145/3552326.3587443>（开放获取，CC BY 4.0；本地副本：[eurosys23-wang.pdf](eurosys23-wang.pdf)）
 >
-> 精读日期：2026-11-22。文中**数字、表格与机制描述均摘自论文原文**（标注所在章节）；标注"解读"的段落是本文作者的分析与推论，不是论文原话。
+> 精读日期：2026-11-22；2026-11-29 对照 PDF 复核并修正。文中**数字、表格与机制描述均摘自论文原文**（标注所在章节）；标注"解读"的段落是本文作者的分析与推论，不是论文原话。
+>
+> 图解：文中 8 张 paper-figure 风格图解由 Codex CLI 内置 imagegen 依据 `prompts/*.json` 生成，放在对应章节；总索引见[附录：图解索引](#附录图解索引)，只看图的快速版见[图解](README.md)，故事版见[storytelling.html](storytelling.html)。
 >
 > 注意区分：本文的 CFS 是**百度智能云文件存储 CFS**，不是京东的 ChubaoFS（SIGMOD 2019 论文也叫 "CFS"，现名 CubeFS）。
 >
-> 相关文档：[元数据扩展性综述中的 CFS 小节](metadata-scalability.md#23-cfs-scaling-metadata-service-for-distributed-file-system-via-pruned-scope-of-critical-sectionseurosys-2023)、[工业界生产系统中的 Baidu CFS 小节](industry-production-systems.md#5-baidu-cfseurosys-2023)、[InfiniFS（FAST 2022）精读](infinifs-fast2022/deep-read.md)（CFS 的主要对比对象）、[Tectonic（FAST 2021）精读](tectonic-fast2021/deep-read.md)、[λFS（ASPLOS '23）精读](lambdafs-asplos2023.md)（同以 HopsFS 为基线，方向正交：λFS 给代理层加弹性缓存，CFS 去掉代理层）。
+> 相关文档：[元数据扩展性综述中的 CFS 小节](../metadata-scalability.md#23-cfs-scaling-metadata-service-for-distributed-file-system-via-pruned-scope-of-critical-sectionseurosys-2023)、[工业界生产系统中的 Baidu CFS 小节](../industry-production-systems.md#5-baidu-cfseurosys-2023)、[InfiniFS（FAST 2022）精读](../infinifs-fast2022/deep-read.md)（CFS 的主要对比对象）、[Tectonic（FAST 2021）精读](../tectonic-fast2021/deep-read.md)、[λFS（ASPLOS '23）精读](../lambdafs-asplos2023.md)（同以 HopsFS 为基线，方向正交：λFS 给代理层加弹性缓存，CFS 去掉代理层）。
 
 ## 目录
 
@@ -26,10 +28,15 @@
 - [9. 评估](#9-评估)
 - [10. 与相关工作的对比](#10-与相关工作的对比)
 - [11. 整体总结](#11-整体总结)
+- [附录：图解索引](#附录图解索引)
 
 ---
 
 ## 0. 一页速览
+
+![图解：封面](00-cover.png)
+
+> **图解**：三处锁代价（跨分片事务、单分片内排队、代理层多一跳）各对应一项裁剪临界区的技术。
 
 **一句话**：CFS 是百度智能云的全 POSIX 兼容分布式文件系统。它认为元数据扩展的瓶颈是**为保证原子性和隔离性而加的锁**，于是从三处裁剪临界区：把**文件属性**从数据库层剥离到数据存储层 FileStore（按 inode id 哈希），让剩下的**命名空间层级**在数据库 TafDB 里按父目录 id 范围分区、父目录属性与子项落在同一分片，从而消除跨分片事务；用**单分片原子原语**把一个元数据请求的"检查 + 读 + 写"压成一条命令，并用 **delta apply / last-writer-wins** 把并发修改父目录属性的"伪冲突"移出临界区；最后**砍掉元数据代理层**，由客户端库直接路由请求。
 
@@ -108,6 +115,10 @@ sequenceDiagram
 锁从第 ② 步一直持有到第 ⑤ 步，**整个事务的生命周期就是临界区**。
 
 ### 1.4 锁开销实测（§2.2，图 4）
+
+![图解：锁是瓶颈](02-lock-bottleneck.png)
+
+> **图解**：左：HopsFS 一次 create 的临界区覆盖整个事务；右：锁开销占比随竞争率从 52.91% 升到 93.86%；底：两种分区方式都躲不开锁。
 
 作者用 3 个数据库实例的小规模 HopsFS，3–48 个并发客户端执行 create，并用"客户端访问同一目录的概率"模拟竞争率：
 
@@ -206,6 +217,10 @@ flowchart TB
 
 ## 4. 总体架构
 
+![图解：架构总览](01-architecture.png)
+
+> **图解**：ClientLib 缓存分区信息，直接走三条路径：FileStore、TafDB、Renamer；没有元数据代理层。
+
 ### 4.1 四个组件（§3.2，图 5）
 
 ```mermaid
@@ -269,6 +284,10 @@ ClientLib 挂在 VFS 下，把用户态 POSIX 调用编排成 CFS 内部操作�
 
 ## 5. 分层元数据组织与分区
 
+![图解：分层元数据组织](03-tiered-metadata.png)
+
+> **图解**：目录结构进 TafDB 单表并按 kID 范围分区，父目录属性与子项同分片；文件属性进 FileStore 并按 inode id 哈希。
+
 ### 5.1 TafDB 中的单张 inode_table（§4.1，图 6）
 
 除文件属性以外的全部元数据放在 TafDB 的一张大表 `inode_table` 中。与 HopsFS、ADLS 用多张表不同，单表设计避免了 create 这类"还要改父目录"的操作维护跨表一致性。
@@ -278,7 +297,7 @@ ClientLib 挂在 VFS 下，把用户态 POSIX 调用编排成 CFS 内部操作�
 | 记录类型 | kID | kStr | 主要字段 |
 |----------|-----|------|----------|
 | 目录或文件的 **inode id 记录** | 父目录 inode id | 自己的名字 | id、type 等 |
-| 目录的 **属性记录** | 目录自己的 inode id | 保留关键字 `"/_ATTR"` | type、children、links、size、time、权限等 |
+| 目录的 **属性记录** | 目录自己的 inode id | 保留关键字 `"/_ATTR"` | children、links、size、time、权限等（图 6 的 `/_ATTR` 行 type 留空，但图 8 的原语用 `kStr="/_ATTR", type=dir` 作谓词，两处不一致） |
 
 每条记录都有一组可选字段（id、type、children、links、size、time……），用不到的置 NULL。与 InfiniFS 一样，每个目录被拆成两条记录（id 记录 + 属性记录），这消除了两类记录之间的访问竞争。
 
@@ -294,7 +313,7 @@ flowchart LR
 | 行 | kID | kStr | id | type | children | links | 存放位置 |
 |----|-----|------|----|------|----------|-------|----------|
 | 1 | 0 | dir1 | 1 | dir | | | TafDB |
-| 2 | 1 | /_ATTR | | dir | 2 | … | TafDB |
+| 2 | 1 | /_ATTR | | | 2 | 2 | TafDB |
 | 3 | 1 | file1 | 2 | file | | | TafDB |
 | 4 | 1 | file2 | 3 | file | | | TafDB |
 | — | key = 2 | | | | | | FileStore：`{links=1, size=4096, …}` |
@@ -322,6 +341,10 @@ flowchart TB
 **解读**：这里的关键是"**按访问模式给不同元数据选不同分区方式**"。TafDB 只需要处理结构类操作（插入/删除子项 + 改父目录属性），用范围分区保局部性；占比最高的 getattr/setattr 走哈希分区的 FileStore，不受目录大小影响。注意**目录属性仍在 TafDB**（`/_ATTR` 记录），只有文件属性下沉。所以一次 `stat(/a/b/f)` 的典型路径是：在 TafDB 逐级 lookup 拿到 f 的 inode id，再按 id 哈希到 FileStore 取属性。
 
 ### 5.3 不用 2PC 的跨层一致性（§4.1，图 7）
+
+![图解：固定顺序写入与 GC](04-ordered-writes.png)
+
+> **图解**：创建类最后改 TafDB，删除类最先改 TafDB；中途崩溃只留下不可见的孤儿属性，由 WAL 配对分析回收。
 
 元数据跨 TafDB 和 FileStore 两层，理论上需要分布式事务保证原子性。CFS 用**确定的执行顺序**代替：
 
@@ -354,11 +377,15 @@ sequenceDiagram
 
 文件属性移走 + 单表统一索引 + kID 范围分区三者叠加，使目录的属性记录与子项 id 记录同分片。于是传统设计中**绝大多数分布式事务都变成了单分片事务**：create、unlink、同目录 rename 都只碰一个 TafDB 分片（外加 FileStore 上无需协调的一次读写）。
 
-**解读**：论文在 §5.2 评估中说 mkdir / rmdir 的"分布式元数据事务被完全消除"，但正文没有展开 mkdir 的执行细节。按表结构推理，mkdir 需要写两条 TafDB 记录：新目录在父目录下的 id 记录（kID = 父 id），以及新目录自己的 `/_ATTR` 记录（kID = 新 id）。这两条记录的 kID 不同，在范围分区下未必同一分片。合理的推测是 mkdir 同样采用"先写不可见部分"的顺序：先写新目录的 `/_ATTR` 记录（此时无人能通过名字找到它），再用 `insert_with_update` 原子地插入 id 记录并更新父目录；rmdir 则反过来，残留的孤儿记录由按需 GC 清理（§4.4 正好提到 rmdir 中断的情况）。这一点论文没有明说，读者实现时需要自行确认。
+**解读**：论文在 §5.2 评估中说 mkdir / rmdir 的"分布式元数据事务被完全消除"，但正文没有展开 mkdir 的执行细节。按表结构推理，mkdir 需要写两条 TafDB 记录：新目录在父目录下的 id 记录（kID = 父 id），以及新目录自己的 `/_ATTR` 记录（kID = 新 id）。这两条记录的 kID 不同，在范围分区下未必同一分片。合理的推测是 mkdir 同样采用"先写不可见部分"的顺序：先写新目录的 `/_ATTR` 记录（此时无人能通过名字找到它），再用 `insert_with_update` 原子地插入 id 记录并更新父目录；rmdir 则不同：§4.4 说 rmdir 中断后，是在 getattr / readdir **取不到属性记录**时回收**孤儿 inode id**，说明残留的是 id 记录而 `/_ATTR` 已经不在，即可推断先删属性记录、后删 id 记录。这与"删除时先改命名空间索引"的总原则并不完全一致，论文没有进一步解释，读者实现时需要自行确认。
 
 ---
 
 ## 6. 单分片原子原语与冲突合并
+
+![图解：单分片原子原语与冲突合并](05-atomic-primitives.png)
+
+> **图解**：左：一条命令代替多次往返的交互式事务；右：delta apply 与 last-writer-wins 把伪冲突移出临界区。
 
 ### 6.1 问题：交互式事务太长（§4.2）
 
@@ -370,7 +397,7 @@ CFS 在 TafDB 中实现了三条**参数化原语**，把读、写和条件检�
 
 | 原语 | 用途 | 语法 | 语义 |
 |------|------|------|------|
-| `insert_with_update` | create、mkdir、symlink、link | `INSERT (value_list) WITH UPDATE table SET (assignment_list) WHERE (update_cond)` | ① 检查匹配 update_cond 的记录存在；② 插入新 inode id 记录；③ 按 assignment_list 更新该记录 |
+| `insert_with_update` | create、mkdir、symlink、link | `INSERT (value_list) WITH UPDATE table SET (assignment_list) WHERE (update_cond)` | ① 检查匹配 update_cond 的记录存在；② 插入新 inode id 记录；③ 按 assignment_list 更新已存在的那条记录（即匹配 update_cond 的父目录属性）|
 | `delete_with_update` | unlink、rmdir | `DELETE (delete_cond) WITH UPDATE table SET (assignment_list) WHERE (update_cond)` | ① 检查匹配 delete/update 条件的记录存在；② 删除匹配 delete_cond 的记录；③ 更新匹配 update_cond 的记录 |
 | `insert_and_delete_with_update` | rename | `INSERT (value_list) WITH DELETE (delete_cond_list) WITH UPDATE table SET (assignment_list) WHERE (update_cond)` | ① 检查各条件；② 删除匹配任一 delete 条件的记录；③ 插入主键和字段改动后的新 id 记录；④ 更新匹配 update_cond 的记录 |
 
@@ -476,6 +503,10 @@ FileStore.Delete(key=@B_id) -- 删除 B 的属性
 ---
 
 ## 7. 强一致 rename
+
+![图解：rename 快慢路径](06-rename.png)
+
+> **图解**：约 99% 的同目录文件 rename 用一条原语完成，其余交给 Renamer 加锁、查孤儿环、2PC。
 
 ### 7.1 为什么 rename 最复杂（§4.3）
 
@@ -585,7 +616,7 @@ xychart-beta
 
 ### 9.4 高竞争（§5.4，图 11）
 
-500 客户端，用"强制一定数量的客户端访问共享文件或目录"模拟 0%、50%、100% 三档竞争率。竞争率越高，负载越集中到少数元数据服务器，三个系统都会下降：HopsFS 吞吐跌到约 **0.3K**，InfiniFS 跌到约 **21.1K**。
+500 客户端，用"强制一定数量的客户端访问共享文件或目录"模拟 0%、50%、100% 三档竞争率。竞争率越高，负载越集中到少数元数据服务器，三个系统都会下降：create 在 100% 竞争下，HopsFS 跌到约 **0.3K**，InfiniFS 跌到约 **21.1K**，CFS 仍有约 42K（读图 11a）；mkdir 下 HopsFS、InfiniFS 分别只剩 0.6K、0.8K，CFS 约 38K（读图 11b）。
 
 | 请求 | 竞争率 ≥ 50% 时 CFS 的倍数 | 原因 |
 |------|---------------------------|------|
@@ -603,7 +634,7 @@ xychart-beta
 **解读**：
 
 - 这组实验最能体现 CFS 与 InfiniFS 的本质区别：无竞争时两者 create 只差约 20%，一旦多个客户端挤在同一目录下，InfiniFS 的单分片锁把请求串行化，而 CFS 的 delta apply 让它们并行。
-- 论文引言写高竞争下 mkdir 达到 **17.96K ops/s、是 InfiniFS 的 54.48×**，而 §5.4 正文给的 mkdir 倍数是 41.52–48.36×，两处数字不一致，可能来自不同的竞争率设置或修订遗漏。引用时建议以 §5.4 的区间为准，或同时注明。
+- 论文引言写高竞争下 mkdir 达到 **17.96K ops/s、是 InfiniFS 的 54.48×**，而 §5.4 正文给的 mkdir 倍数是 41.52–48.36×，两处数字不一致。读图 12，大目录 mkdir 的 CFS 约 38K、InfiniFS 标注 0.7K，比值约 54，54.48× 很可能出自大目录实验；但 17.96K 与图 11、图 12 的 CFS mkdir（约 38K）都对不上（推断，非论文原话）。引用时建议以 §5.4 的区间为准。
 
 ### 9.5 大目录（§5.5，图 12）
 
@@ -612,7 +643,7 @@ xychart-beta
 - create、unlink、mkdir、rmdir、lookup：三个系统的绝对吞吐都远低于图 9，因为三者的分区方式都会把同一目录的子项聚在一台服务器上，相当于 100% 竞争；CFS 仍因消除协调和锁而明显领先；
 - **getattr、setattr**：CFS 扩展良好，对 HopsFS 加速 **24.08–63.23×**，对 InfiniFS 加速 **20.84–34.19×**。原因是文件属性在 FileStore 中按哈希分布到所有节点；HopsFS 和 InfiniFS 仍用保局部性分区，属性访问有热点。
 
-论文引言中"高竞争下 getattr 达到 **3.44M ops/s**、是 InfiniFS 的 **34.19×**"对应的正是这组大目录实验的上限。
+论文引言中"高竞争下 getattr 达到 **3.44M ops/s**、是 InfiniFS 的 **34.19×**"是两组实验的拼合：3.44M 是 §5.2 的**无竞争**峰值，34.19× 是本节大目录的倍数上限；图 12 中大目录 getattr 的 CFS 吞吐约 3.24M（读图）。
 
 ```mermaid
 flowchart LR
@@ -643,6 +674,10 @@ xychart-beta
 
 ### 9.7 因素分析（§5.7，图 13）
 
+![图解：关键结果](07-results.png)
+
+> **图解**：左：三项技术各管一类请求；右：不同竞争场景下相对 HopsFS、InfiniFS 的吞吐倍数；底：峰值、生产 trace、POSIX 兼容与代价。
+
 在较小的集群上（6 台服务器、100 客户端、10% 竞争率）逐项叠加优化，结果归一化到 CFS-base：
 
 | 配置 | 含义 |
@@ -656,7 +691,7 @@ xychart-beta
 |------|--------|-------|---------|
 | CFS-base vs InfiniFS | 明显更差（CFS-base 大量用分布式事务，InfiniFS 已消除） | 与 InfiniFS 相近 | 与 InfiniFS 相近 |
 | +new-org | 无效果：属性写入捎带在数据块创建上 | 无效果：不碰 FileStore | 吞吐 **3.19×**、延迟 **−69.96%** |
-| +primitives | 显著提升，几乎追上 InfiniFS（吞吐低 7.52%、延迟高 8.63%，因为 CFS 额外创建数据块，而 InfiniFS 作为演示系统不创建） | 显著提升，吞吐是 InfiniFS 的 **2.70×** | 无效果：不涉及分布式事务和锁 |
+| +primitives | 显著提升，几乎追上 InfiniFS（吞吐低 7.52%、延迟高 8.63%，因为 CFS 额外创建数据块，而 InfiniFS 作为演示系统不创建） | 显著提升，比 InfiniFS **高 2.70×**（原文 "outperforms … by 2.70×"；图 13a 中 InfiniFS 为 1×、+primitives 约 3.7×，即约为其 3.7 倍） | 无效果：不涉及分布式事务和锁 |
 | +no-proxy | 延迟再 **−20.42%** | 延迟再 **−20.38%** | 延迟再 **−32.23%** |
 
 三项叠加后，CFS 对 CFS-base 和 InfiniFS 的吞吐加速分别为 **4.31–5.64×** 和 **1.17–5.64×**，延迟分别降低 13.55%–79.64% 和 76.66%–79.64%。
@@ -666,7 +701,7 @@ xychart-beta
 ```mermaid
 flowchart LR
     B["CFS-base"] -->|"+new-org"| N["getattr 吞吐 3.19×"]
-    N -->|"+primitives"| P["create、mkdir 大幅提升<br/>mkdir 达 InfiniFS 的 2.70×"]
+    N -->|"+primitives"| P["create、mkdir 大幅提升<br/>mkdir 比 InfiniFS 高 2.70×（约 3.7×）"]
     P -->|"+no-proxy"| F["三类请求延迟再降<br/>20.42% / 20.38% / 32.23%"]
 ```
 
@@ -735,7 +770,7 @@ xychart-beta
 | rename | 中心协调者，目录 rename 广播失效 | 同目录文件 rename 快路径；其余 Renamer 加锁 + 2PC |
 | 跨层原子性 | 不涉及（单层存储） | 固定执行顺序 + WAL 配对 GC，无 2PC |
 
-**解读**：CFS 与 InfiniFS 不是替代关系，而是**互补**：InfiniFS 的强项是深路径解析和近根热点，CFS 的强项是同目录写竞争和大目录属性访问。CFS 的评估全部基于 mdtest 类的浅路径或 trace 回放，没有考察深路径场景；如果负载路径很深，CFS 逐级 lookup 的串行 RTT 会成为短板。同一团队后续的 Mantle（SOSP 2025，面向百度对象存储 BOS 的层级命名空间，见[元数据扩展性综述](metadata-scalability.md)）同样以 TafDB 为存储层，增加了每个命名空间一个的 IndexNode，在内存中完成整条路径解析（单 RPC lookup），可以看作对这一短板的补充。
+**解读**：CFS 与 InfiniFS 不是替代关系，而是**互补**：InfiniFS 的强项是深路径解析和近根热点，CFS 的强项是同目录写竞争和大目录属性访问。CFS 的评估全部基于 mdtest 类的浅路径或 trace 回放，没有考察深路径场景；如果负载路径很深，CFS 逐级 lookup 的串行 RTT 会成为短板。同一团队后续的 Mantle（SOSP 2025，面向百度对象存储 BOS 的层级命名空间，见[元数据扩展性综述](../metadata-scalability.md)）同样以 TafDB 为存储层，增加了每个命名空间一个的 IndexNode，在内存中完成整条路径解析（单 RPC lookup），可以看作对这一短板的补充。
 
 ```mermaid
 quadrantChart
@@ -789,7 +824,7 @@ flowchart TB
 | 原语参数化、可复用，实现成本低于逐操作写事务 | **强依赖 TafDB 的定制能力**（原语、delta apply、时间戳服务），换成通用 KV 或 NewSQL 难以照搬 |
 | 有清晰的因素分析，三项技术的作用边界明确 | mkdir 如何避免跨分片写两条记录，论文没有展开 |
 | 有生产 trace 回放和 POSIX 兼容测试，可信度较高 | 常规路径 rename（尤其目录 rename）的单独性能未报告，Renamer 协调者的扩展性未讨论 |
-| 与 InfiniFS 的对比在同一存储后端（TafDB）上进行，较公平 | InfiniFS 是作者复现版本；引言与 §5.4 的 mkdir 倍数（54.48× vs 41.52–48.36×）不一致 |
+| 与 InfiniFS 的对比在同一存储后端（TafDB）上进行，较公平 | InfiniFS 是作者复现版本；引言与 §5.4 的 mkdir 倍数（54.48× vs 41.52–48.36×）不一致，引言的 getattr 3.44M 实为无竞争峰值 |
 | — | ClientLib 缓存的失效机制、客户端版本升级与多语言 SDK 的维护代价未讨论 |
 
 ### 11.4 对分布式文件系统设计者的启示
@@ -836,14 +871,33 @@ flowchart LR
 
 ---
 
+## 附录：图解索引
+
+| # | 图 | 所在章节 |
+|---|----|----------|
+| 00 | [封面](00-cover.png) | 0. 一页速览 |
+| 01 | [架构总览](01-architecture.png) | 4. 总体架构 |
+| 02 | [锁是瓶颈](02-lock-bottleneck.png) | 1.4 锁开销实测（§2.2，图 4） |
+| 03 | [分层元数据组织](03-tiered-metadata.png) | 5. 分层元数据组织与分区 |
+| 04 | [固定顺序写入与 GC](04-ordered-writes.png) | 5.3 不用 2PC 的跨层一致性（§4.1，图 7） |
+| 05 | [单分片原子原语与冲突合并](05-atomic-primitives.png) | 6. 单分片原子原语与冲突合并 |
+| 06 | [rename 快慢路径](06-rename.png) | 7. 强一致 rename |
+| 07 | [关键结果](07-results.png) | 9.7 因素分析（§5.7，图 13） |
+
+- 风格：paper-figure · 中文 · 16:9；颜色：深蓝 = CFS 的设计与关键路径，橙 = 锁 / 等待 / 2PC / 代价，灰 = 基线与数据对象。作图规格见 `prompts/*.json`。图为本仓库重新绘制的示意图，非论文原图。
+- 生成：Codex CLI 内置 imagegen，2026-11-29 对照论文 PDF 修订规格后全部重新生成（修正 `/_ATTR` 行 type 为空并补 links 列、+primitives 的 2.70× 口径、3.44M 的实验条件等）。04 图两处标签的误用橙色用脚本改为深灰。
+- 示意：05 图 children 10 → 12、t1 / t2 为示意数值。
+
+---
+
 ## 参考
 
 - Yiduo Wang et al. *CFS: Scaling Metadata Service for Distributed File System via Pruned Scope of Critical Sections*. ACM EuroSys 2023. <https://doi.org/10.1145/3552326.3587443>
-- Wenhao Lv et al. *InfiniFS: An Efficient Metadata Service for Large-Scale Distributed Filesystems*. USENIX FAST 2022. 本仓库精读：[infinifs-fast2022/deep-read.md](infinifs-fast2022/deep-read.md)
+- Wenhao Lv et al. *InfiniFS: An Efficient Metadata Service for Large-Scale Distributed Filesystems*. USENIX FAST 2022. 本仓库精读：[infinifs-fast2022/deep-read.md](../infinifs-fast2022/deep-read.md)
 - Salman Niazi et al. *HopsFS: Scaling Hierarchical File System Metadata Using NewSQL Databases*. USENIX FAST 2017.
-- Satadru Pan et al. *Facebook's Tectonic Filesystem: Efficiency from Exascale*. USENIX FAST 2021. 本仓库精读：[tectonic-fast2021/deep-read.md](tectonic-fast2021/deep-read.md)
+- Satadru Pan et al. *Facebook's Tectonic Filesystem: Efficiency from Exascale*. USENIX FAST 2021. 本仓库精读：[tectonic-fast2021/deep-read.md](../tectonic-fast2021/deep-read.md)
 - Raghu Ramakrishnan et al. *Azure Data Lake Store: A Hyperscale Distributed File Service for Big Data Analytics*. SIGMOD 2017.
 - Cheng Li et al. *Making Geo-Replicated Systems Fast as Possible, Consistent when Necessary*. OSDI 2012.
 - Romain Vaillant et al. *CRDTs for Truly Concurrent File Systems*. HotStorage 2021.
 - CFS POSIX 兼容性测试日志：<https://github.com/cfs-for-review/CFS-for-review>
-- 后续工作 Mantle（SOSP 2025）：见 [Mantle 精读](mantle-sosp2025.md)；其他元数据系统见[元数据扩展性综述](metadata-scalability.md)
+- 后续工作 Mantle（SOSP 2025）：见 [Mantle 精读](../mantle-sosp2025.md)；其他元数据系统见[元数据扩展性综述](../metadata-scalability.md)

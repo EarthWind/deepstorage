@@ -1,0 +1,30 @@
+{
+  "prompt": "【类型】机制拆解图\n【主题】分层元数据组织：两类元数据，两种存储，两种分区\n【视觉结构】横版，从左到右：目录树 → TafDB 表 → FileStore 节点\n- 拼写要求：字段名一律写作 \"kID\"：小写 k、大写 I、大写 D，全图每一处都如此，包括分片标签和横带；不要写成 kiD 或 klD\n- 左侧窄栏 \"示例目录树\"：节点 \"root (id 0)\" → \"dir1 (id 1)\" → 两个叶子 \"file1 (id 2)\"、\"file2 (id 3)\"；下方小字 \"getattr 占元数据操作 75.25%\"\n- 中间（主体）深蓝分组框 \"TafDB · inode_table（单张表）\"，表头六列 \"kID\"、\"kStr\"、\"id\"、\"type\"、\"children\"、\"links\"，四行数据严格如下（— 表示空）：\n  第 1 行：0 | dir1 | 1 | dir | — | —\n  第 2 行：1 | /_ATTR | — | — | 2 | 2\n  第 3 行：1 | file1 | 2 | file | — | —\n  第 4 行：1 | file2 | 3 | file | — | —\n  第 1 行外框标 \"分片 Y：kID = 0\"；第 2、3、4 行一起用深蓝粗框圈住，标 \"分片 X：kID = 1\"，旁注 \"父目录属性与子项同分片\"\n  表下方小注：\"主键 <kID, kStr>；id 记录的 kID = 父目录 id；属性记录的 kID = 自身 id，kStr = /_ATTR\"；再下方深蓝横带 \"按 kID 范围分区 → 局部性\"\n- 右侧深蓝分组框 \"FileStore · RocksDB\"：上下两个节点框，\"存储节点 a\" 内 \"key = 2 → {links=1, size=4096, …}\" 加一个灰块 \"file1 数据\"；\"存储节点 b\" 内 \"key = 3 → {links=1, size=4096, …}\" 加一个灰块 \"file2 数据\"；下方深蓝横带 \"按 inode id 哈希 → 均衡\"\n- 表格内部和表格到 FileStore 之间不要画任何斜线或连线；TafDB 面板与 FileStore 面板之间只放一个深蓝粗箭头，标 \"按 id 找属性\"；目录树与 TafDB 之间不放箭头\n- 底部一条结论框：\"create / unlink / 同目录 rename 只碰一个 TafDB 分片；大目录 getattr 由许多节点并行服务\"\n【语言】中文（英文术语、变量名、函数名按原样保留，不要改写拼写）\n【必须出现的标签】inode_table、kID、kStr、/_ATTR、children、links、分片 X：kID = 1、父目录属性与子项同分片、按 kID 范围分区、按 inode id 哈希、75.25%\n【风格】paper-figure：像 FAST/OSDI 顶会论文中重新设计过的高质量方法总览图。纯白或极浅灰底；干净的矢量感模块（圆角矩形、分组框、键值小格、编号步骤圆点）；无衬线字体短标签；黑/深灰为主色，只用两个强调色；主路径箭头粗、辅助箭头细；主体图解占画面 75%-85%，信息密度高但不拥挤；右下角小号页码。\n【颜色语义】（整组统一）深蓝 #123a82 = CFS 的设计与关键路径（TafDB、FileStore、ClientLib、原语都用深蓝，靠文字区分）；橙色 #e8711a = 锁、等待、2PC、热点等协调代价；灰 = 基线系统（HopsFS、InfiniFS）、数据对象、故障点；黑/深灰 = 线条与文字。颜色不得用于其他含义，不引入其他颜色；页眉、编号圆点、页脚用深灰。两个强调色同时出现时加一行小图例。\n【禁止】不要手绘风、不要蓝底白线工程图纸风、不要 3D 渲染、不要照片写实、不要渐变和过饱和色；不要营销海报或 PPT 封面感；不要大段说明文字；不要随机英文或拼写变体；不要水印；不要复刻论文原图布局；不要编造本说明以外的数字或标签。\n页码：4/8",
+  "negativePrompt": "手绘，涂鸦，蓝图风，3D渲染，照片写实，渐变，过饱和，海报风，水印，模糊文字，错乱标签，随机英文，拼写错误，大面积空白",
+  "aspectRatio": "16:9",
+  "imageSize": "1K",
+  "caption": "分层元数据组织：TafDB 范围分区 + FileStore 哈希分区",
+  "intent": "目录结构进 TafDB 保局部性，文件属性进 FileStore 保均衡，多数跨分片事务变成单分片事务",
+  "figure_spec": {
+    "figure_kind": "mechanism diagram",
+    "caption": "分层元数据组织：TafDB 范围分区 + FileStore 哈希分区",
+    "communicative_intent": "目录结构进 TafDB 保局部性，文件属性进 FileStore 保均衡，多数跨分片事务变成单分片事务",
+    "required_labels": [
+      "inode_table",
+      "kID",
+      "kStr",
+      "/_ATTR",
+      "children",
+      "links",
+      "分片 X：kID = 1",
+      "父目录属性与子项同分片",
+      "按 kID 范围分区",
+      "按 inode id 哈希",
+      "75.25%"
+    ],
+    "forbidden_labels": [],
+    "layout_brief": "横版 16:9，见 prompt 视觉结构",
+    "style_brief": "paper-figure 顶会框架图风，中文",
+    "source_context": "Yiduo Wang et al., CFS: Scaling Metadata Service for Distributed File System via Pruned Scope of Critical Sections, EuroSys 2023"
+  }
+}

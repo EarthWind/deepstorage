@@ -1,0 +1,30 @@
+{
+  "prompt": "【类型】结果图（左：因素矩阵；右：竞争与大目录倍数；底：数字卡）\n【主题】三项设计各贡献了多少\n【视觉结构】横版\n- 左半（主体）\"因素分析：逐项叠加（6 台服务器，100 客户端，10% 竞争率）\"：一个 3 行 × 3 列矩阵。列头 \"create\"、\"mkdir\"、\"getattr\"；行头 \"+new-org 分层组织\"、\"+primitives 原语\"、\"+no-proxy 去代理\"。每格严格填写，有效果的格用深蓝浅填充，无效果的格用浅灰：\n  +new-org 行：create \"无效果\"（灰）；mkdir \"无效果\"（灰）；getattr \"吞吐 3.19×，延迟 −69.96%\"（蓝）\n  +primitives 行：create \"显著提升\"（蓝）；mkdir \"吞吐约 3.7×，比 InfiniFS 高 2.70×\"（蓝）；getattr \"无效果\"（灰）\n  +no-proxy 行：create \"延迟 −20.42%\"（蓝）；mkdir \"延迟 −20.38%\"（蓝）；getattr \"延迟 −32.23%\"（蓝）\n  矩阵下小字 \"吞吐归一化到 CFS-base（元数据全放 TafDB + 代理层）；去代理的延迟相对 +primitives\"\n- 右半 \"CFS 的吞吐是基线的多少倍（500 客户端）\"：一张 4 行表，不画坐标轴、不画柱子。列头 \"场景\"、\"相对 HopsFS\"、\"相对 InfiniFS\"，数字深蓝粗体，严格填写：\n  \"无竞争，7 种操作\" | 1.76–75.82× | 1.22–4.10×\n  \"竞争率 ≥ 50%，create\" | 115.96–177.40× | 1.67–1.96×\n  \"竞争率 ≥ 50%，mkdir\" | 55.18–62.42× | 41.52–48.36×\n  \"百万文件大目录，getattr / setattr\" | 24.08–63.23× | 20.84–34.19×\n  不要画任何箭头、不要加趋势性结论文字\n- 底部横条四张数字小卡：getattr \"3.44M ops/s\"（无竞争峰值）、生产 trace 端到端 \"1.62–2.55× InfiniFS\"、pjdfstest \"8832 / 8832 通过\"、代价（橙色边框） \"create 平均延迟 +17.41%（轻载，对 InfiniFS）\"\n- 右下角注：\"50 台服务器：40 台服务端 + 10 台客户端，NVMe，3 副本 WAL\"\n- 图例：深蓝 = CFS，灰 = 基线 / 无效果，橙 = 代价\n【语言】中文（英文术语、变量名、函数名按原样保留，不要改写拼写）\n【必须出现的标签】+new-org、+primitives、+no-proxy、3.19×、比 InfiniFS 高 2.70×、115.96–177.40×、−20.42%、41.52–48.36×、20.84–34.19×、3.44M ops/s、+17.41%\n【风格】paper-figure：像 FAST/OSDI 顶会论文中重新设计过的高质量方法总览图。纯白或极浅灰底；干净的矢量感模块（圆角矩形、分组框、键值小格、编号步骤圆点）；无衬线字体短标签；黑/深灰为主色，只用两个强调色；主路径箭头粗、辅助箭头细；主体图解占画面 75%-85%，信息密度高但不拥挤；右下角小号页码。\n【颜色语义】（整组统一）深蓝 #123a82 = CFS 的设计与关键路径（TafDB、FileStore、ClientLib、原语都用深蓝，靠文字区分）；橙色 #e8711a = 锁、等待、2PC、热点等协调代价；灰 = 基线系统（HopsFS、InfiniFS）、数据对象、故障点；黑/深灰 = 线条与文字。颜色不得用于其他含义，不引入其他颜色；页眉、编号圆点、页脚用深灰。两个强调色同时出现时加一行小图例。\n【禁止】不要手绘风、不要蓝底白线工程图纸风、不要 3D 渲染、不要照片写实、不要渐变和过饱和色；不要营销海报或 PPT 封面感；不要大段说明文字；不要随机英文或拼写变体；不要水印；不要复刻论文原图布局；不要编造本说明以外的数字或标签。\n页码：8/8",
+  "negativePrompt": "手绘，涂鸦，蓝图风，3D渲染，照片写实，渐变，过饱和，海报风，水印，模糊文字，错乱标签，随机英文，拼写错误，大面积空白",
+  "aspectRatio": "16:9",
+  "imageSize": "1K",
+  "caption": "关键结果：三项设计各管一类请求；高竞争 mkdir 与大目录属性访问优势最大",
+  "intent": "+new-org 只帮 getattr，+primitives 只帮 create / mkdir，+no-proxy 帮所有请求；高竞争 mkdir 为 InfiniFS 的 41.52–48.36×",
+  "figure_spec": {
+    "figure_kind": "comparison figure",
+    "caption": "关键结果：三项设计各管一类请求；高竞争 mkdir 与大目录属性访问优势最大",
+    "communicative_intent": "+new-org 只帮 getattr，+primitives 只帮 create / mkdir，+no-proxy 帮所有请求；高竞争 mkdir 为 InfiniFS 的 41.52–48.36×",
+    "required_labels": [
+      "+new-org",
+      "+primitives",
+      "+no-proxy",
+      "3.19×",
+      "比 InfiniFS 高 2.70×",
+      "115.96–177.40×",
+      "−20.42%",
+      "41.52–48.36×",
+      "20.84–34.19×",
+      "3.44M ops/s",
+      "+17.41%"
+    ],
+    "forbidden_labels": [],
+    "layout_brief": "横版 16:9，见 prompt 视觉结构",
+    "style_brief": "paper-figure 顶会框架图风，中文",
+    "source_context": "Yiduo Wang et al., CFS: Scaling Metadata Service for Distributed File System via Pruned Scope of Critical Sections, EuroSys 2023"
+  }
+}

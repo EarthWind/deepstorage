@@ -111,7 +111,7 @@ POSIX 语义要求逐级检查路径上每一级目录的存在性与权限。�
   - **存储引擎**：TafDB（时间戳服务器 + Raft 复制的后端服务器）+ FileStore（对象存储 + 每节点 RocksDB 存文件属性）。
 - **关键实验结果**：50 节点集群上，无竞争时吞吐较 HopsFS 提升 **1.76–75.82×**，较 InfiniFS 提升 **1.22–4.10×**，平均延迟最多分别降低 91.71% 与 54.54%（但 create 因多写一次 FileStore，延迟比 InfiniFS 高 17.41%）；竞争率 ≥50% 时 mkdir 吞吐为 InfiniFS 的 41.52–48.36×；百万文件共享目录下 getattr/setattr 为 InfiniFS 的 20.84–34.19×；3 个生产 trace 端到端吞吐为 InfiniFS 的 1.62–2.55×。pjdfstest 8832 个用例全部通过。论文称已在百度智能云运行 3 年，单个部署承载数千个文件系统实例、数十亿以上文件（"千亿级"目标来自百度官方文章）。
 - **局限性**：复杂 rename 走 Renamer 慢路径（加锁 + 2PC）；没有路径解析加速，深路径场景未评估；create 多一次 RPC；架构与 TafDB 的定制原语深度耦合；跨层一致性依赖 GC。
-- **逐节精读**：[cfs-eurosys2023.md](cfs-eurosys2023.md)
+- **逐节精读**：[cfs-eurosys2023/deep-read.md](cfs-eurosys2023/deep-read.md)
 - **设计启示**：元数据服务的第一性原则应是"**让常见元数据操作落在单分片**"：通过布局（按目录聚合 + 属性与 dentry 分离）把 create/unlink/stat 变成单分片事务，只为 rename 保留昂贵路径。这比引入通用分布式事务框架代价小得多。
 
 ### 2.4 SingularFS: A Billion-Scale Distributed File System Using a Single Metadata Server（USENIX ATC 2023）
