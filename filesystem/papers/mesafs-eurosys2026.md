@@ -530,7 +530,7 @@ xychart-beta
 | [HMFS](hmfs-socc2025.md) | PM | 每服务器一个 PM 哈希表 | 目录内单链表 | 8/16 字节原子写 + 有序写 | 按需恢复，65.7 ms 恢复服务 |
 | [SingularFS](singularfs-atc2023.md) | PM | PM 有序树（P-Masstree） | 有序范围扫描 | 无日志有序更新 + 时间戳 | 启动时检测 |
 | [InfiniFS](infinifs-fast2022/deep-read.md) | SSD（RocksDB） | 有序 LSM | 范围查询 | 本地事务 + 跨服务器 2PC | RocksDB 日志重放 |
-| [CFS](cfs-eurosys2023.md) | SSD（TafDB、RocksDB） | 有序（范围分区）+ 哈希 | 范围查询 | 单分片原语，跨层不做 2PC | 数据库与 GC |
+| [CFS](cfs-eurosys2023/deep-read.md) | SSD（TafDB、RocksDB） | 有序（范围分区）+ 哈希 | 范围查询 | 单分片原语，跨层不做 2PC | 数据库与 GC |
 | [FalconFS](falconfs-nsdi2026.md) | SSD（PostgreSQL） | B-link 树 | 数据库查询 | 数据库事务 + 请求合并（合并 WAL 写） | WAL 重放 |
 | [3FS](3fs-fireflyer-sc2024.md) | SSD（FoundationDB） | 有序 KV | 范围查询 | FoundationDB 事务 | 数据库 |
 
@@ -625,4 +625,4 @@ flowchart TB
 - Kai Ren, Garth Gibson. *TABLEFS: Enhancing Metadata Efficiency in the Local File System*. USENIX ATC 2013.
 - Baptiste Lepers et al. *KVell: The Design and Implementation of a Fast Persistent Key-Value Store*. ACM SOSP 2019.
 - NVM Express. *NVMe Base Specification, Revision 1.4c*（AWUPF）.
-- 本仓库相关：[元数据扩展性综述](metadata-scalability.md)、[HMFS 精读](hmfs-socc2025.md)、[SingularFS 精读](singularfs-atc2023.md)、[InfiniFS 精读](infinifs-fast2022/deep-read.md)、[CFS 精读](cfs-eurosys2023.md)、[FalconFS 精读](falconfs-nsdi2026.md)、[3FS 精读](3fs-fireflyer-sc2024.md)
+- 本仓库相关：[元数据扩展性综述](metadata-scalability.md)、[HMFS 精读](hmfs-socc2025.md)、[SingularFS 精读](singularfs-atc2023.md)、[InfiniFS 精读](infinifs-fast2022/deep-read.md)、[CFS 精读](cfs-eurosys2023/deep-read.md)、[FalconFS 精读](falconfs-nsdi2026.md)、[3FS 精读](3fs-fireflyer-sc2024.md)

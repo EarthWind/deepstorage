@@ -13,7 +13,7 @@
 > 相关文档：
 > - [元数据扩展性综述 §2.11](metadata-scalability.md#211-switchfs-asynchronous-metadata-updates-for-distributed-filesystems-with-in-network-coordinationeurosys-2026)：本文的简述版。
 > - [FalconFS（NSDI 2026）精读](falconfs-nsdi2026.md)：同一第一作者、同一团队的同期工作，同样针对目录争用，但走"服务端请求合并"路线。
-> - [CFS（EuroSys 2023）精读](cfs-eurosys2023.md)：SwitchFS 的主要基线之一（Emulated-CFS，P/C 分离），其 delta apply 与本文的 change-log 合并同源。
+> - [CFS（EuroSys 2023）精读](cfs-eurosys2023/deep-read.md)：SwitchFS 的主要基线之一（Emulated-CFS，P/C 分离），其 delta apply 与本文的 change-log 合并同源。
 > - [InfiniFS（FAST 2022）精读](infinifs-fast2022/deep-read.md)：另一个主要基线（Emulated-InfiniFS，P/C 聚合）。
 > - [Mantle（SOSP 2025）精读](mantle-sosp2025.md)、[MesaFS（EuroSys 2026）精读](mesafs-eurosys2026.md)：同样"推迟或追加父目录更新"的另外两种做法。
 
@@ -56,7 +56,7 @@
 
 - SwitchFS 的思想可以概括为"**写时只记账，读时再结算**"。目录的 mtime、size、nlink、目录项列表都是由子项操作派生的状态，推迟应用不影响子项本身的正确性；只要读的时候能把账结清，就仍满足 POSIX 的"操作返回后对后续操作可见"。
 - 真正的难点是"怎么知道哪本账还没结"。放在专门的服务器上要多一个 RTT、容量有限；放在目录所属服务器上要多一倍包；交换机天然在每个请求的路径上、处理能力达数十亿包每秒，正好用来做这件事。这是"**把协调状态下沉到网络**"的典型案例，与 NetCache、Harmonia 一脉相承。
-- 它与 [FalconFS](falconfs-nsdi2026.md)（同一第一作者）、[Mantle](mantle-sosp2025.md)、[MesaFS](mesafs-eurosys2026.md)、[CFS](cfs-eurosys2023.md) 共享一个越来越清晰的共识：**父目录属性是热点，但它是可以延后、合并、交换次序的派生状态**。各家的差别只是"推迟到哪里、用什么记账、靠什么保证不读旧值"。
+- 它与 [FalconFS](falconfs-nsdi2026.md)（同一第一作者）、[Mantle](mantle-sosp2025.md)、[MesaFS](mesafs-eurosys2026.md)、[CFS](cfs-eurosys2023/deep-read.md) 共享一个越来越清晰的共识：**父目录属性是热点，但它是可以延后、合并、交换次序的派生状态**。各家的差别只是"推迟到哪里、用什么记账、靠什么保证不读旧值"。
 
 ---
 
@@ -705,7 +705,7 @@ SwitchFS 把突发缓冲在 change-log 中稍后应用，吞吐稳定。
 | 系统 | 如何处理父目录更新 | 推迟到哪里 | 怎样保证不读旧值 | 额外依赖 |
 |------|-----------------|----------|---------------|---------|
 | **SwitchFS** | 记入**文件所在服务器**的 change-log，异步 | 目录被读时（或主动推送） | 交换机上的脏集合，读时查询并聚合 | 可编程交换机 |
-| [CFS](cfs-eurosys2023.md) | 单分片原语内的 delta apply，同步 | 不推迟，只是把冲突移出临界区 | 同步完成 | TafDB 原语 |
+| [CFS](cfs-eurosys2023/deep-read.md) | 单分片原语内的 delta apply，同步 | 不推迟，只是把冲突移出临界区 | 同步完成 | TafDB 原语 |
 | [Mantle](mantle-sosp2025.md) | TafDB 中插入 delta 记录，异步合并 | 后台合并；dirstat 时扫描 delta | 读时扫描 delta 行 | 仅在持续竞争时启用 |
 | [MesaFS](mesafs-eurosys2026.md) | 父目录更新缓冲在内存、合并后写盘 | 下一次以父目录为目标的操作 | 内存中始终是最新的，只是落盘推迟；崩溃后从子项重算 | 父子同机（按目录分区） |
 | [FalconFS](falconfs-nsdi2026.md) | 同类请求合并进一个事务 | 不推迟，只是批量 | 同步完成 | — |
@@ -795,7 +795,7 @@ flowchart TB
 
 - Jingwei Xu, Mingkai Dong, Qiulin Tian, Ziyi Tian, Tong Xin, Haibo Chen. *SwitchFS: Asynchronous Metadata Updates for Distributed Filesystems with In-Network Coordination*. ACM EuroSys 2026. <https://dl.acm.org/doi/10.1145/3767295.3769349>；arXiv:2410.08618 <https://arxiv.org/abs/2410.08618>
 - Jingwei Xu et al. *FalconFS: Distributed File System for Large-Scale Deep Learning Pipeline*. USENIX NSDI 2026.（本仓库精读：[falconfs-nsdi2026.md](falconfs-nsdi2026.md)）
-- Yiduo Wang et al. *CFS: Scaling Metadata Service for Distributed File System via Pruned Scope of Critical Sections*. ACM EuroSys 2023.（本仓库精读：[cfs-eurosys2023.md](cfs-eurosys2023.md)）
+- Yiduo Wang et al. *CFS: Scaling Metadata Service for Distributed File System via Pruned Scope of Critical Sections*. ACM EuroSys 2023.（本仓库精读：[cfs-eurosys2023/deep-read.md](cfs-eurosys2023/deep-read.md)）
 - Wenhao Lv et al. *InfiniFS: An Efficient Metadata Service for Large-Scale Distributed Filesystems*. USENIX FAST 2022.（本仓库精读：[infinifs-fast2022/deep-read.md](infinifs-fast2022/deep-read.md)）
 - Xin Jin et al. *NetCache: Balancing Key-Value Stores with Fast In-Network Caching*. ACM SOSP 2017.
 - Jialin Li et al. *Pegasus: Tolerating Skewed Workloads in Distributed Storage with In-Network Coherence Directories*. USENIX OSDI 2020.
@@ -804,4 +804,4 @@ flowchart TB
 - Edmund B. Nightingale et al. *Rethink the Sync*. ACM TOCS 26(3), 2008.
 - Qing Zheng et al. *DeltaFS: A Scalable No-Ground-Truth Filesystem for Massively-Parallel Computing*. SC 2021.
 - Austin T. Clements et al. *The Scalable Commutativity Rule*. CACM 60(8), 2017.
-- 本仓库相关：[元数据扩展性综述](metadata-scalability.md)、[FalconFS 精读](falconfs-nsdi2026.md)、[CFS 精读](cfs-eurosys2023.md)、[InfiniFS 精读](infinifs-fast2022/deep-read.md)、[Mantle 精读](mantle-sosp2025.md)、[MesaFS 精读](mesafs-eurosys2026.md)、[HMFS 精读](hmfs-socc2025.md)、[新硬件综述](new-hardware.md)
+- 本仓库相关：[元数据扩展性综述](metadata-scalability.md)、[FalconFS 精读](falconfs-nsdi2026.md)、[CFS 精读](cfs-eurosys2023/deep-read.md)、[InfiniFS 精读](infinifs-fast2022/deep-read.md)、[Mantle 精读](mantle-sosp2025.md)、[MesaFS 精读](mesafs-eurosys2026.md)、[HMFS 精读](hmfs-socc2025.md)、[新硬件综述](new-hardware.md)

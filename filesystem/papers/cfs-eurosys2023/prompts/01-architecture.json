@@ -1,0 +1,28 @@
+{
+  "prompt": "【类型】系统架构总览图\n【主题】CFS 有哪些组件，请求走哪三条路\n【视觉结构】横版，左侧客户端，右侧三个服务端组件上下排列\n- 左侧：灰色小框 \"用户应用\" → \"内核适配层：VFS / FUSE / NFS / Samba\" → 深蓝大框 \"ClientLib\"，内部两格：\"元数据解析与路由\"、\"缓存：TafDB 与 FileStore 的分区信息\"\n- 右侧上：深蓝分组框 \"FileStore 文件存储层\"，内部 3 个存储节点，每个节点上下两格 \"文件数据块\" 与 \"RocksDB：文件属性\"，横带标 \"按 inode id 哈希 · 通常 3 副本\"\n- 右侧中：深蓝分组框 \"TafDB 命名空间存储层\"，内部左一个小框 \"时间戳服务器 TS\"（旁注 \"单调递增时间戳\"），右边 3 个分片框 \"BE 分片 1\"、\"BE 分片 2\"、\"BE 分片 n\"，横带标 \"按 kID 范围分区 · Raft 复制\"\n- 右侧下：橙色边框小分组框 \"Renamer\"，内部 \"协调者\" 一个、\"跟随者\" 两个，旁注 \"加锁 + 2PC · 只处理复杂 rename\"；Renamer 用两根单向细橙箭头分别指向 TafDB 和 FileStore（箭头尖只在 TafDB、FileStore 一端）\n- 从 ClientLib 出发三条带编号粗箭头：① 到 FileStore，标 \"文件数据 + 文件属性（getattr / setattr）\"；② 到 TafDB，标 \"其余元数据（lookup / create / mkdir …）\"；③ 到 Renamer，标 \"复杂 rename\"，此条用橙色\n- 左下角、ClientLib 正下方的空白处单独放一个灰色虚线小框，写 \"元数据代理层（已去掉）\"，文字带深灰删除线；任何箭头都不得穿过或接触这个框；ClientLib 与服务端之间的空间只有三条完整不断开的箭头\n- 右下角图例：深蓝 = CFS 组件与直达路径，橙 = 加锁 / 2PC\n【语言】中文（英文术语、变量名、函数名按原样保留，不要改写拼写）\n【必须出现的标签】ClientLib、TafDB、FileStore、Renamer、RocksDB：文件属性、时间戳服务器 TS、按 inode id 哈希 · 通常 3 副本、按 kID 范围分区 · Raft 复制、元数据代理层（已去掉）\n【风格】paper-figure：像 FAST/OSDI 顶会论文中重新设计过的高质量方法总览图。纯白或极浅灰底；干净的矢量感模块（圆角矩形、分组框、键值小格、编号步骤圆点）；无衬线字体短标签；黑/深灰为主色，只用两个强调色；主路径箭头粗、辅助箭头细；主体图解占画面 75%-85%，信息密度高但不拥挤；右下角小号页码。\n【颜色语义】（整组统一）深蓝 #123a82 = CFS 的设计与关键路径（TafDB、FileStore、ClientLib、原语都用深蓝，靠文字区分）；橙色 #e8711a = 锁、等待、2PC、热点等协调代价；灰 = 基线系统（HopsFS、InfiniFS）、数据对象、故障点；黑/深灰 = 线条与文字。颜色不得用于其他含义，不引入其他颜色；页眉、编号圆点、页脚用深灰。两个强调色同时出现时加一行小图例。\n【禁止】不要手绘风、不要蓝底白线工程图纸风、不要 3D 渲染、不要照片写实、不要渐变和过饱和色；不要营销海报或 PPT 封面感；不要大段说明文字；不要随机英文或拼写变体；不要水印；不要复刻论文原图布局；不要编造本说明以外的数字或标签。\n页码：2/8",
+  "negativePrompt": "手绘，涂鸦，蓝图风，3D渲染，照片写实，渐变，过饱和，海报风，水印，模糊文字，错乱标签，随机英文，拼写错误，大面积空白",
+  "aspectRatio": "16:9",
+  "imageSize": "1K",
+  "caption": "CFS 架构总览：ClientLib、TafDB、FileStore、Renamer",
+  "intent": "客户端库直接把请求路由到三处，没有元数据代理层",
+  "figure_spec": {
+    "figure_kind": "method diagram",
+    "caption": "CFS 架构总览：ClientLib、TafDB、FileStore、Renamer",
+    "communicative_intent": "客户端库直接把请求路由到三处，没有元数据代理层",
+    "required_labels": [
+      "ClientLib",
+      "TafDB",
+      "FileStore",
+      "Renamer",
+      "RocksDB：文件属性",
+      "时间戳服务器 TS",
+      "按 inode id 哈希 · 通常 3 副本",
+      "按 kID 范围分区 · Raft 复制",
+      "元数据代理层（已去掉）"
+    ],
+    "forbidden_labels": [],
+    "layout_brief": "横版 16:9，见 prompt 视觉结构",
+    "style_brief": "paper-figure 顶会框架图风，中文",
+    "source_context": "Yiduo Wang et al., CFS: Scaling Metadata Service for Distributed File System via Pruned Scope of Critical Sections, EuroSys 2023"
+  }
+}

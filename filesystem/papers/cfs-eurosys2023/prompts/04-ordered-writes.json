@@ -1,0 +1,28 @@
+{
+  "prompt": "【类型】流程对照图（三列）\n【主题】跨两层不做 2PC：固定顺序 + 垃圾回收\n【视觉结构】横版三列 + 底部 GC 横带\n- 三列标题分别为 \"创建类：create\"、\"删除类：unlink\"、\"同目录文件 rename：A → B（B 已存在）\"\n- 每列一个小时序：两个深蓝框 \"FileStore\" 与 \"TafDB\"，编号圆点表示先后：\n  第 1 列：① FileStore：插入文件属性；② TafDB：插入 id 记录 + 更新父目录（旁标 \"最后才可见\"）\n  第 2 列：① TafDB：删除 id 记录 + 更新父目录（旁标 \"立刻不可见\"）；② FileStore：删除文件属性\n  第 3 列：① TafDB：删除 B 的 id 记录、改写 A 的 id 记录、更新父目录；② FileStore：删除 B 的属性\n- 每列 ① 与 ② 之间画一个灰色闪电 \"若在此崩溃\"，引到一个灰色虚线框 \"孤儿属性：对外不可见\"\n- 底部深蓝横带 \"后台 GC\"：左侧两个灰框 \"TafDB WAL\"、\"FileStore WAL\" 经箭头进入深蓝框 \"配对分析（类似 CDC）\"，再到 \"清理孤儿属性\"；旁注 \"后台运行，与前台请求隔离\"；横带最右侧两条小标签 \"定期：create / unlink / rename 中断\"、\"按需：rmdir 中断\"\n- 右上角一个小对照：橙色边框小框 \"2PC：两层都要加锁等待\"（文字完整清晰，不要打叉、不要划线）→ 深蓝框 \"固定顺序：对外始终一致\"\n- 底部图例带实心色块：深蓝 = 设计与关键路径，橙 = 协调代价\n- 一句总原则放在顶部副标题：\"先写看不见的，后写看得见的；删除反过来\"\n【语言】中文（英文术语、变量名、函数名按原样保留，不要改写拼写）\n【必须出现的标签】创建类：create、删除类：unlink、FileStore、TafDB、孤儿属性：对外不可见、后台 GC、TafDB WAL、FileStore WAL、配对分析（类似 CDC）\n【风格】paper-figure：像 FAST/OSDI 顶会论文中重新设计过的高质量方法总览图。纯白或极浅灰底；干净的矢量感模块（圆角矩形、分组框、键值小格、编号步骤圆点）；无衬线字体短标签；黑/深灰为主色，只用两个强调色；主路径箭头粗、辅助箭头细；主体图解占画面 75%-85%，信息密度高但不拥挤；右下角小号页码。\n【颜色语义】（整组统一）深蓝 #123a82 = CFS 的设计与关键路径（TafDB、FileStore、ClientLib、原语都用深蓝，靠文字区分）；橙色 #e8711a = 锁、等待、2PC、热点等协调代价；灰 = 基线系统（HopsFS、InfiniFS）、数据对象、故障点；黑/深灰 = 线条与文字。颜色不得用于其他含义，不引入其他颜色；页眉、编号圆点、页脚用深灰。两个强调色同时出现时加一行小图例。\n【禁止】不要手绘风、不要蓝底白线工程图纸风、不要 3D 渲染、不要照片写实、不要渐变和过饱和色；不要营销海报或 PPT 封面感；不要大段说明文字；不要随机英文或拼写变体；不要水印；不要复刻论文原图布局；不要编造本说明以外的数字或标签。\n页码：5/8",
+  "negativePrompt": "手绘，涂鸦，蓝图风，3D渲染，照片写实，渐变，过饱和，海报风，水印，模糊文字，错乱标签，随机英文，拼写错误，大面积空白",
+  "aspectRatio": "16:9",
+  "imageSize": "1K",
+  "caption": "固定顺序写入 + WAL 配对 GC，代替跨层 2PC",
+  "intent": "创建类最后改 TafDB，删除类最先改 TafDB；崩溃只留下不可见的孤儿属性，由 GC 回收",
+  "figure_spec": {
+    "figure_kind": "mechanism diagram",
+    "caption": "固定顺序写入 + WAL 配对 GC，代替跨层 2PC",
+    "communicative_intent": "创建类最后改 TafDB，删除类最先改 TafDB；崩溃只留下不可见的孤儿属性，由 GC 回收",
+    "required_labels": [
+      "创建类：create",
+      "删除类：unlink",
+      "FileStore",
+      "TafDB",
+      "孤儿属性：对外不可见",
+      "后台 GC",
+      "TafDB WAL",
+      "FileStore WAL",
+      "配对分析（类似 CDC）"
+    ],
+    "forbidden_labels": [],
+    "layout_brief": "横版 16:9，见 prompt 视觉结构",
+    "style_brief": "paper-figure 顶会框架图风，中文",
+    "source_context": "Yiduo Wang et al., CFS: Scaling Metadata Service for Distributed File System via Pruned Scope of Critical Sections, EuroSys 2023"
+  }
+}

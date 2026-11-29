@@ -1,0 +1,29 @@
+{
+  "prompt": "【类型】分流决策图\n【主题】rename 的快路径与常规路径\n【视觉结构】横版，左侧入口，中间判断，右侧上下两条路\n- 左侧：深蓝框 \"ClientLib\" 内 \"rename(src, dst)\"，小注 \"lookup / getattr 的缓存足以判断\"\n- 中间：菱形 \"同一目录，且都是文件？\"\n- 右上（主体，粗深蓝路径，标 \"是 · 约 99%\"）\"快路径\"：深蓝分组框，两步 \"① TafDB：一条 insert_and_delete_with_update\" → \"② FileStore：删除被覆盖文件的属性\"；框内小表示例 \"A 改名为 B\"：before 两行 \"(1, A) → id 2\"、\"(1, B) → id 3\"，after 一行 \"(1, B) → id 2\"；小注 \"分片内原子检查 type = file：缓存过期只会失败，不会出错\"\n- 右下（细橙路径，标 \"否 · 其余\"）\"常规路径\"：橙色边框分组框 \"Renamer 协调者\"，三步 \"① 锁住源、目标与最近公共祖先\" → \"② 检查孤儿环\" → \"③ 2PC 修改 TafDB 与 FileStore\"；旁边小图：两个目录圆点 \"D1\"、\"D2\" 互相指向对方成环；\"root\" 圆点单独放在上方，root 与 D1、D2 之间没有任何连线或箭头（已断开），环下标 \"孤儿环：拒绝\"\n- 底部三张数字小卡： \"峰值吞吐：CFS 151.3K ops/s\"、\"基线：InfiniFS 92.3K · HopsFS 42.9K\"、\"CFS 尾延迟：P99 20.75 ms · P999 33.29 ms\"；卡片下小字 \"90% 快路径 + 10% 其他 rename，500 客户端\"\n- 图例：深蓝 = 快路径，橙 = 加锁 / 2PC\n【语言】中文（英文术语、变量名、函数名按原样保留，不要改写拼写）\n【必须出现的标签】ClientLib、快路径、常规路径、约 99%、Renamer 协调者、insert_and_delete_with_update、孤儿环：拒绝、151.3K ops/s、92.3K、42.9K\n【风格】paper-figure：像 FAST/OSDI 顶会论文中重新设计过的高质量方法总览图。纯白或极浅灰底；干净的矢量感模块（圆角矩形、分组框、键值小格、编号步骤圆点）；无衬线字体短标签；黑/深灰为主色，只用两个强调色；主路径箭头粗、辅助箭头细；主体图解占画面 75%-85%，信息密度高但不拥挤；右下角小号页码。\n【颜色语义】（整组统一）深蓝 #123a82 = CFS 的设计与关键路径（TafDB、FileStore、ClientLib、原语都用深蓝，靠文字区分）；橙色 #e8711a = 锁、等待、2PC、热点等协调代价；灰 = 基线系统（HopsFS、InfiniFS）、数据对象、故障点；黑/深灰 = 线条与文字。颜色不得用于其他含义，不引入其他颜色；页眉、编号圆点、页脚用深灰。两个强调色同时出现时加一行小图例。\n【禁止】不要手绘风、不要蓝底白线工程图纸风、不要 3D 渲染、不要照片写实、不要渐变和过饱和色；不要营销海报或 PPT 封面感；不要大段说明文字；不要随机英文或拼写变体；不要水印；不要复刻论文原图布局；不要编造本说明以外的数字或标签。\n页码：7/8",
+  "negativePrompt": "手绘，涂鸦，蓝图风，3D渲染，照片写实，渐变，过饱和，海报风，水印，模糊文字，错乱标签，随机英文，拼写错误，大面积空白",
+  "aspectRatio": "16:9",
+  "imageSize": "1K",
+  "caption": "rename：约 99% 走单分片快路径，其余交给 Renamer",
+  "intent": "同目录文件 rename 用一条原语完成；其余由 Renamer 加锁、查孤儿环、2PC",
+  "figure_spec": {
+    "figure_kind": "mechanism diagram",
+    "caption": "rename：约 99% 走单分片快路径，其余交给 Renamer",
+    "communicative_intent": "同目录文件 rename 用一条原语完成；其余由 Renamer 加锁、查孤儿环、2PC",
+    "required_labels": [
+      "ClientLib",
+      "快路径",
+      "常规路径",
+      "约 99%",
+      "Renamer 协调者",
+      "insert_and_delete_with_update",
+      "孤儿环：拒绝",
+      "151.3K ops/s",
+      "92.3K",
+      "42.9K"
+    ],
+    "forbidden_labels": [],
+    "layout_brief": "横版 16:9，见 prompt 视觉结构",
+    "style_brief": "paper-figure 顶会框架图风，中文",
+    "source_context": "Yiduo Wang et al., CFS: Scaling Metadata Service for Distributed File System via Pruned Scope of Critical Sections, EuroSys 2023"
+  }
+}
