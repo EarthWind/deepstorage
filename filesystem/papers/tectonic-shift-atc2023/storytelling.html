@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tectonic-Shift — 深度解读（故事版）</title>
+<style>
+:root{--text:#1a1a1a;--bg:#fafaf8;--accent:#2563eb;--muted:#6b7280;--border:#e5e7eb;--code-bg:#f3f4f6}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:-apple-system,"PingFang SC","Noto Serif SC",serif;color:var(--text);background:var(--bg);line-height:1.85;padding:2.5rem 1.5rem;max-width:720px;margin:0 auto;font-size:17px}
+h1{font-size:2rem;margin:0 0 .3rem;line-height:1.3}
+h2{font-size:1.35rem;margin:2.8rem 0 .8rem;color:var(--accent);padding-bottom:.4rem;border-bottom:1px solid var(--border)}
+h3{font-size:1.1rem;margin:1.5rem 0 .5rem;color:#333}
+.meta{color:var(--muted);font-size:.9rem;margin-bottom:2.5rem;line-height:1.8}
+.meta a{color:var(--accent);text-decoration:none}
+blockquote{border-left:3px solid var(--accent);padding:.6rem 1.2rem;margin:1.5rem 0;background:#f0f4ff;border-radius:0 8px 8px 0}
+pre{background:var(--code-bg);padding:1rem 1.2rem;border-radius:8px;overflow-x:auto;font-size:.85rem;line-height:1.5;margin:1.5rem 0;border:1px solid var(--border)}
+code{font-family:"SF Mono","Fira Code",monospace;font-size:.9em}
+p{margin:1rem 0}
+strong{color:#111}
+table{width:100%;border-collapse:collapse;margin:1.5rem 0;font-size:.93rem}
+td,th{border:1px solid var(--border);padding:.6rem .9rem;text-align:left}
+th{background:#f9fafb;font-weight:600}
+.summary-box{background:linear-gradient(135deg,#f0f4ff,#faf5ff);padding:1.5rem;border-radius:12px;margin:1.5rem 0}
+.summary-box h3{margin:0 0 .5rem;color:var(--accent)}
+.golden{font-size:1.25rem;font-weight:600;color:var(--accent);text-align:center;padding:2rem 1rem;border-top:2px solid var(--accent);border-bottom:2px solid var(--accent);margin:2.5rem 0;line-height:1.5}
+figure{margin:1.8rem 0}
+figure img{width:100%;border-radius:10px;border:1px solid var(--border)}
+figcaption{color:var(--muted);font-size:.85rem;text-align:center;margin-top:.4rem}
+.ps{color:var(--muted);font-size:.92rem}
+@media(max-width:600px){body{font-size:16px;padding:1.2rem 1rem}h1{font-size:1.5rem}}
+</style>
+<!-- KaTeX -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css" integrity="sha384-n8MVd4RsNIU0tAv4ct0nTaAbDJwPJzDEaqSD1odI+WdtXRGWt2kTvGFasHpSy3SV" crossorigin="anonymous">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js" integrity="sha384-XjKyOOlGwcjNTAIQHIpgOno0Hl1YQqzUOEleOLALmuqehneUG+vnGctmUb0ZY0l8" crossorigin="anonymous"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js" integrity="sha384-+VBxd3r6XgURycqtZ117nYw44OOcIax56Z4dCRWbxyPt0Koah1uHoK0o4+/RRE05" crossorigin="anonymous"
+  onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}]})"></script>
+<!-- Mermaid -->
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js" integrity="sha384-WmdflGW9aGfoBdHc4rRyWzYuAjEmDwMdGdiPNacbwfGKxBW/SO6guzuQ76qjnSlr" crossorigin="anonymous"></script>
+<script>mermaid.initialize({startOnLoad:true,theme:'default',securityLevel:'loose'});</script>
+</head>
+<body>
+
+<h1>花在硬盘上的电比 GPU 还多：Meta 给训练数据加了一层"会看作业单"的闪存</h1>
+<div class="meta">
+论文：Mark Zhao, Satadru Pan, Niket Agarwal, … , Carole-Jean Wu, Christos Kozyrakis. <em>Tectonic-Shift: A Composite Storage Fabric for Large-Scale ML Training</em>. USENIX ATC 2023, pp. 433–449（Stanford University、Meta）<br>
+链接：<a href="https://www.usenix.org/conference/atc23/presentation/zhao">会议页面</a> · <a href="atc23-zhao.pdf">本地 PDF</a> · <a href="deep-read.md">本仓库逐章精读</a> · <a href="README.md">10 张图解</a> · 前作：<a href="../tectonic-fast2021/storytelling.html">Tectonic 故事版</a><br>
+代码状态：❌ 本文未提供公开代码。Tectonic-Shift 是 Meta 内部系统，论文没有代码链接，检索也没有找到开源实现；它的缓存引擎 CacheLib 是开源的，但 Shift 的准入、重插入策略和控制面不在其中。<br>
+风格：storytelling · 文中英文引文均摘自论文原文，标注"PS"的段落是笔者个人看法
+</div>
+
+<div class="summary-box">
+<h3>先给结论</h3>
+<p>Meta 的推荐模型训练数据原来全放在 HDD 版 Tectonic 文件系统里。训练读得越来越猛，为了凑够 IO，盘要多买近 10 倍，电费跟着涨。Tectonic-Shift 在每个 Tectonic 集群前面加了一层对用户透明的 flash 缓存 Shift，让 HDD 管容量、flash 管 IO。它最聪明的地方不在怎么淘汰数据，而在放不放数据进来：Shift 会去看每个训练作业的"数据集规格"，只让将来还会被几个作业读到的数据进 flash。结果是比 LRU 缓存多吸收 1.51–3.28 倍 IO，PB 级生产集群的存储功耗降了 29%。</p>
+</div>
+
+<figure><img src="00-cover.png" alt="Tectonic-Shift 封面图解"><figcaption>图解 0：Tectonic-Shift 一图概览。HDD 版 Tectonic 管容量，flash 版 Shift 管 IO，作业规格告诉 Shift 该缓存什么。</figcaption></figure>
+
+<h2>1. 一个反常识的电表读数</h2>
+
+<p>先猜一下：一个几千张 GPU 的训练集群，哪部分最耗电？</p>
+
+<p>你大概会说 GPU。但论文开头就抛出一个让人愣一下的事实："modern ML storage fabrics often require more power than trainers themselves"（§1）。给训练喂数据的存储系统，耗电常常比训练机本身还多。</p>
+
+<p>原因不在数据有多大，而在数据被读得有多猛。Meta 每个训练集群需要一个能存 EB 级数据、每秒读出数十 TB 的存储层。原来的方案是 HDD 版 Tectonic：盘越多，IO 越多。可是按论文的测算，为了扛住 IO，<strong>得多配 9.92 倍的容量</strong>：100 PB 的数据，要买约 1.6 EB 的盘（按 RS(9,6) 编码算，§3.1）。更麻烦的是，训练的 IO 需求增速是容量需求的 2 倍，缺口只会越拉越大。</p>
+
+<p>这就像为了让一条街的人都能及时取到快递，你不是多开几个取件窗口，而是多盖了九栋仓库，因为每栋仓库只有一个窗口。仓库大半是空的，电费照付。</p>
+
+<h2>2. 为什么会这样：硬盘的"窗口"太少</h2>
+
+<p>HDD 的问题众所周知：容量越做越大，每秒能做的读写却没怎么变。单位容量分到的 IO 越来越少。存冷数据时这不是问题，可训练数据偏偏又大又热。</p>
+
+<p>那全换成 flash 呢？论文把三条路都算了一遍账，以"用 HDD 只满足容量"的功耗为 1（表 1）：</p>
+
+<table>
+<tr><th>方案</th><th>只满足容量</th><th>只满足 IO</th><th>两者都满足</th></tr>
+<tr><td>纯 HDD</td><td>1.00</td><td>9.92</td><td>9.92</td></tr>
+<tr><td>纯 Flash</td><td>6.53</td><td>1.88</td><td>6.53</td></tr>
+<tr><td>HDD + Flash</td><td>1.00</td><td>1.88</td><td><strong>2.69</strong></td></tr>
+</table>
+
+<p>纯 HDD 在 IO 上吃亏，纯 flash 在容量上吃亏。两种介质各管一维，账就平了：HDD 用 1.00 的功耗装下全部数据，flash 只需补上这些硬盘自身 IO 之外的部分（1.69），合计 2.69，比纯 HDD 低 <strong>3.69 倍</strong>。</p>
+
+<figure><img src="02-power-design-space.png" alt="硬件设计空间图解"><figcaption>图解 2：硬件设计空间。对应论文 Table 1：纯 HDD 9.92、纯 Flash 6.53、HDD + Flash 2.69。</figcaption></figure>
+
+<p>但这张表有个大前提：flash 必须真的"接住"大部分读。如果 flash 里放的总是不该放的数据，读请求还是落到 HDD 上，买来的 flash 就成了额外的电费。论文在生产数据上验证过这一点：不加任何准入策略的 flash 缓存，吸收的 IO 接近零。问题于是从"买什么硬件"变成了<strong>"flash 里该放什么"</strong>。</p>
+
+<h2>3. 训练负载是缓存的天敌</h2>
+
+<p>你可能会想：缓存嘛，LRU 一挂就行。Meta 自己就有 CacheLib，CDN、社交图谱、KV 存储都在用。可训练负载和网页请求完全是两种动物。</p>
+
+<p>论文刻画了 Meta 生产训练作业的读法（§3.2.1），几个特征放在一起看，都对 LRU 不利：</p>
+
+<table>
+<tr><th>特征</th><th>对缓存意味着什么</th></tr>
+<tr><td>每个作业只读一遍（单 epoch）</td><td>作业内部没有"第二遍命中"，复用只发生在不同作业之间</td></tr>
+<tr><td>85 张以上活跃表，每张 1–10 PB；大作业一读几十个分区，单个分区约 100 TB</td><td>一个作业的工作集就是 PB 级，比整个缓存还大</td></tr>
+<tr><td>作业高度异步，跑几小时到几天</td><td>两个作业读同一份数据，中间可能隔很久</td></tr>
+<tr><td>只用一部分特征，约一半字节承担几乎全部 IO</td><td>不能整文件缓存，要按文件内的字节区间缓存</td></tr>
+</table>
+
+<p>这几条叠在一起，LRU 遇到的是缓存领域两个经典的坏情况。一个叫 <strong>scan</strong>：某个冷门作业扫一遍 PB 级数据，像洪水一样把缓存冲个精光。另一个叫 <strong>churn</strong>：即便是热数据，也因为复用间隔太长、工作集太大，被反复踢出去又装回来。LRU 的信条是"最近用过的很快会再用"，在这里基本不成立。</p>
+
+<figure><img src="03-workload.png" alt="负载特征图解"><figcaption>图解 3：负载特征。对应论文 Figure 3–5：表热度幂律、分区热度多峰、特征热度集中、作业异步。</figcaption></figure>
+
+<p>学术界的 ML 专用缓存（Quiver、CoorDL 等）也帮不上忙。它们假设同一份数据会被读很多个 epoch、或者一堆超参搜索作业同时读同一批文件；还要用户改代码接入。论文的评价很直接：这些方案 "designed for small-scale deployments with highly-synchronized training jobs reading multiple epochs of the same static data"（§1），而 Meta 面对的是 "highly asynchronous, single-epoch training jobs reading varying subsets of continuously-updated datasets"。</p>
+
+<h2>4. 核心洞察：作业早就把未来写在单子上了</h2>
+
+<p>转机藏在一个很平常的细节里。训练作业启动前，工程师要提交一份<strong>数据集规格</strong>：读哪些表的哪些分区、用哪些特征。作业在整个生命周期里会"确定性地"读这些数据，只是不知道具体什么时候读到。</p>
+
+<p>论文的原话是：训练作业的 "dataset specifies which features, tables, and partitions the job will deterministically read throughout its lifetime"（§3.2.2）。</p>
+
+<p>这就好比餐厅备菜。LRU 是看昨天卖了什么就备什么；Shift 是先翻一遍今天的预订单：三桌都点了红烧肉，那就多备红烧肉；只有一桌点的冷门菜，现做就行，不占冰箱。缓存几十年都在"只看过去猜未来"，而这里未来就写在单子上。</p>
+
+<figure><img src="01-dsi-pipeline.png" alt="DSI 流水线图解"><figcaption>图解 1：Meta 的训练数据流水线。对应论文 Figure 1：作业规格在提交时就确定了要读的分区和特征。</figcaption></figure>
+
+<h2>5. 方法详解：Shift 是怎么"看单备菜"的</h2>
+
+<h3>5.1 先定位：只做缓存，不做分层</h3>
+
+<p>最直接的做法是在 Tectonic 内部再建一套 flash 存储，让元数据服务按热度把 block 在 HDD 和 flash 之间搬来搬去。Meta 否决了这条路：flash 层要做 RS 编码，block 搬家要改元数据，热度又是字节区间级别的，元数据层得支持比 block 更细的粒度。</p>
+
+<p>他们选择让 flash 做一个<strong>无元数据、非持久</strong>的缓存，放在 Tectonic 前面。数据的唯一持久副本永远在 HDD 上，flash 丢了只是变慢，不会丢数据。Shift 只服务读，连 <code>put</code> 接口都没有。</p>
+
+<h3>5.2 再搭架子：一圈 flash 节点 + 透明的客户端</h3>
+
+<p>Shift 是一组 flash 存储节点（SN），挂在一致性哈希环上。读请求照旧走 Tectonic 的 Client Library：先查元数据拿到 block 列表（访问权限也在这一步校验），再按 <code>hash(blockId)</code> 把 <code>get(blockId, offset, length)</code> 发给对应的 SN，顺带捎上文件路径、作业 ID 这些 tag。SN 内部用 CacheLib 管 DRAM 和 SSD，每个 72 MiB 的 block 切成 256 KB 的 segment 来缓存。</p>
+
+<p>训练数据写完就 seal，之后不再改。这一条让缓存失效问题直接消失。论文把 Shift 的设计原则归成四个词：透明、简单、可扩展、智能。前三个基本靠"能复用 Tectonic 的就复用"来实现。</p>
+
+<figure><img src="04-architecture.png" alt="Tectonic-Shift 架构图解"><figcaption>图解 4：Tectonic-Shift 架构。对应论文 Figure 6：Shift SN 挂在一致性哈希环上，Tectonic 的元数据层与 Chunk Store 不做任何修改。</figcaption></figure>
+
+<h3>5.3 关键一步：先问"准不准入"，再去读硬盘</h3>
+
+<p>SN 收到请求后，若 segment 都在缓存里就直接返回；如果有缺失，它<strong>先做准入判断</strong>。只要有一个 segment 不准入，SN 就回一句"这个我不缓存"，让客户端自己去读 HDD；全部准入时，SN 才自己回源、写进缓存。</p>
+
+<p>这个顺序看着平常，却是省电的关键。CacheLib 自带的限速办法是先把数据读进 DRAM，再随机决定要不要写进 flash；被拒掉的那份数据，HDD 读已经白做了。Shift 在读 HDD 之前就把门关上，实验里它的回源读（cache fill）比 CacheLib 的 Dynamic 策略<strong>少 96%</strong>（§6.1）。</p>
+
+<p>打个比方：门口的保安先看邀请函再放人进场，而不是先让所有人进来，等场子满了再往外赶。</p>
+
+<figure><img src="05-read-path.png" alt="读请求生命周期图解"><figcaption>图解 5：一次读请求的生命周期。对应论文 Figure 6 的编号路径：①a/①b 资格判断，②a 命中，②b 不准入，③ 准入判断，④ 回源插入，⑤⑥ 淘汰与重插入。</figcaption></figure>
+
+<h3>5.4 打分：按目录分组，问"还会被读几次"</h3>
+
+<p>Segment 太多了，逐个打分算不过来。Shift 把每个 segment 归入它所在的<strong>目录</strong>，也就是一个表分区，称为 bucket。同一个分区的数据往往被同一批作业一起读，按目录决策既够准，又让新来的 segment 立刻继承所在目录的策略，不必从零积累历史。</p>
+
+<p>每个 bucket 的优先级，论文的定义是 "the number of times we expect each segment in the bucket to be read in the near future"（§5.1），即预计每个 segment 近期还会被读几次。它有两个来源：</p>
+
+<table>
+<tr><th>信号</th><th>怎么算</th><th>像什么</th></tr>
+<tr><td>Historic（历史）</td><td>过去 6 小时窗口里，该目录被读的总字节 ÷ 唯一字节</td><td>看昨天卖了几份</td></tr>
+<tr><td>Future（未来）</td><td>作业规格里包含这个分区、且还没读完它的活跃作业数</td><td>翻今天的预订单</td></tr>
+<tr><td>Hybrid（混合）</td><td>两者取最大值</td><td>两边都看，取乐观的那个</td></tr>
+</table>
+
+<p>控制面每 10 秒刷新一次所有 bucket 的策略：优先级高于准入阈值就放进来，高于重插入阈值（准入阈值 + 1）的被淘汰时还能重新写回。数据面只做查表。</p>
+
+<figure><img src="06-bucket-priority.png" alt="bucket 与优先级图解"><figcaption>图解 6：bucket 与优先级。对应论文 Figure 7 与 Table 2：RHW 给历史信号，GMS 给未来信号，控制面每 10 秒下发二元策略。</figcaption></figure>
+
+<h3>5.5 刹车：别把 flash 写坏</h3>
+
+<p>flash 有寿命，写得太多会坏。阈值因此有两道约束：一道是固定的下限，严格大于 1，至少预计还会被读一次以上的数据才值得写；另一道是一个 PID 反馈环，盯着"准入 + 重插入"的写入速率，一旦逼近 flash 的耐久上限就把阈值往上抬。这样，准入策略同时管两件事：命中率和 flash 寿命。</p>
+
+<figure><img src="07-threshold-endurance.png" alt="阈值调节图解"><figcaption>图解 7：阈值调节与 flash 寿命。PID 把写入速率压在耐久上限以下；Shift 在读 HDD 之前拒绝，CacheLib Dynamic 在读 HDD 之后拒绝。</figcaption></figure>
+
+<h2>6. 实验效果：看单子的人赢在哪</h2>
+
+<p>论文从生产 trace 里提炼出三种负载，在 6 节点 Shift 集群上对比，以 LRU 为 1。平均下来，FIFO 1.31，Historic 1.51，<strong>Future 3.28</strong>，Hybrid 1.67。</p>
+
+<p>最有意思的是 Pipelined 负载：三个作业同时开始，分别读 {P1,P2,P3}、{P2,P3}、{P3}。你一眼就能看出 P3 最值得缓存，它会被三个作业读到。</p>
+
+<table>
+<tr><th>策略</th><th>IO 吸收（相对 LRU）</th><th>发生了什么</th></tr>
+<tr><td>Historic</td><td>0.80</td><td>P3 还没被读过，历史上看它不热，直到作业 2 才开始收</td></tr>
+<tr><td>Future</td><td><strong>5.84</strong></td><td>从规格里知道作业 2、3 都要读 P2、P3，首次读就收</td></tr>
+<tr><td>Hybrid</td><td>0.99</td><td>P2 历史上很热，于是一直收 P2，反而把 P3 挤了出去</td></tr>
+</table>
+
+<p>这组数字说明的不只是"Future 很强"，也说明用 max 合并两个信号会出事：历史信号的误报压过了未来信号的正确判断。</p>
+
+<figure><img src="08-policy-eval.png" alt="策略评估图解"><figcaption>图解 8：策略评估。对应论文 Figure 8 与 Table 3：三种负载平均，Future 吸收 3.28 倍于 LRU 的 IO。</figcaption></figure>
+
+<p>限制 flash 写入（每节点 100 MB/s）后，差距更明显。不加准入（Admit All）能吸收 2.66 倍 IO，但写入量是 CacheLib Dynamic 的 10.38 倍，远超寿命预算；Shift 的写入量与 Dynamic 相差不到 5%，IO 吸收却是它的 2.14–3.07 倍。</p>
+
+<p>最后是生产集群。论文用"功耗持平点"做尺子：Shift 至少要吸收这么多 IO，加 flash 才不比纯 HDD 费电。在一个 PB 级集群的 9 小时 trace 里，专家手工挑表的策略全程低于这条线，不加策略的 flash 只能达到持平所需 IO 的 0.21 倍，也就是说加了 flash 反而更费电。Shift 的应用感知策略则让存储功耗比纯 HDD <strong>降低 29%</strong>。</p>
+
+<figure><img src="09-production.png" alt="生产结果图解"><figcaption>图解 9：生产结果与经验。对应论文 Figure 10：Expert 基线始终低于功耗持平线，Shift Hybrid 大部分时间在线上方。</figcaption></figure>
+
+<h2>7. 深层意义：这篇论文留下了什么</h2>
+
+<p><strong>技术上</strong>，它把"缓存该放什么"从淘汰算法的问题，改成了准入加信息的问题。LRU、ARC 这类算法在"只看过去"的前提下猜了几十年未来，而在训练这种读什么事先已知的场景里，最值钱的不是更精巧的淘汰，而是把应用已经知道的事告诉存储。</p>
+
+<p><strong>工程上</strong>，它展示了怎样在不打扰任何人的前提下改造一个 EB 级系统。Shift 对用户透明，Tectonic 的元数据层一行不改，权限、一致性、持久性全部沿用老系统。接入一个新业务只需改客户端的资格策略，可以按节点做 A/B 测试，出问题随时回滚。</p>
+
+<p><strong>方法上</strong>，它用功耗而不是命中率来衡量缓存。"功耗持平点"这把尺子很实在：缓存命中率再高，如果省下的 HDD 抵不过新增的 flash，就不值得做。</p>
+
+<h2>8. 局限：它靠的那些前提</h2>
+
+<p>论文自己承认了几处没做完的地方。重插入虽然能让 HDD 读再降 18%，但会引发连锁重插入，把 flash 写入顶到上限，原因是 CacheLib 只提供 LRU 和 FIFO，没有按优先级淘汰；他们把这列为开放问题，同样列出的还有缓存感知的数据放置与作业路由。</p>
+
+<p>PS：在我看来还有几处值得留意。第一，整套设计建立在"数据写完就 seal、不再修改"之上，可变数据要另配失效协议，不能照搬。第二，Future 信号依赖作业规格准确、及时，作业中途被杀或换数据集会怎样，论文没有给出数据。第三，生产结果只有一条 9 小时 trace 和一个 29%，没有跨集群的分布，也没有尾延迟和 SN 故障时的影响。第四，结论主要来自 DLRM；数据集小、要读很多个 epoch 的 LLM 或视觉训练，复用模式完全不同，DeepSeek 的 3FS 就直接选了全 flash，也就是表 1 里的方案 2。</p>
+
+<p class="ps">PS：论文里有个细节很"工业"：这个规模下数据损坏很常见（"data corruptions are common at our scale"，§7），所以每个 Shift segment 都要算、存、校验校验和；上线前还做了影子部署，让客户端把 Shift 的校验和和从 Tectonic 读到的数据逐一比对。</p>
+
+<h2>9. 回到那块电表</h2>
+
+<p>回到开头的问题：为什么喂数据的存储比 GPU 还费电？因为过去的系统不知道哪些数据会被再读，只好让每一份数据都待在能扛住最大读压的地方，代价就是十倍的硬盘。</p>
+
+<p>Tectonic-Shift 的答案并不复杂：硬盘只管装，闪存只管读，中间放一个会看作业单的门卫。它没有发明新的淘汰算法，只是认真去看了作业启动时就交上来的那份数据集规格。电表上的 29%，就是这份信息换来的。</p>
+
+<div class="golden">训练作业一开始就交出了读单，Shift 照着它决定往 flash 里放什么。</div>
+
+</body>
+</html>

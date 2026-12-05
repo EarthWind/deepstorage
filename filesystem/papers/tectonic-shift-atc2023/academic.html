@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tectonic-Shift — 深度解读（学术版）</title>
+<style>
+:root{--text:#1a1a1a;--bg:#fafaf8;--accent:#2563eb;--muted:#6b7280;--border:#e5e7eb;--code-bg:#f3f4f6}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:-apple-system,"PingFang SC","Noto Serif SC",serif;color:var(--text);background:var(--bg);line-height:1.85;padding:2.5rem 1.5rem;max-width:720px;margin:0 auto;font-size:17px}
+h1{font-size:2rem;margin:0 0 .3rem;line-height:1.3}
+h2{font-size:1.35rem;margin:2.8rem 0 .8rem;color:var(--accent);padding-bottom:.4rem;border-bottom:1px solid var(--border)}
+h3{font-size:1.1rem;margin:1.5rem 0 .5rem;color:#333}
+.meta{color:var(--muted);font-size:.9rem;margin-bottom:2.5rem;line-height:1.8}
+.meta a{color:var(--accent);text-decoration:none}
+blockquote{border-left:3px solid var(--accent);padding:.6rem 1.2rem;margin:1.5rem 0;background:#f0f4ff;border-radius:0 8px 8px 0}
+pre{background:var(--code-bg);padding:1rem 1.2rem;border-radius:8px;overflow-x:auto;font-size:.85rem;line-height:1.5;margin:1.5rem 0;border:1px solid var(--border)}
+code{font-family:"SF Mono","Fira Code",monospace;font-size:.9em}
+p{margin:1rem 0}
+strong{color:#111}
+table{width:100%;border-collapse:collapse;margin:1.5rem 0;font-size:.93rem}
+td,th{border:1px solid var(--border);padding:.6rem .9rem;text-align:left}
+th{background:#f9fafb;font-weight:600}
+.summary-box{background:linear-gradient(135deg,#f0f4ff,#faf5ff);padding:1.5rem;border-radius:12px;margin:1.5rem 0}
+.summary-box h3{margin:0 0 .5rem;color:var(--accent)}
+.golden{font-size:1.25rem;font-weight:600;color:var(--accent);text-align:center;padding:2rem 1rem;border-top:2px solid var(--accent);border-bottom:2px solid var(--accent);margin:2.5rem 0;line-height:1.5}
+figure{margin:1.8rem 0}
+figure img{width:100%;border-radius:10px;border:1px solid var(--border)}
+figcaption{color:var(--muted);font-size:.85rem;text-align:center;margin-top:.4rem}
+.ps{color:var(--muted);font-size:.92rem}
+@media(max-width:600px){body{font-size:16px;padding:1.2rem 1rem}h1{font-size:1.5rem}}
+</style>
+<!-- KaTeX -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css" integrity="sha384-n8MVd4RsNIU0tAv4ct0nTaAbDJwPJzDEaqSD1odI+WdtXRGWt2kTvGFasHpSy3SV" crossorigin="anonymous">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js" integrity="sha384-XjKyOOlGwcjNTAIQHIpgOno0Hl1YQqzUOEleOLALmuqehneUG+vnGctmUb0ZY0l8" crossorigin="anonymous"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js" integrity="sha384-+VBxd3r6XgURycqtZ117nYw44OOcIax56Z4dCRWbxyPt0Koah1uHoK0o4+/RRE05" crossorigin="anonymous"
+  onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}]})"></script>
+<!-- Mermaid -->
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js" integrity="sha384-WmdflGW9aGfoBdHc4rRyWzYuAjEmDwMdGdiPNacbwfGKxBW/SO6guzuQ76qjnSlr" crossorigin="anonymous"></script>
+<script>mermaid.initialize({startOnLoad:true,theme:'default',securityLevel:'loose'});</script>
+</head>
+<body>
+
+<h1>Tectonic-Shift: A Composite Storage Fabric for Large-Scale ML Training</h1>
+<div class="meta">
+作者：Mark Zhao, Satadru Pan, Niket Agarwal, Zhaoduo Wen, David Xu, Anand Natarajan, Pavan Kumar, Shiva Shankar P, Ritesh Tijoriwala, Karan Asher, Hao Wu, Aarti Basant, Daniel Ford, Delia David, Nezih Yigitbasi, Pratap Singh, Carole-Jean Wu, Christos Kozyrakis<br>
+机构：Stanford University；Meta<br>
+出处：2023 USENIX Annual Technical Conference (USENIX ATC '23), pp. 433–449<br>
+链接：<a href="https://www.usenix.org/conference/atc23/presentation/zhao">会议页面</a> · <a href="atc23-zhao.pdf">本地 PDF</a> · 本仓库：<a href="deep-read.md">逐章精读</a> / <a href="README.md">图解</a> / <a href="storytelling.html">故事版</a> / <a href="concise.html">精炼版</a> · 前作：<a href="../tectonic-fast2021/academic.html">Tectonic 学术版</a><br>
+代码状态：❌ 本文未提供公开代码。Tectonic-Shift 为 Meta 内部系统，论文无代码链接，检索未发现开源实现。缓存引擎 CacheLib 开源，但 Shift 的 Control Plane、准入 / 重插入策略与客户端资格过滤不在其中。文中代码段均为笔者依据论文 §4.2、§5 整理的伪代码，不是源码。<br>
+约定：英文引文与数字均出自论文并标注章节；标注"推导"或"形式化"的公式由笔者根据论文文字整理，非论文原式。
+</div>
+
+<div class="summary-box">
+<h3>一句话总结</h3>
+<p>Tectonic-Shift 在 HDD 版 Tectonic 前透明部署一层无元数据、非持久、一致性哈希分片的 flash 读缓存 Shift，并以作业数据集规格推断未来访问来驱动按目录的准入 / 重插入与 PID 写入限速；基准负载下 IO 吸收为 LRU 的 1.51–3.28 倍，PB 级生产集群存储功耗下降 29%。</p>
+</div>
+
+<h2>1. 研究背景与动机</h2>
+
+<p>Meta 的机器学习基础设施以深度学习推荐模型（DLRM）训练为主（§2）。每个训练集群有数千 GPU，需要一个能存储 EB 级数据、以每秒数十 TB 供读的存储层（§1）。在 Tectonic-Shift 之前，这一角色由 Tectonic（FAST 2021）承担：每个数据中心一个 HDD 集群，文件切成 72 MiB 的 block，再切成 8 MiB 的 chunk，以副本或 RS 编码存放；DPP Readers 经 Client Library 直接读 chunk，并把读合并成 O(1 MB) 的大 IO 以减少寻道（§2，Figure 2）。</p>
+
+<p>问题在于 IO 与容量的比例失衡。训练加速器的 IO 需求增速约为容量需求的 2 倍（§3.1），而 HDD 的 IO/瓦特远低于 flash。论文的表述是 "We needed to provision an order of magnitude more storage capacity to meet trainers' IO demands than to store datasets"（§1）。这部分过度配置消耗了数据中心相当一部分电力预算，论文引用 DSI 刻画工作指出 ML 存储的功耗常常高于训练器本身。</p>
+
+<p>已有方案分两类。一类是通用软件缓存（CacheLib、memcached、Redis 等）及其准入 / 淘汰策略（TinyLFU、LARC、ARC、2Q 等），面向 CDN、社交图谱、KV 等"数万亿小请求"的 Web 负载；另一类是 ML 专用缓存（Quiver、CoorDL、OneAccess、DIESEL、Cachew 等），假设多 epoch 复用或高度同步的超参搜索作业，缓存整文件，并要求用户改代码（§3.2.2、§8）。论文认为两者都不匹配 Meta 的工业负载：单 epoch、高度异步、读的是持续更新数据集的不同子集。</p>
+
+<p>本文的出发点是两个设计空间探索。硬件上，以功耗为指标说明同构介质必然在某一维过度配置；软件上，以生产负载刻画说明需要"透明 + 应用感知"的缓存，并指出训练作业的数据集规格提供了确定性的未来访问信息。</p>
+
+<h2>2. 预备知识</h2>
+
+<p><strong>DSI 流水线（Figure 1）。</strong>推理服务器记录特征快照与事件结果，经 Scribe 汇入 ETL（如 Spark）生成带标签样本，写入 Hive 表。表按时间（如每小时）追加分区，旧分区过期删除；每张表复制到所有有训练集群的数据中心，每个分区存为该数据中心 Tectonic 中一个目录下的 DWRF 列存文件。所有特征存放在少数几个 map 列中，占每行字节的 99% 以上（§2）。</p>
+
+<p><strong>数据集规格。</strong>作业的数据集由"表分区列表 + 特征 ID 列表"组成。Readers 经 Hive Metastore 把分区映射为文件，依据文件 footer 中的元数据只读所选特征对应的字节区间，各 Reader 读不相交的 minibatch，直到合起来读完全部指定分区（§2）。由此得到两个结构性事实：作业要读的数据集合在启动时已确定；每个作业对每行只读一次。</p>
+
+<p><strong>CacheLib。</strong>Meta 的通用缓存引擎，管理 DRAM 与 flash，提供 LRU / FIFO 淘汰，以及随机（Dynamic）和 reject-first 两种 flash 准入用于控制写入寿命；大对象由 Large Object Cache 处理写放大（§3.2.2、§8）。</p>
+
+<h2>3. 方法详解</h2>
+
+<h3>3.1 硬件设计空间：功耗模型（§3.1，Table 1）</h3>
+
+<p><strong>问题。</strong>在 100 PB 容量、10 TB/s 读带宽的代表性需求下，用 Meta 的 HDD 服务器（Bryce Canyon）与 flash 服务器（Yosemite v3）规格，计算满足"仅容量""仅 IO""两者"所需的功耗，归一化到"HDD 仅满足容量"。</p>
+
+<table>
+<tr><th>集群</th><th>仅容量</th><th>仅 IO</th><th>容量 + IO</th></tr>
+<tr><td>HDD</td><td>1.00</td><td>9.92</td><td>9.92</td></tr>
+<tr><td>Flash</td><td>6.53</td><td>1.88</td><td>6.53</td></tr>
+<tr><td>HDD + Flash</td><td>1.00</td><td>1.88</td><td>2.69</td></tr>
+</table>
+
+<p><strong>怎么算。</strong>复合方案的第三列用 HDD 满足容量、flash 满足 IO，并 "discounting the IO capacity supplied by the HDDs"。记 $P^{\text{cap}}_{\text{HDD}}=1$ 为满足容量的 HDD 功耗，$P^{\text{IO}}_{\text{HDD}}=9.92$、$P^{\text{IO}}_{\text{flash}}=1.88$ 为单独满足全部 IO 的功耗，则（推导）：</p>
+
+$$P_{\text{composite}} = P^{\text{cap}}_{\text{HDD}} + P^{\text{IO}}_{\text{flash}}\left(1-\frac{P^{\text{cap}}_{\text{HDD}}}{P^{\text{IO}}_{\text{HDD}}}\right) = 1 + 1.88\times\left(1-\frac{1}{9.92}\right)\approx 1 + 1.69 = 2.69$$
+
+<p>这个式子说的是：为容量买的那批 HDD 已能提供约 10% 的 IO，flash 只需补剩下的 90%。它与论文正文 "only 1.69× flash-based power to meet IO demand plus 1.00× HDD-based power" 一致，复合方案比纯 HDD 低 $9.92/2.69\approx 3.69$ 倍。</p>
+
+<p><strong>为什么不用 DRAM、不做分层。</strong>DRAM 节点受网卡（如 100 Gbps）而非内存带宽限制；现代 SSD 以 O(1 W) 提供 O(1 GB/s)，flash 节点以相近功耗提供相同 IO，容量却达 O(10 TB)。在 Tectonic 内部做 HDD / flash 分层则需要 flash 上的 RS 编码、block 迁移的元数据更新，以及元数据层支持 sub-block 粒度。因此 flash 被定位为 "a metadata-less, non-durable cache"（§3.1）。图解见 <a href="02-power-design-space.png">图解 2</a>。</p>
+
+<figure><img src="02-power-design-space.png" alt="硬件设计空间图解"><figcaption>图解 2：硬件设计空间（对应论文 Table 1）。</figcaption></figure>
+
+<h3>3.2 负载刻画：三个维度的复用（§3.2.1，Figures 3–5）</h3>
+
+<p><strong>行维度。</strong>一天内 85 张表的 IO 需求呈幂律长尾（Figure 3）。作业只读部分日期分区、且只读一个 epoch；按分区数加权后，大部分 IO 来自读 20 个以上分区的作业（Figure 4a）。分区热度多峰：最新分区最热，另有若干被大作业共同使用的日期区间（Figure 4b）。活跃表超过 85 张，每张 O(1–10 PB)，单个日期分区 O(100 TB)，大作业工作集为 PB 级。</p>
+
+<p><strong>列维度。</strong>对读同一日期分区的 1265 个作业，超过 75% 的字节至少被读一次，但约一半字节（热门特征）承担几乎全部 IO（Figure 5a）。由于特征在 DWRF 中以列式字节流存储，行热度对应文件热度，列热度对应文件内字节区间热度，缓存必须同时捕获两者。</p>
+
+<p><strong>时间维度。</strong>一周内读同一热门表的 642 个作业高度异步、持续数小时到数天，复用只发生在少数作业之间（Figure 5b）。综合起来，LRU 会遇到 scan 与 churn 两类经典对抗模式（§3.2.2）。</p>
+
+<figure><img src="03-workload.png" alt="负载特征图解"><figcaption>图解 3：负载特征（对应论文 Figures 3–5）。</figcaption></figure>
+
+<h3>3.3 架构与读路径（§4，Figure 6）</h3>
+
+<p><strong>设计原则。</strong>Transparency：Shift 放在每个 HDD Tectonic 集群前，API 与语义与 Tectonic 相同。Simplicity：只能经 Client Library 访问，元数据与 ACL 由 Tectonic Metadata Layer 负责；利用 "immutable, sealed blocks" 免去失效与修改处理；SN 内部用 CacheLib。Scalability：SN 置于一致性哈希环上，完全去中心化，决策本地化。Intelligence：从作业初始数据集规格推断访问模式（§4.1）。</p>
+
+<p><strong>读路径。</strong>Client Library 把 <code>pread</code> 经 File Layer 分解为 block 读；不具缓存资格者直读 Chunk Store（①a）；合格者按 $\text{SN}=\text{ring}(\text{hash}(\textit{blockId}))$ 发送 <code>get(blockId, offset, length)</code> 并捎带路径、作业 ID 等 tag（①b）。SN 把 block 切成固定大小的 segment，全部命中则返回（②a）；否则逐 segment 做准入判断（③），任一 segment 不准入即返回 "cache ineligible miss"（②b），由客户端回源；全部准入时 SN 自行从 Tectonic 取回并插入（④），插入引起的淘汰（⑤）可按策略重插入（⑥）（§4.2）。</p>
+
+<figure><img src="05-read-path.png" alt="读路径图解"><figcaption>图解 5：读请求生命周期（对应论文 Figure 6 的编号路径）。</figcaption></figure>
+
+<p>下面的伪代码把 SN 数据面的 <code>get</code> 处理写成一个函数（笔者依据 §4.2 整理）：</p>
+
+<pre><code># Shift SN data plane, per get(blockId, offset, length, tags)   -- pseudo-code
+def handle_get(block_id, off, length, tags):
+    segs = split_into_segments(block_id, off, length, seg_size=256*KB)
+    missing = [s for s in segs if not cachelib.contains(s)]
+    if not missing:
+        return DATA(read_from_cache(segs))                   # (2a) hit
+    rhw.record(segs, tags)                                   # history, regardless of admission
+    for s in missing:
+        if not policy[map_segment(s, tags)].admit:           # (3) bucket-level binary policy
+            return CACHE_INELIGIBLE_MISS                     # (2b) client reads Tectonic itself
+    data = tectonic.read(missing)                            # (4) fetch only after admission
+    for s, d in zip(missing, data):
+        for victim in cachelib.insert(s, d):                 # (5) evictions
+            if policy[bucket_of(victim)].reinsert:
+                cachelib.insert(victim.key, victim.value)    # (6) reinsertion
+    return DATA(read_from_cache(segs))</code></pre>
+
+<p>其中最关键的是第 (3) 步先于第 (4) 步：被拒绝的请求不产生 SN 侧的 HDD 读。</p>
+
+<p><strong>抽象与保证。</strong>Shift 不暴露 <code>put</code>，插入只发生于 miss；一致性来自客户端总是先经 Metadata Layer 取得文件到 block 的映射，故不会读到已重命名或删除的文件；ACL 在请求到达 Shift 前完成；SN 无中心状态，SN 故障时客户端超时后退回 Tectonic（§4.2）。</p>
+
+<h3>3.4 优化目标：吸收的 IO（§5）</h3>
+
+<p>每个 SN 只服务哈希环上的一段，因此各 SN 最大化本地吸收 IO 即最大化全局吸收 IO。论文定义的吸收 IO 可形式化为（形式化）：</p>
+
+$$A_{\text{SN}} = B_{\text{get}}^{\text{served}} - B_{\text{fetch}}^{\text{Tectonic}}$$
+
+<p>$B_{\text{get}}^{\text{served}}$ 是成功返回给客户端的 <code>get</code> 带宽，$B_{\text{fetch}}^{\text{Tectonic}}$ 是因 miss 回源 Tectonic 的带宽。未准入的请求两项都不计入，重插入不产生回源。这个定义直接对应"从 HDD 拿走了多少读"，比命中率更贴近功耗目标。</p>
+
+<h3>3.5 Bucket 与优先级（§5.1，Figure 7，Table 2）</h3>
+
+<p><strong>问题。</strong>segment 数量巨大，且单个 segment 的历史太短，无法逐个预测。<strong>做法。</strong>Control Plane 用可配置的 <code>MapSegment(s)</code> 把 segment 映射为 bucket，默认取 segment 所在目录，即一个表分区。作业以分区为单位声明数据集，多作业的复用也可经分区关联；作业在各文件内读的特征大体相同，目录粒度已足够。</p>
+
+<p>bucket 优先级被解释为 "the number of times we expect each segment in the bucket to be read in the near future"。历史优先级来自请求历史窗口 RHW（默认 6 小时）：</p>
+
+$$\text{Pri}_{\text{hist}}(b) = \frac{\text{TotalBytes}(b)}{\text{UniqueBytes}(b)}$$
+
+<p>即窗口内每个唯一字节平均被读了几次，是传统缓存"过去代表未来"的信号。未来优先级结合 RHW 中的活跃作业与 Global Metadata Store（GMS）中的作业规格（形式化）：</p>
+
+$$\text{Pri}_{\text{fut}}(b) = \left|\{\, j \in \mathcal{J}_{\text{active}} \;:\; \text{part}(b) \in \text{Spec}(j) \,\wedge\, \neg\,\text{done}(j,b) \,\}\right|$$
+
+<p>即数据集包含该分区、且尚未读完该 bucket 的活跃作业数。评估中的混合策略为：</p>
+
+$$\text{Pri}_{\text{hyb}}(b) = \max\big(\text{Pri}_{\text{hist}}(b),\ \text{Pri}_{\text{fut}}(b)\big)$$
+
+<p>每个 bucket 获得二元策略，每 <code>BucketRefreshTime</code>（默认 10 秒）刷新：</p>
+
+$$\text{admit}(b) = \big[\text{Pri}(b) \ge T_{\text{admit}}\big],\qquad \text{reinsert}(b) = \big[\text{Pri}(b) \ge T_{\text{reinsert}}\big],\quad T_{\text{reinsert}} = T_{\text{admit}} + \delta$$
+
+<p>论文取 $\delta$ 为固定偏移（如 1），使准入优先于重插入，以限制重插入的写放大。</p>
+
+<figure><img src="06-bucket-priority.png" alt="bucket 与优先级图解"><figcaption>图解 6：bucket 与优先级（对应论文 Figure 7、Table 2）。</figcaption></figure>
+
+<h3>3.6 阈值调节与 flash 寿命（§5.1）</h3>
+
+<p>$T_{\text{admit}}$ 受两个因素约束：最小阈值 $T_{\min}>1$，防止冷门负载冲掉整个缓存；PID 反馈环，使"准入 + 重插入"写入速率 $W(t)$ 严格低于 flash 耐久上限 $W_{\max}$。论文未给出控制律的具体形式，按标准 PID 可写为（形式化）：</p>
+
+$$e(t) = W(t) - W_{\max},\qquad T_{\text{admit}}(t) = \max\!\Big(T_{\min},\ K_p e(t) + K_i\!\int_0^t\! e(\tau)\,d\tau + K_d \frac{de(t)}{dt}\Big)$$
+
+<p>写入速率越高，阈值越被推高到 $T_{\min}$ 之上，准入和重插入的 segment 随之减少。</p>
+
+<p>与 CacheLib 自带限速的差别在位置：CacheLib 在 DRAM 淘汰时选择性地把对象写入 flash，数据必须先进 DRAM，也就必须先读 HDD；Shift 的准入 "acts prior to Tectonic fetches, avoiding unnecessary HDD reads for rate limited data"（§5.1）。</p>
+
+<p>控制面的刷新逻辑写成伪代码（笔者依据 §5.1 整理）：</p>
+
+<pre><code># Shift SN control plane, every BucketRefreshTime (10 s)   -- pseudo-code
+def refresh():
+    w = rhw.admit_rate() + rhw.reinsert_rate()
+    t_admit = max(T_MIN, pid.step(error = w - W_MAX))        # T_MIN > 1
+    t_reinsert = t_admit + DELTA                             # e.g. DELTA = 1
+    active = rhw.active_jobs()                               # from job-ID tags
+    specs = {j: gms.dataset_spec(j) for j in active}
+    for b in rhw.buckets():
+        hist = rhw.total_bytes(b) / rhw.unique_bytes(b)
+        fut = sum(1 for j in active
+                  if partition_of(b) in specs[j].partitions and not rhw.finished(j, b))
+        pri = max(hist, fut)                                 # Hybrid
+        policy[b] = Policy(admit = pri >= t_admit, reinsert = pri >= t_reinsert)</code></pre>
+
+<figure><img src="07-threshold-endurance.png" alt="阈值调节图解"><figcaption>图解 7：阈值调节与 flash 寿命。</figcaption></figure>
+
+<h3>3.7 Segment 大小与客户端资格（§5.2、§5.3）</h3>
+
+<p>segment 过大会按 segment 粒度多取多存，过小则增加 DRAM / flash 元数据与写放大，论文选择 256 KB，依赖 CacheLib 的 Large Object Cache 管理 flash 布局；一个 72 MiB block 因而含 $72\,\text{MiB}/256\,\text{KB}=288$ 个 segment（推导），足以在 block 内区分冷热特征。淘汰使用 LRU 即可。客户端资格策略过滤所有非 ML 流量以及低优先级、不常见的表，基线规则是"若一张表的 IO 需求可由存放它所需的 HDD 容量满足，则过滤"，以降低 SN 的 RPC 与内存压力。</p>
+
+<h2>4. 实验分析</h2>
+
+<p><strong>设置（§6.1，Table 3）。</strong>三种负载由生产 DLRM trace 缩小而来，每个分区约 5 TB 工作集：Synchronized（{P1,P2,P3} 被三个作业同时读，夹杂读 P4–P9 的作业）、Pipelined（{P1,P2,P3}、{P2,P3}、{P3}，同时启动）、Sequential（9 个作业分三批启动，P1 被反复读，P2–P5 为冷分区）。6 节点生产配置 Shift 集群，每 Reader 约 1.5 GB/s，每节点 16 GB DRAM；三种负载 flash 总量分别为 1.28 TB、5 TB、5 TB。各策略配置在不同节点上并发运行，一致性哈希保证读局部性相同。默认目录 bucket，关闭重插入和写入限速，最小准入阈值 1.1。</p>
+
+<p><strong>准入能否提升 IO 吸收（Figure 8）。</strong></p>
+
+<table>
+<tr><th>负载</th><th>FIFO</th><th>Historic</th><th>Future</th><th>Hybrid</th></tr>
+<tr><td>Synchronized</td><td>1.01</td><td>2.01</td><td>2.27</td><td>2.32</td></tr>
+<tr><td>Pipelined</td><td>1.86</td><td>0.80</td><td>5.84</td><td>0.99</td></tr>
+<tr><td>Sequential</td><td>1.06</td><td>1.71</td><td>1.74</td><td>1.69</td></tr>
+<tr><td><strong>平均</strong></td><td>1.31</td><td>1.51</td><td><strong>3.28</strong></td><td>1.67</td></tr>
+</table>
+
+<p>解读：Synchronized 中历史信号已能识别并拒绝 P4–P9，Future / Hybrid 的额外收益来自"不必等 RHW 积累"，首次读即可准入 P1–P3。Pipelined 是区分度最高的负载：Historic 直到作业 2 才准入 P3；Future 首次读即准入 P2、P3，达 5.84；Hybrid 因 P2 的历史热度在作业 1 期间持续准入 P2，挤出了 P3，仅 0.99。这暴露了 max 合并的缺陷：历史信号的假阳性可以覆盖未来信号的正确否定。Sequential 中三种 Shift 策略都拒绝 P2–P5，保护 P1，结果接近（约 1.7）。摘要中的 "1.51–3.28×" 即 Historic 与 Future 的平均值区间。</p>
+
+<figure><img src="08-policy-eval.png" alt="策略评估图解"><figcaption>图解 8：策略评估（对应论文 Figure 8、Table 3）。</figcaption></figure>
+
+<p><strong>准入能否管住 flash 寿命（Figure 9）。</strong>重跑 Synchronized，Shift 与 CacheLib Dynamic 均限写每节点 100 MB/s，不设最小阈值以完整测试调节器，结果归一化到 Dynamic：</p>
+
+<table>
+<tr><th>策略</th><th>IO 吸收</th><th>flash 写入</th><th>满足写入限额</th></tr>
+<tr><td>Dynamic（CacheLib）</td><td>1.00</td><td>1.00</td><td>是</td></tr>
+<tr><td>Reject First（CacheLib）</td><td>1.51</td><td>3.78</td><td>否</td></tr>
+<tr><td>Admit All</td><td>2.66</td><td>10.38</td><td>否</td></tr>
+<tr><td>Shift Historic / Future / Hybrid</td><td>2.14 / 3.07 / 2.99</td><td>与 Dynamic 相差 5% 以内</td><td>是</td></tr>
+</table>
+
+<p>解读：在相同写入预算下，Shift 的信息优势体现为 2–3 倍的 IO 吸收；同时由于拒绝发生在回源前，Shift 各策略的 cache fill 比 Dynamic 少 96%（Figure 9c）。这是"准入位置"而非"准入算法"带来的收益，即使把 Shift 的优先级换成随机，也能省掉 Dynamic 白做的 HDD 读。</p>
+
+<p><strong>重插入（Table 4）。</strong>写入上限 1 GB/s、重插入阈值比动态准入阈值高 1.0，Hybrid + 重插入相对仅 Hybrid：命中率 1.03，HDD IO 0.82。但基线写入约 300 MB/s，而开启重插入后始终顶到上限，"reinsertions caused more reinsertions until the limit was exceeded"（§6.1）。结论是重插入仅在"少读 HDD"优先于"少写 flash"时可取。</p>
+
+<p><strong>生产结果（§6.2，Figure 10）。</strong>PB 级生产集群 9 小时 trace，纵轴归一化到功耗持平点。Admit All 的 IO 吸收接近零；Expert 基线（LRU + 只准入高 IOPS 表，必要时叠加 Dynamic）全程低于持平线，论文称不配智能策略的 flash 缓存只能吸收持平所需 IO 的 0.21 倍；Shift Hybrid（最小阈值 3.0，不开重插入）大部分时间高于持平线，存储功耗比纯 HDD 降低 29%。生产阈值 3.0 远高于基准实验的 1.1，反映了生产环境中工作集更大、写入预算更紧。</p>
+
+<figure><img src="09-production.png" alt="生产结果图解"><figcaption>图解 9：生产结果与经验（对应论文 Figure 10，曲线为示意）。</figcaption></figure>
+
+<h2>5. 讨论</h2>
+
+<p><strong>适用边界。</strong>方法依赖三个前提：数据不可变（sealed block），因此无失效协议；访问集合事先可知（数据集规格），因此可构造未来信号；复用发生在作业之间且呈分区粒度，因此目录 bucket 有效。DLRM 训练同时满足三者。对多 epoch、小数据集的视觉或 LLM 训练，作业内复用占主导，单节点本地缓存或全 flash（如 3FS）可能更合适。</p>
+
+<p><strong>与 CacheSack 的关系。</strong>Google 的 CacheSack（ATC 2022）同样在 Colossus 前用 flash 吸收 HDD IO，按类别切分对象、对每类调准入，但信号来自历史统计；Shift 的增量在于引入调度层面的未来信息。两者共同说明，在大规模 HDD 存储前，准入策略比淘汰算法更关键。</p>
+
+<p><strong>未来工作的启示。</strong>论文 §7 列出：缓存感知的数据放置（减少跨数据中心副本以缩小工作集）与作业路由（把读相似数据的作业集中到同一数据中心）；在 CacheLib 中支持按优先级淘汰以替代重插入；利用"何时会被读"的更细未来信息。第一项意味着把缓存与调度器联合优化，是这类"读什么事先已知"场景特有的空间。</p>
+
+<h2>6. 局限分析</h2>
+
+<p><strong>作者自述。</strong>其一，重插入在 LRU / FIFO 引擎上会引发连锁写入，持续顶到写入上限（§6.1、§7）。其二，DRAM 容量相对 flash 可忽略，但仍需为 CacheLib 预留数十 GB 内存缓冲请求，数据与元数据的最佳内存划分尚待研究（§7）。其三，当前 Hybrid 只是取最大值，如何更好地利用未来信息仍是开放问题。</p>
+
+<p><strong>笔者判断。</strong>其一，评估以 6 节点集群和缩小后的负载为主，生产部分只有一条 9 小时 trace 与一个 29% 的总体结论，缺少跨集群分布、尾延迟、SN 故障或扩缩容时的数据。其二，Future 信号的质量取决于 GMS 中规格的准确性与及时性，作业中途被杀、规格变更或作业排队很久才开始读时会怎样，论文未量化；Pipelined 中 Hybrid 的表现已说明信号合并方式对结果影响很大。其三，PID 的参数、最小阈值的选取过程只描述为"持续调优"，复现门槛较高。</p>
+
+<h2>7. 结论</h2>
+
+<p>Tectonic-Shift 的贡献可以归结为三点：用功耗模型论证 HDD 与 flash 复合是 IO 需求快于容量需求时的必然选择；把 flash 层做成零侵入、非持久、去中心化的读缓存，复用 Tectonic 的元数据、ACL 与 seal 语义；用作业数据集规格构造未来访问信号，在回源之前按目录准入，并以 PID 把 flash 写入压在寿命上限以下。它说明在访问可预测的负载上，准入所依据的信息比淘汰算法本身更重要。</p>
+
+<p>展望来看，随着 GPU 集群的 IO 需求继续上升，存储与调度、数据放置的协同设计会越来越重要；Shift 留下的 RHW + GMS 框架为研究"基于未来信息的缓存策略"提供了一个现成的工业实验平台。</p>
+
+<div class="golden">访问可预测时，决定放什么进缓存的信息比淘汰算法更重要。</div>
+
+</body>
+</html>

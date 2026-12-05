@@ -79,7 +79,7 @@ Meta 的 ML 训练（推荐模型为主）对训练数据存储提出了海量�
 ### 关键实验结果 / 生产规模
 
 - 应用感知缓存策略比传统 LRU flash 缓存多吸收 **1.51–3.28x** 的 IO；
-- 逐节精读见 [tectonic-shift-atc2023.md](tectonic-shift-atc2023.md)。
+- 逐节精读见 [tectonic-shift-atc2023/deep-read.md](tectonic-shift-atc2023/deep-read.md)。
 - 在 PB 级生产集群上使存储**功耗需求降低 29%**。
 
 ### 设计启示
