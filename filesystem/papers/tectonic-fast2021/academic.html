@@ -46,7 +46,7 @@ figcaption{color:var(--muted);font-size:.85rem;text-align:center;margin-top:.4re
 作者：Satadru Pan, Theano Stavrinos, Yunqiao Zhang, Atul Sikaria, Pavel Zakharov, Abhinav Sharma, Shiva Shankar P, Mike Shuey, Richard Wareing, Monika Gangapuram, Guanglei Cao, Christian Preseau, Pratap Singh, Kestutis Patiejunas, JR Tipton, Ethan Katz-Bassett, Wyatt Lloyd<br>
 机构：Facebook, Inc.；Princeton University；Columbia University<br>
 出处：19th USENIX Conference on File and Storage Technologies (FAST '21), pp. 217–231<br>
-链接：<a href="https://www.usenix.org/conference/fast21/presentation/pan">会议页面</a> · <a href="fast21-pan.pdf">本地 PDF</a> · 本仓库：<a href="deep-read.md">逐章精读</a> / <a href="README.md">图解</a> / <a href="storytelling.html">故事版解读</a><br>
+链接：<a href="https://www.usenix.org/conference/fast21/presentation/pan">会议页面</a> · <a href="fast21-pan.pdf">本地 PDF</a> · 本仓库：<a href="deep-read.md">逐章精读</a> / <a href="illustrated/README.md">图解</a> / <a href="storytelling.html">故事版解读</a><br>
 代码状态：❌ 本文未提供公开代码。Tectonic 为 Meta 内部系统，论文无代码链接，检索未发现开源实现；其依赖组件中 RocksDB、CacheLib 开源，元数据底座 ZippyDB 未开源。因此本文无源码对照，方法分析以论文 §3–§5 为准。<br>
 约定：英文引文与数字均出自论文并标注章节；标注"推导"的公式由笔者根据论文给出的参数计算，非论文原式。
 </div>
@@ -100,7 +100,7 @@ flowchart LR
     BG -.-> CS
 </pre>
 
-<figure><img src="01-architecture.png" alt="Tectonic 架构图解"><figcaption>图解：对应论文 Figure 2，标出一次读的四步路径（本仓库生成的示意图，非论文原图）。</figcaption></figure>
+<figure><img src="illustrated/01-architecture.png" alt="Tectonic 架构图解"><figcaption>图解：对应论文 Figure 2，标出一次读的四步路径（本仓库生成的示意图，非论文原图）。</figcaption></figure>
 
 <h3>3.2 创新一：扁平 Chunk Store 与按 block 选择持久性</h3>
 
@@ -136,7 +136,7 @@ flowchart LR
 
 <p>此外，系统允许 seal（封存）block、文件与目录；被封存对象的内容不再变化，其元数据可在元数据节点和客户端缓存而不破坏一致性。唯一例外是 block 到 chunk 的映射，因为 chunk 可能在磁盘间迁移，读时若发现缓存过期则刷新。论文还记录了一项与数仓的协同设计：list-files 接口同时返回文件名与文件 ID，计算引擎的编排器将 ID 分发给 worker，worker 按 ID 直接打开文件，避免对同一目录分片的集中访问（§6.3）。</p>
 
-<figure><img src="03-metadata-layers.png" alt="分层元数据图解"><figcaption>图解：Table 1 的三层 schema、展开存储，以及范围分区与哈希分区的热点对比。</figcaption></figure>
+<figure><img src="illustrated/03-metadata-layers.png" alt="分层元数据图解"><figcaption>图解：Table 1 的三层 schema、展开存储，以及范围分区与哈希分区的热点对比。</figcaption></figure>
 
 <p><strong>与已有方法的差异。</strong>ADLS、HopsFS 同样将元数据分层并存于分片存储，但会把目录树中相关部分的元数据放在同一分片，从而保留了子树局部性；Tectonic 主动放弃这种局部性以换取负载均衡（§7）。代价在 §6.5 中体现：递归列目录需要访问大量分片，Tectonic 因此不提供递归 list 与 du。</p>
 
@@ -180,7 +180,7 @@ $$c_{\text{effective}} = \min\left(c_{\text{lend}},\; c_{\text{borrow}}\right), 
 
 <p>执行分全局与本地两层。全局层面，Client Library 内的限流器以近实时分布式计数器统计每个租户和 TrafficGroup 在最近一个短时间窗口内的需求，实现一种改进的漏桶算法：请求先在本组查找余量，再依次查找本租户其他组、其他租户，找到则发往后端，否则视超时设置延迟或拒绝，从而在客户端施加背压。本地层面，元数据节点与存储节点以加权轮询（WRR）调度，若某 TrafficGroup 的请求将超出配额则暂时跳过。存储节点另有三项措施保障 Gold 请求的延迟：低等级请求若在高等级请求之后仍有足够时间完成，则让出本轮；限制每块盘上非 Gold IO 的在途数量，当存在待处理 Gold 请求且达到上限时阻止新的非 Gold 请求；若某 Gold 请求在一块盘上等待超过阈值，则暂停向该盘调度非 Gold 请求，以应对磁盘自身的 IO 重排（§4.1）。</p>
 
-<figure><img src="06-enforcement.png" alt="隔离执行图解"><figcaption>图解：客户端全局限流与存储节点本地调度（§4.1）。</figcaption></figure>
+<figure><img src="illustrated/06-enforcement.png" alt="隔离执行图解"><figcaption>图解：客户端全局限流与存储节点本地调度（§4.1）。</figcaption></figure>
 
 <p><strong>与已有方法的差异。</strong>论文 §7 明确指出，其多租户机制与文件系统及租户协同设计，"does not aim to achieve optimal fair sharing"，与追求最优公平共享的方案（如 Pisces、Crystal、Microfuge）相比更易于实现性能隔离。访问控制方面采用基于 token 的逐层授权，令牌校验在内存中完成，耗时数十微秒（§4.2）。</p>
 
@@ -200,7 +200,7 @@ $$n_{\text{reserve}} = r + k + h = 19,\qquad n_{\text{write}} = r + k = 15,\qqua
 
 <p>即向 19 个不同故障域的节点发送预留请求，把 15 个 chunk 写给最先接受预留的 15 个节点，14 个成功即向客户端确认，第 15 个若失败则离线修复。确认时 block 已有 14 个分片落盘，仍可容忍 $k-1=5$ 个分片丢失。预留步骤类似 hedging，但避免了向因资源不足或请求方超出份额而会拒绝请求的节点传输数据，因此不增加额外的数据 IO。</p>
 
-<figure><img src="07-warehouse-writes.png" alt="数仓写路径图解"><figcaption>图解：数仓整块缓冲、RS(9,6) 编码、19 选 15 预留与 14/15 确认，对应论文 Figure 3a 的场景。</figcaption></figure>
+<figure><img src="illustrated/07-warehouse-writes.png" alt="数仓写路径图解"><figcaption>图解：数仓整块缓冲、RS(9,6) 编码、19 选 15 预留与 14/15 确认，对应论文 Figure 3a 的场景。</figcaption></figure>
 
 <p><strong>Blob 存储：一致的 partial-block quorum append 与 seal 后转码（§5.2）。</strong>Facebook 存储数万亿个 blob，若每个 blob 一个文件，元数据不可承受；Tectonic 将多个 blob 追加到日志结构文件中，以 blob ID 到文件内位置的映射定位。Blob 通常远小于 block，且处于用户请求路径上，因此以小的、多副本的部分 block 追加写入：三副本中两个节点写盘成功即确认。短暂的持久性下降可以接受，因为该 block 很快会被重新编码，且 Blob 存储会在另一数据中心写第二份副本。</p>
 
@@ -265,7 +265,7 @@ $$\max_t \sum_j D_j(t) \;\le\; \sum_j S_j, \qquad \text{overprovision}_{\text{WH
 
 <p>前一式说明整合把逐租户的峰值约束放松为总量约束；后一式由 Table 3 复算出数仓单独部署时所需的超额配置，与论文给出的"约 17%"一致。三天内数仓的每个日峰值都超过其独立供给，而 Blob 峰值需求仅为其供给的约四分之一。Figure 4a、4b 显示了两类流量形态的差异：数仓由超大作业触发规律性的尖峰，Blob 流量平稳可预测。整合的收益正来自这种负载形态的互补，而非来自单一负载的优化。</p>
 
-<figure><img src="09-results.png" alt="关键结果图解"><figcaption>图解：Table 3 的供需对比与 Table 2 的集群规模。</figcaption></figure>
+<figure><img src="illustrated/09-results.png" alt="关键结果图解"><figcaption>图解：Table 3 的供需对比与 Table 2 的集群规模。</figcaption></figure>
 
 <h3>4.3 延迟与元数据负载</h3>
 
@@ -305,7 +305,7 @@ $$D' = F(D),\qquad \text{accept } D' \iff C\big(G(D')\big) = C_D$$
 <tr><td><strong>Tectonic</strong></td><td>三层解耦，各层哈希分片于 ZippyDB</td><td>仅分片内事务；跨目录 move 非原子</td><td>扁平 chunk，显式映射，支持受控迁移</td></tr>
 </table>
 
-<p class="note">注：Colossus 一行依据 Tectonic 论文 §7 的表述。Google 官方博客称 Colossus 文件系统元数据存于 Bigtable，本仓库 <a href="../colossus-blog2021.md">Colossus 精读</a>对此有讨论。</p>
+<p class="note">注：Colossus 一行依据 Tectonic 论文 §7 的表述。Google 官方博客称 Colossus 文件系统元数据存于 Bigtable，本仓库 <a href="../colossus-blog2021/deep-read.md">Colossus 精读</a>对此有讨论。</p>
 
 <h2>6. 局限分析</h2>
 

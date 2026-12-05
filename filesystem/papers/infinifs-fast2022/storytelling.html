@@ -45,7 +45,7 @@ figcaption{color:var(--muted);font-size:.85rem;text-align:center;margin-top:.4re
 <div class="meta">
 论文：Wenhao Lv, Youyou Lu, Yiming Zhang, Peile Duan, Jiwu Shu. <em>InfiniFS: An Efficient Metadata Service for Large-Scale Distributed Filesystems</em>. USENIX FAST 2022, pp. 313–328<br>
 机构：清华大学、厦门大学、阿里巴巴<br>
-链接：<a href="https://www.usenix.org/conference/fast22/presentation/lv">会议页面</a> · <a href="fast22-lv.pdf">本地 PDF</a> · 本仓库：<a href="deep-read.md">逐章精读</a> / <a href="README.md">8 张图解</a><br>
+链接：<a href="https://www.usenix.org/conference/fast22/presentation/lv">会议页面</a> · <a href="fast22-lv.pdf">本地 PDF</a> · 本仓库：<a href="deep-read.md">逐章精读</a> / <a href="illustrated/README.md">8 张图解</a><br>
 代码状态：❌ 本文未提供公开代码。论文无仓库链接，检索未发现开源实现；原型基于 Thrift RPC 与 RocksDB 构建，后续的 SwitchFS、MesaFS 等论文使用的是各自仿真的 InfiniFS 基线。<br>
 风格：storytelling · 文中英文引文均摘自论文原文，标注"PS"的段落是笔者个人看法
 </div>
@@ -91,7 +91,7 @@ figcaption{color:var(--muted);font-size:.85rem;text-align:center;margin-top:.4re
 
 <h2>4. 方法详解：三招拆掉三道坎</h2>
 
-<figure><img src="01-architecture.png" alt="InfiniFS 架构图解"><figcaption>图解 1：InfiniFS 的组件与一次 stat(/A/B/file) 的四步路径（对应论文 Figure 2，本仓库重新绘制）。</figcaption></figure>
+<figure><img src="illustrated/01-architecture.png" alt="InfiniFS 架构图解"><figcaption>图解 1：InfiniFS 的组件与一次 stat(/A/B/file) 的四步路径（对应论文 Figure 2，本仓库重新绘制）。</figcaption></figure>
 
 <pre class="mermaid">
 flowchart LR
@@ -106,7 +106,7 @@ flowchart LR
 
 <p>这样做的妙处在于：在目录 C 下创建文件 f3，要动的三样东西（新文件、C 的文件列表、C 的修改时间）全在 C 那一组里，一台服务器的本地事务就能搞定；<code>readdir C</code> 也只碰这一台机器。论文按阿里云负载统计（Table 1），这类单服务器操作约占全部操作的 <strong>90%</strong>。而组和组之间按哈希打散，热点不会扎堆在一棵子树上。</p>
 
-<figure><img src="02-decoupled-partitioning.png" alt="访问/内容解耦分区图解"><figcaption>图解 2：目录元数据拆成访问与内容两半，按目录成组后哈希分片（对应论文 Figure 3、Table 2）。</figcaption></figure>
+<figure><img src="illustrated/02-decoupled-partitioning.png" alt="访问/内容解耦分区图解"><figcaption>图解 2：目录元数据拆成访问与内容两半，按目录成组后哈希分片（对应论文 Figure 3、Table 2）。</figcaption></figure>
 
 <h3>4.2 第二招：目录 ID 像身份证号，能算出来</h3>
 
@@ -123,7 +123,7 @@ $$\mathrm{ID} = h(\text{出生父目录 ID},\ \text{目录名},\ \text{版本号
 
 <p>那改名之后原地再建一个同名目录怎么办？两个目录的出生三元组会一样。InfiniFS 加了一个版本号：第一次改名时，在出生父目录里记一张"重命名列表"（RL），在被改名的目录里记一个"回指针"（BP），之后原地新建的同名目录版本号就变成 1，ID 也就不同了（Figure 4）。这就像同一家医院同一天出生的同名孩子，靠顺序码区分。</p>
 
-<figure><img src="04-speculative-resolution.png" alt="推测式路径解析图解"><figcaption>图解 3：朴素解析的串行问路 vs 推测式并行解析；猜错时服务器返回真实 ID，下一轮继续（对应论文 Figure 5）。</figcaption></figure>
+<figure><img src="illustrated/04-speculative-resolution.png" alt="推测式路径解析图解"><figcaption>图解 3：朴素解析的串行问路 vs 推测式并行解析；猜错时服务器返回真实 ID，下一轮继续（对应论文 Figure 5）。</figcaption></figure>
 
 <p>有了可计算的 ID，解析路径就变成了：客户端先假设沿途目录都没改过名（版本号取 0），本地算出每一级的 ID，然后<strong>同时</strong>向所有相关服务器发查询。每台服务器核对 ID 和权限，全对的话整条路径大约 1 个网络往返就解析完。猜错了也不要紧：服务器用正确的键找到那个目录，把真实 ID 返回来，客户端从那一级继续再并行一轮，大约 2 个往返。</p>
 
@@ -147,7 +147,7 @@ $$\mathrm{ID} = h(\text{出生父目录 ID},\ \text{目录名},\ \text{版本号
 
 <p>客户端发请求时带上自己的缓存版本号。服务器只需把请求的路径和"比这个版本更新的那几条 rename"比一比：没冲突就照常处理；有冲突就拒绝，并把新的 rename 记录发回去，客户端更新缓存后重试（Figure 7）。这就像小区搬家不挨家挨户通知，只通知每栋楼的门卫；你来办事时，门卫翻一下最近的搬家名单就知道你手里的地址还对不对。</p>
 
-<figure><img src="05-optimistic-cache.png" alt="乐观缓存与惰性失效图解"><figcaption>图解 4：目录 rename 广播到服务器失效列表，普通请求由服务器按版本惰性校验（对应论文 Figure 7）。</figcaption></figure>
+<figure><img src="illustrated/05-optimistic-cache.png" alt="乐观缓存与惰性失效图解"><figcaption>图解 4：目录 rename 广播到服务器失效列表，普通请求由服务器按版本惰性校验（对应论文 Figure 7）。</figcaption></figure>
 
 <p>中心协调器还顺手解决了一个隐蔽的 bug：两个看似无关的并发 rename（把 E 挪到 C 下、同时把 B 挪到 F 下）可能拼出一个与根断开的环，环里的文件谁也访问不到（Figure 8）。协调器记着所有在途的 rename，新 rename 执行前先查会不会成环。</p>
 
@@ -173,7 +173,7 @@ $$\mathrm{ID} = h(\text{出生父目录 ID},\ \text{目录名},\ \text{版本号
 
 <p>这张表有个耐人寻味的细节：只加推测式解析，延迟降了一大截，吞吐却几乎没动。原因是近根热点还在，所有请求照样挤在根目录那台机器上；加上缓存把这个口子堵住，吞吐才一下子冲过 100 万。三招不是各自独立的优化，而是一环扣一环：缺了哪一环，前面的收益都发挥不出来。</p>
 
-<figure><img src="07-results.png" alt="关键结果图解"><figcaption>图解 5：因素分析与千亿文件规模实验（对应论文 Figure 11、Figure 12，示意比例）。</figcaption></figure>
+<figure><img src="illustrated/07-results.png" alt="关键结果图解"><figcaption>图解 5：因素分析与千亿文件规模实验（对应论文 Figure 11、Figure 12，示意比例）。</figcaption></figure>
 
 <p>和别的系统比（Figure 9，32 台服务器）：InfiniFS 的文件创建吞吐是 HopsFS 的 73 倍、CephFS 的 23 倍；目录创建是 LocoFS 的 18 倍，文件 stat 是它的 4 倍。LocoFS 把所有目录元数据放在一台服务器上，单机时创建文件反而比 InfiniFS 略快（20 万对 18 万次/秒），但服务器一多，那台目录服务器就成了天花板。</p>
 

@@ -46,7 +46,7 @@ figcaption{color:var(--muted);font-size:.85rem;text-align:center;margin-top:.4re
 作者：Mark Zhao, Satadru Pan, Niket Agarwal, Zhaoduo Wen, David Xu, Anand Natarajan, Pavan Kumar, Shiva Shankar P, Ritesh Tijoriwala, Karan Asher, Hao Wu, Aarti Basant, Daniel Ford, Delia David, Nezih Yigitbasi, Pratap Singh, Carole-Jean Wu, Christos Kozyrakis<br>
 机构：Stanford University；Meta<br>
 出处：2023 USENIX Annual Technical Conference (USENIX ATC '23), pp. 433–449<br>
-链接：<a href="https://www.usenix.org/conference/atc23/presentation/zhao">会议页面</a> · <a href="atc23-zhao.pdf">本地 PDF</a> · 本仓库：<a href="deep-read.md">逐章精读</a> / <a href="README.md">图解</a> / <a href="storytelling.html">故事版</a> / <a href="concise.html">精炼版</a> · 前作：<a href="../tectonic-fast2021/academic.html">Tectonic 学术版</a><br>
+链接：<a href="https://www.usenix.org/conference/atc23/presentation/zhao">会议页面</a> · <a href="atc23-zhao.pdf">本地 PDF</a> · 本仓库：<a href="deep-read.md">逐章精读</a> / <a href="illustrated/README.md">图解</a> / <a href="storytelling.html">故事版</a> / <a href="concise.html">精炼版</a> · 前作：<a href="../tectonic-fast2021/academic.html">Tectonic 学术版</a><br>
 代码状态：❌ 本文未提供公开代码。Tectonic-Shift 为 Meta 内部系统，论文无代码链接，检索未发现开源实现。缓存引擎 CacheLib 开源，但 Shift 的 Control Plane、准入 / 重插入策略与客户端资格过滤不在其中。文中代码段均为笔者依据论文 §4.2、§5 整理的伪代码，不是源码。<br>
 约定：英文引文与数字均出自论文并标注章节；标注"推导"或"形式化"的公式由笔者根据论文文字整理，非论文原式。
 </div>
@@ -93,9 +93,9 @@ $$P_{\text{composite}} = P^{\text{cap}}_{\text{HDD}} + P^{\text{IO}}_{\text{flas
 
 <p>这个式子说的是：为容量买的那批 HDD 已能提供约 10% 的 IO，flash 只需补剩下的 90%。它与论文正文 "only 1.69× flash-based power to meet IO demand plus 1.00× HDD-based power" 一致，复合方案比纯 HDD 低 $9.92/2.69\approx 3.69$ 倍。</p>
 
-<p><strong>为什么不用 DRAM、不做分层。</strong>DRAM 节点受网卡（如 100 Gbps）而非内存带宽限制；现代 SSD 以 O(1 W) 提供 O(1 GB/s)，flash 节点以相近功耗提供相同 IO，容量却达 O(10 TB)。在 Tectonic 内部做 HDD / flash 分层则需要 flash 上的 RS 编码、block 迁移的元数据更新，以及元数据层支持 sub-block 粒度。因此 flash 被定位为 "a metadata-less, non-durable cache"（§3.1）。图解见 <a href="02-power-design-space.png">图解 2</a>。</p>
+<p><strong>为什么不用 DRAM、不做分层。</strong>DRAM 节点受网卡（如 100 Gbps）而非内存带宽限制；现代 SSD 以 O(1 W) 提供 O(1 GB/s)，flash 节点以相近功耗提供相同 IO，容量却达 O(10 TB)。在 Tectonic 内部做 HDD / flash 分层则需要 flash 上的 RS 编码、block 迁移的元数据更新，以及元数据层支持 sub-block 粒度。因此 flash 被定位为 "a metadata-less, non-durable cache"（§3.1）。图解见 <a href="illustrated/02-power-design-space.png">图解 2</a>。</p>
 
-<figure><img src="02-power-design-space.png" alt="硬件设计空间图解"><figcaption>图解 2：硬件设计空间（对应论文 Table 1）。</figcaption></figure>
+<figure><img src="illustrated/02-power-design-space.png" alt="硬件设计空间图解"><figcaption>图解 2：硬件设计空间（对应论文 Table 1）。</figcaption></figure>
 
 <h3>3.2 负载刻画：三个维度的复用（§3.2.1，Figures 3–5）</h3>
 
@@ -105,7 +105,7 @@ $$P_{\text{composite}} = P^{\text{cap}}_{\text{HDD}} + P^{\text{IO}}_{\text{flas
 
 <p><strong>时间维度。</strong>一周内读同一热门表的 642 个作业高度异步、持续数小时到数天，复用只发生在少数作业之间（Figure 5b）。综合起来，LRU 会遇到 scan 与 churn 两类经典对抗模式（§3.2.2）。</p>
 
-<figure><img src="03-workload.png" alt="负载特征图解"><figcaption>图解 3：负载特征（对应论文 Figures 3–5）。</figcaption></figure>
+<figure><img src="illustrated/03-workload.png" alt="负载特征图解"><figcaption>图解 3：负载特征（对应论文 Figures 3–5）。</figcaption></figure>
 
 <h3>3.3 架构与读路径（§4，Figure 6）</h3>
 
@@ -113,7 +113,7 @@ $$P_{\text{composite}} = P^{\text{cap}}_{\text{HDD}} + P^{\text{IO}}_{\text{flas
 
 <p><strong>读路径。</strong>Client Library 把 <code>pread</code> 经 File Layer 分解为 block 读；不具缓存资格者直读 Chunk Store（①a）；合格者按 $\text{SN}=\text{ring}(\text{hash}(\textit{blockId}))$ 发送 <code>get(blockId, offset, length)</code> 并捎带路径、作业 ID 等 tag（①b）。SN 把 block 切成固定大小的 segment，全部命中则返回（②a）；否则逐 segment 做准入判断（③），任一 segment 不准入即返回 "cache ineligible miss"（②b），由客户端回源；全部准入时 SN 自行从 Tectonic 取回并插入（④），插入引起的淘汰（⑤）可按策略重插入（⑥）（§4.2）。</p>
 
-<figure><img src="05-read-path.png" alt="读路径图解"><figcaption>图解 5：读请求生命周期（对应论文 Figure 6 的编号路径）。</figcaption></figure>
+<figure><img src="illustrated/05-read-path.png" alt="读路径图解"><figcaption>图解 5：读请求生命周期（对应论文 Figure 6 的编号路径）。</figcaption></figure>
 
 <p>下面的伪代码把 SN 数据面的 <code>get</code> 处理写成一个函数（笔者依据 §4.2 整理）：</p>
 
@@ -168,7 +168,7 @@ $$\text{admit}(b) = \big[\text{Pri}(b) \ge T_{\text{admit}}\big],\qquad \text{re
 
 <p>论文取 $\delta$ 为固定偏移（如 1），使准入优先于重插入，以限制重插入的写放大。</p>
 
-<figure><img src="06-bucket-priority.png" alt="bucket 与优先级图解"><figcaption>图解 6：bucket 与优先级（对应论文 Figure 7、Table 2）。</figcaption></figure>
+<figure><img src="illustrated/06-bucket-priority.png" alt="bucket 与优先级图解"><figcaption>图解 6：bucket 与优先级（对应论文 Figure 7、Table 2）。</figcaption></figure>
 
 <h3>3.6 阈值调节与 flash 寿命（§5.1）</h3>
 
@@ -196,7 +196,7 @@ def refresh():
         pri = max(hist, fut)                                 # Hybrid
         policy[b] = Policy(admit = pri >= t_admit, reinsert = pri >= t_reinsert)</code></pre>
 
-<figure><img src="07-threshold-endurance.png" alt="阈值调节图解"><figcaption>图解 7：阈值调节与 flash 寿命。</figcaption></figure>
+<figure><img src="illustrated/07-threshold-endurance.png" alt="阈值调节图解"><figcaption>图解 7：阈值调节与 flash 寿命。</figcaption></figure>
 
 <h3>3.7 Segment 大小与客户端资格（§5.2、§5.3）</h3>
 
@@ -218,7 +218,7 @@ def refresh():
 
 <p>解读：Synchronized 中历史信号已能识别并拒绝 P4–P9，Future / Hybrid 的额外收益来自"不必等 RHW 积累"，首次读即可准入 P1–P3。Pipelined 是区分度最高的负载：Historic 直到作业 2 才准入 P3；Future 首次读即准入 P2、P3，达 5.84；Hybrid 因 P2 的历史热度在作业 1 期间持续准入 P2，挤出了 P3，仅 0.99。这暴露了 max 合并的缺陷：历史信号的假阳性可以覆盖未来信号的正确否定。Sequential 中三种 Shift 策略都拒绝 P2–P5，保护 P1，结果接近（约 1.7）。摘要中的 "1.51–3.28×" 即 Historic 与 Future 的平均值区间。</p>
 
-<figure><img src="08-policy-eval.png" alt="策略评估图解"><figcaption>图解 8：策略评估（对应论文 Figure 8、Table 3）。</figcaption></figure>
+<figure><img src="illustrated/08-policy-eval.png" alt="策略评估图解"><figcaption>图解 8：策略评估（对应论文 Figure 8、Table 3）。</figcaption></figure>
 
 <p><strong>准入能否管住 flash 寿命（Figure 9）。</strong>重跑 Synchronized，Shift 与 CacheLib Dynamic 均限写每节点 100 MB/s，不设最小阈值以完整测试调节器，结果归一化到 Dynamic：</p>
 
@@ -236,7 +236,7 @@ def refresh():
 
 <p><strong>生产结果（§6.2，Figure 10）。</strong>PB 级生产集群 9 小时 trace，纵轴归一化到功耗持平点。Admit All 的 IO 吸收接近零；Expert 基线（LRU + 只准入高 IOPS 表，必要时叠加 Dynamic）全程低于持平线，论文称不配智能策略的 flash 缓存只能吸收持平所需 IO 的 0.21 倍；Shift Hybrid（最小阈值 3.0，不开重插入）大部分时间高于持平线，存储功耗比纯 HDD 降低 29%。生产阈值 3.0 远高于基准实验的 1.1，反映了生产环境中工作集更大、写入预算更紧。</p>
 
-<figure><img src="09-production.png" alt="生产结果图解"><figcaption>图解 9：生产结果与经验（对应论文 Figure 10，曲线为示意）。</figcaption></figure>
+<figure><img src="illustrated/09-production.png" alt="生产结果图解"><figcaption>图解 9：生产结果与经验（对应论文 Figure 10，曲线为示意）。</figcaption></figure>
 
 <h2>5. 讨论</h2>
 

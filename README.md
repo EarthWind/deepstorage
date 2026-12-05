@@ -9,7 +9,7 @@
 ```
 deepstorage/
 └── filesystem/
-    ├── papers/      分布式文件存储论文：重要论文清单（2000 – 2026.08）+ 2020 年后论文详解
+    ├── papers/      分布式文件存储论文：分类总索引与解读状态、逐篇精读与图解、主题详解
     └── project/
         ├── 3fs/         DeepSeek 3FS（Fire-Flyer File System）
         ├── beegfs/      BeeGFS
@@ -38,15 +38,15 @@ deepstorage/
 
 ## 论文清单与论文调研
 
-[filesystem/papers/](filesystem/papers/README.md) 给出 2000 年至 2026 年 8 月的重要论文清单：核心必读 25 篇，以及按生产系统、元数据、数据路径、复制与共识、纠删码、HPC / AI 存储、客户端、新硬件、可靠性实证分类的完整列表和按年份索引。
+[filesystem/papers/](filesystem/papers/README.md) 是论文总索引：约 290 篇论文分 6 类 12 个系列（S01–S12），每篇标注解读状态（✅ 全套 / 📄 精读 / 📝 简述 / 📌 列名 / ⬜ 未收录）与补充优先级。每篇已解读论文有独立目录：`deep-read.md` 逐章精读；全套论文另有 PDF、故事版等 HTML 解读，以及 `illustrated/` 下的图解与配图。[重要论文清单](filesystem/papers/essential-papers-2000-2026.md) 给出核心必读 25 篇与按年份索引。
 
-同一目录下的详解文档收录 2020 年（含）之后发表于 FAST / OSDI / SOSP / ATC / EuroSys / NSDI / ASPLOS / SC / SoCC 等会议的分布式文件系统论文，以及少量经核实的工业界技术报告，按五个方向组织：
+`topics/` 下的主题详解收录 2020 年（含）之后发表于 FAST / OSDI / SOSP / ATC / EuroSys / NSDI / ASPLOS / SC / SoCC 等会议的分布式文件系统论文，以及少量经核实的工业界技术报告，按五个方向组织：
 
-1. [工业界大规模生产系统](filesystem/papers/industry-production-systems.md)：Tectonic、Pangu、Fisc、Baidu CFS、3FS、FalconFS、Colossus 等
-2. [元数据扩展性](filesystem/papers/metadata-scalability.md)：InfiniFS、SingularFS、λFS、FileScale、Mantle、HMFS、MesaFS、SwitchFS 等
-3. [新硬件方向](filesystem/papers/new-hardware.md)：持久内存、RDMA、SmartNIC / DPU 卸载、CXL
-4. [HPC 与 AI 训练存储](filesystem/papers/hpc-ai-storage.md)：burst buffer、训练缓存、checkpoint 存储
-5. [客户端与通用技术](filesystem/papers/client-and-general-techniques.md)：FUSE 优化、缓存一致性、纠删码、可靠性实证与 crash consistency
+1. [工业界大规模生产系统](filesystem/papers/topics/industry-production-systems.md)：Tectonic、Pangu、Fisc、Baidu CFS、3FS、FalconFS、Colossus 等
+2. [元数据扩展性](filesystem/papers/topics/metadata-scalability.md)：InfiniFS、SingularFS、λFS、FileScale、Mantle、HMFS、MesaFS、SwitchFS 等
+3. [新硬件方向](filesystem/papers/topics/new-hardware.md)：持久内存、RDMA、SmartNIC / DPU 卸载、CXL
+4. [HPC 与 AI 训练存储](filesystem/papers/topics/hpc-ai-storage.md)：burst buffer、训练缓存、checkpoint 存储
+5. [客户端与通用技术](filesystem/papers/topics/client-and-general-techniques.md)：FUSE 优化、缓存一致性、纠删码、可靠性实证与 crash consistency
 
 ## 每个系统的文档组织
 
