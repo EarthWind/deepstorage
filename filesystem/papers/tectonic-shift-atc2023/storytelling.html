@@ -44,7 +44,7 @@ figcaption{color:var(--muted);font-size:.85rem;text-align:center;margin-top:.4re
 <h1>花在硬盘上的电比 GPU 还多：Meta 给训练数据加了一层"会看作业单"的闪存</h1>
 <div class="meta">
 论文：Mark Zhao, Satadru Pan, Niket Agarwal, … , Carole-Jean Wu, Christos Kozyrakis. <em>Tectonic-Shift: A Composite Storage Fabric for Large-Scale ML Training</em>. USENIX ATC 2023, pp. 433–449（Stanford University、Meta）<br>
-链接：<a href="https://www.usenix.org/conference/atc23/presentation/zhao">会议页面</a> · <a href="atc23-zhao.pdf">本地 PDF</a> · <a href="deep-read.md">本仓库逐章精读</a> · <a href="illustrated/README.md">10 张图解</a> · 前作：<a href="../tectonic-fast2021/storytelling.html">Tectonic 故事版</a><br>
+链接：<a href="https://www.usenix.org/conference/atc23/presentation/zhao">会议页面</a> · <a href="atc23-zhao.pdf">本地 PDF</a> · <a href="deep-read.md">本仓库逐章精读</a> · <a href="illustrated/tectonic-shift-illustrated.md">7 张图解</a> · 前作：<a href="../tectonic-fast2021/storytelling.html">Tectonic 故事版</a><br>
 代码状态：❌ 本文未提供公开代码。Tectonic-Shift 是 Meta 内部系统，论文没有代码链接，检索也没有找到开源实现；它的缓存引擎 CacheLib 是开源的，但 Shift 的准入、重插入策略和控制面不在其中。<br>
 风格：storytelling · 文中英文引文均摘自论文原文，标注"PS"的段落是笔者个人看法
 </div>
@@ -81,7 +81,6 @@ figcaption{color:var(--muted);font-size:.85rem;text-align:center;margin-top:.4re
 
 <p>纯 HDD 在 IO 上吃亏，纯 flash 在容量上吃亏。两种介质各管一维，账就平了：HDD 用 1.00 的功耗装下全部数据，flash 只需补上这些硬盘自身 IO 之外的部分（1.69），合计 2.69，比纯 HDD 低 <strong>3.69 倍</strong>。</p>
 
-<figure><img src="illustrated/02-power-design-space.png" alt="硬件设计空间图解"><figcaption>图解 2：硬件设计空间。对应论文 Table 1：纯 HDD 9.92、纯 Flash 6.53、HDD + Flash 2.69。</figcaption></figure>
 
 <p>但这张表有个大前提：flash 必须真的"接住"大部分读。如果 flash 里放的总是不该放的数据，读请求还是落到 HDD 上，买来的 flash 就成了额外的电费。论文在生产数据上验证过这一点：不加任何准入策略的 flash 缓存，吸收的 IO 接近零。问题于是从"买什么硬件"变成了<strong>"flash 里该放什么"</strong>。</p>
 
@@ -101,7 +100,7 @@ figcaption{color:var(--muted);font-size:.85rem;text-align:center;margin-top:.4re
 
 <p>这几条叠在一起，LRU 遇到的是缓存领域两个经典的坏情况。一个叫 <strong>scan</strong>：某个冷门作业扫一遍 PB 级数据，像洪水一样把缓存冲个精光。另一个叫 <strong>churn</strong>：即便是热数据，也因为复用间隔太长、工作集太大，被反复踢出去又装回来。LRU 的信条是"最近用过的很快会再用"，在这里基本不成立。</p>
 
-<figure><img src="illustrated/03-workload.png" alt="负载特征图解"><figcaption>图解 3：负载特征。对应论文 Figure 3–5：表热度幂律、分区热度多峰、特征热度集中、作业异步。</figcaption></figure>
+<figure><img src="illustrated/02-workload.png" alt="负载特征图解"><figcaption>图解 2：训练负载为什么难缓存。对应论文 Figure 3–5：表热度幂律、分区热度多峰、特征热度集中、作业异步，以及 scan 与 churn。</figcaption></figure>
 
 <p>学术界的 ML 专用缓存（Quiver、CoorDL 等）也帮不上忙。它们假设同一份数据会被读很多个 epoch、或者一堆超参搜索作业同时读同一批文件；还要用户改代码接入。论文的评价很直接：这些方案 "designed for small-scale deployments with highly-synchronized training jobs reading multiple epochs of the same static data"（§1），而 Meta 面对的是 "highly asynchronous, single-epoch training jobs reading varying subsets of continuously-updated datasets"。</p>
 
@@ -113,7 +112,6 @@ figcaption{color:var(--muted);font-size:.85rem;text-align:center;margin-top:.4re
 
 <p>这就好比餐厅备菜。LRU 是看昨天卖了什么就备什么；Shift 是先翻一遍今天的预订单：三桌都点了红烧肉，那就多备红烧肉；只有一桌点的冷门菜，现做就行，不占冰箱。缓存几十年都在"只看过去猜未来"，而这里未来就写在单子上。</p>
 
-<figure><img src="illustrated/01-dsi-pipeline.png" alt="DSI 流水线图解"><figcaption>图解 1：Meta 的训练数据流水线。对应论文 Figure 1：作业规格在提交时就确定了要读的分区和特征。</figcaption></figure>
 
 <h2>5. 方法详解：Shift 是怎么"看单备菜"的</h2>
 
@@ -129,7 +127,7 @@ figcaption{color:var(--muted);font-size:.85rem;text-align:center;margin-top:.4re
 
 <p>训练数据写完就 seal，之后不再改。这一条让缓存失效问题直接消失。论文把 Shift 的设计原则归成四个词：透明、简单、可扩展、智能。前三个基本靠"能复用 Tectonic 的就复用"来实现。</p>
 
-<figure><img src="illustrated/04-architecture.png" alt="Tectonic-Shift 架构图解"><figcaption>图解 4：Tectonic-Shift 架构。对应论文 Figure 6：Shift SN 挂在一致性哈希环上，Tectonic 的元数据层与 Chunk Store 不做任何修改。</figcaption></figure>
+<figure><img src="illustrated/01-overview.png" alt="Tectonic-Shift 架构图解"><figcaption>图解 1：方法总览。左边是论文 Table 1 的功耗对比（纯 HDD 9.92、纯 Flash 6.53、HDD + Flash 2.69），右边是 Figure 6 的架构：Shift SN 挂在一致性哈希环上，Tectonic 不做任何修改。</figcaption></figure>
 
 <h3>5.3 关键一步：先问"准不准入"，再去读硬盘</h3>
 
@@ -139,7 +137,7 @@ figcaption{color:var(--muted);font-size:.85rem;text-align:center;margin-top:.4re
 
 <p>打个比方：门口的保安先看邀请函再放人进场，而不是先让所有人进来，等场子满了再往外赶。</p>
 
-<figure><img src="illustrated/05-read-path.png" alt="读请求生命周期图解"><figcaption>图解 5：一次读请求的生命周期。对应论文 Figure 6 的编号路径：①a/①b 资格判断，②a 命中，②b 不准入，③ 准入判断，④ 回源插入，⑤⑥ 淘汰与重插入。</figcaption></figure>
+<figure><img src="illustrated/03-read-path.png" alt="读请求生命周期图解"><figcaption>图解 3：一次读请求的生命周期。对应论文 Figure 6 的编号路径：①a/①b 资格判断，②a 命中，②b 不准入回 miss，③ 全部准入后 SN 回源读 HDD，④ 数据回到 SN 并插入，随后触发淘汰与重插入。</figcaption></figure>
 
 <h3>5.4 打分：按目录分组，问"还会被读几次"</h3>
 
@@ -156,13 +154,13 @@ figcaption{color:var(--muted);font-size:.85rem;text-align:center;margin-top:.4re
 
 <p>控制面每 10 秒刷新一次所有 bucket 的策略：优先级高于准入阈值就放进来，高于重插入阈值（准入阈值 + 1）的被淘汰时还能重新写回。数据面只做查表。</p>
 
-<figure><img src="illustrated/06-bucket-priority.png" alt="bucket 与优先级图解"><figcaption>图解 6：bucket 与优先级。对应论文 Figure 7 与 Table 2：RHW 给历史信号，GMS 给未来信号，控制面每 10 秒下发二元策略。</figcaption></figure>
+<figure><img src="illustrated/04-bucket-priority.png" alt="bucket 与优先级图解"><figcaption>图解 4：bucket 与优先级。对应论文 Figure 7 与 Table 2：RHW 给历史信号，GMS 给未来信号，控制面每 10 秒下发二元策略。</figcaption></figure>
 
 <h3>5.5 刹车：别把 flash 写坏</h3>
 
 <p>flash 有寿命，写得太多会坏。阈值因此有两道约束：一道是固定的下限，严格大于 1，至少预计还会被读一次以上的数据才值得写；另一道是一个 PID 反馈环，盯着"准入 + 重插入"的写入速率，一旦逼近 flash 的耐久上限就把阈值往上抬。这样，准入策略同时管两件事：命中率和 flash 寿命。</p>
 
-<figure><img src="illustrated/07-threshold-endurance.png" alt="阈值调节图解"><figcaption>图解 7：阈值调节与 flash 寿命。PID 把写入速率压在耐久上限以下；Shift 在读 HDD 之前拒绝，CacheLib Dynamic 在读 HDD 之后拒绝。</figcaption></figure>
+<figure><img src="illustrated/05-threshold-endurance.png" alt="阈值调节图解"><figcaption>图解 5：阈值调节与 flash 寿命。PID 把写入速率压在耐久上限以下；Shift 在读 HDD 之前拒绝，CacheLib Dynamic 在读 HDD 之后拒绝。</figcaption></figure>
 
 <h2>6. 实验效果：看单子的人赢在哪</h2>
 
@@ -179,13 +177,12 @@ figcaption{color:var(--muted);font-size:.85rem;text-align:center;margin-top:.4re
 
 <p>这组数字说明的不只是"Future 很强"，也说明用 max 合并两个信号会出事：历史信号的误报压过了未来信号的正确判断。</p>
 
-<figure><img src="illustrated/08-policy-eval.png" alt="策略评估图解"><figcaption>图解 8：策略评估。对应论文 Figure 8 与 Table 3：三种负载平均，Future 吸收 3.28 倍于 LRU 的 IO。</figcaption></figure>
+<figure><img src="illustrated/06-results.png" alt="策略评估图解"><figcaption>图解 6：关键结果。左边是论文 Table 3 的策略对比（三种负载平均，Future 吸收 3.28 倍于 LRU 的 IO），右边是 Figure 10 的线上曲线：Expert 基线始终低于功耗持平线，Shift 大部分时间在线上方。</figcaption></figure>
 
 <p>限制 flash 写入（每节点 100 MB/s）后，差距更明显。不加准入（Admit All）能吸收 2.66 倍 IO，但写入量是 CacheLib Dynamic 的 10.38 倍，远超寿命预算；Shift 的写入量与 Dynamic 相差不到 5%，IO 吸收却是它的 2.14–3.07 倍。</p>
 
 <p>最后是生产集群。论文用"功耗持平点"做尺子：Shift 至少要吸收这么多 IO，加 flash 才不比纯 HDD 费电。在一个 PB 级集群的 9 小时 trace 里，专家手工挑表的策略全程低于这条线，不加策略的 flash 只能达到持平所需 IO 的 0.21 倍，也就是说加了 flash 反而更费电。Shift 的应用感知策略则让存储功耗比纯 HDD <strong>降低 29%</strong>。</p>
 
-<figure><img src="illustrated/09-production.png" alt="生产结果图解"><figcaption>图解 9：生产结果与经验。对应论文 Figure 10：Expert 基线始终低于功耗持平线，Shift Hybrid 大部分时间在线上方。</figcaption></figure>
 
 <h2>7. 深层意义：这篇论文留下了什么</h2>
 
