@@ -8,11 +8,11 @@
 >
 > 精读日期：2026-11-22；2026-11-29 对照 PDF 复核并修正。文中**数字、表格与机制描述均摘自论文原文**（标注所在章节）；标注"解读"的段落是本文作者的分析与推论，不是论文原话。
 >
-> 图解：文中 8 张 paper-figure 风格图解由 Codex CLI 内置 imagegen 依据 `prompts/*.json` 生成，放在对应章节；总索引见[附录：图解索引](#附录图解索引)，只看图的快速版见[图解](README.md)，故事版见[storytelling.html](storytelling.html)。
+> 图解：文中 8 张 paper-figure 风格图解由 Codex CLI 内置 imagegen 依据 `prompts/*.json` 生成，放在对应章节；总索引见[附录：图解索引](#附录图解索引)，只看图的快速版见[图解](illustrated/README.md)，故事版见[storytelling.html](storytelling.html)。
 >
 > 注意区分：本文的 CFS 是**百度智能云文件存储 CFS**，不是京东的 ChubaoFS（SIGMOD 2019 论文也叫 "CFS"，现名 CubeFS）。
 >
-> 相关文档：[元数据扩展性综述中的 CFS 小节](../metadata-scalability.md#23-cfs-scaling-metadata-service-for-distributed-file-system-via-pruned-scope-of-critical-sectionseurosys-2023)、[工业界生产系统中的 Baidu CFS 小节](../industry-production-systems.md#5-baidu-cfseurosys-2023)、[InfiniFS（FAST 2022）精读](../infinifs-fast2022/deep-read.md)（CFS 的主要对比对象）、[Tectonic（FAST 2021）精读](../tectonic-fast2021/deep-read.md)、[λFS（ASPLOS '23）精读](../lambdafs-asplos2023.md)（同以 HopsFS 为基线，方向正交：λFS 给代理层加弹性缓存，CFS 去掉代理层）。
+> 相关文档：[元数据扩展性综述中的 CFS 小节](../topics/metadata-scalability.md#23-cfs-scaling-metadata-service-for-distributed-file-system-via-pruned-scope-of-critical-sectionseurosys-2023)、[工业界生产系统中的 Baidu CFS 小节](../topics/industry-production-systems.md#5-baidu-cfseurosys-2023)、[InfiniFS（FAST 2022）精读](../infinifs-fast2022/deep-read.md)（CFS 的主要对比对象）、[Tectonic（FAST 2021）精读](../tectonic-fast2021/deep-read.md)、[λFS（ASPLOS '23）精读](../lambdafs-asplos2023/deep-read.md)（同以 HopsFS 为基线，方向正交：λFS 给代理层加弹性缓存，CFS 去掉代理层）。
 
 ## 目录
 
@@ -34,7 +34,7 @@
 
 ## 0. 一页速览
 
-![图解：封面](00-cover.png)
+![图解：封面](illustrated/00-cover.png)
 
 > **图解**：三处锁代价（跨分片事务、单分片内排队、代理层多一跳）各对应一项裁剪临界区的技术。
 
@@ -116,7 +116,7 @@ sequenceDiagram
 
 ### 1.4 锁开销实测（§2.2，图 4）
 
-![图解：锁是瓶颈](02-lock-bottleneck.png)
+![图解：锁是瓶颈](illustrated/02-lock-bottleneck.png)
 
 > **图解**：左：HopsFS 一次 create 的临界区覆盖整个事务；右：锁开销占比随竞争率从 52.91% 升到 93.86%；底：两种分区方式都躲不开锁。
 
@@ -217,7 +217,7 @@ flowchart TB
 
 ## 4. 总体架构
 
-![图解：架构总览](01-architecture.png)
+![图解：架构总览](illustrated/01-architecture.png)
 
 > **图解**：ClientLib 缓存分区信息，直接走三条路径：FileStore、TafDB、Renamer；没有元数据代理层。
 
@@ -284,7 +284,7 @@ ClientLib 挂在 VFS 下，把用户态 POSIX 调用编排成 CFS 内部操作�
 
 ## 5. 分层元数据组织与分区
 
-![图解：分层元数据组织](03-tiered-metadata.png)
+![图解：分层元数据组织](illustrated/03-tiered-metadata.png)
 
 > **图解**：目录结构进 TafDB 单表并按 kID 范围分区，父目录属性与子项同分片；文件属性进 FileStore 并按 inode id 哈希。
 
@@ -342,7 +342,7 @@ flowchart TB
 
 ### 5.3 不用 2PC 的跨层一致性（§4.1，图 7）
 
-![图解：固定顺序写入与 GC](04-ordered-writes.png)
+![图解：固定顺序写入与 GC](illustrated/04-ordered-writes.png)
 
 > **图解**：创建类最后改 TafDB，删除类最先改 TafDB；中途崩溃只留下不可见的孤儿属性，由 WAL 配对分析回收。
 
@@ -383,7 +383,7 @@ sequenceDiagram
 
 ## 6. 单分片原子原语与冲突合并
 
-![图解：单分片原子原语与冲突合并](05-atomic-primitives.png)
+![图解：单分片原子原语与冲突合并](illustrated/05-atomic-primitives.png)
 
 > **图解**：左：一条命令代替多次往返的交互式事务；右：delta apply 与 last-writer-wins 把伪冲突移出临界区。
 
@@ -504,7 +504,7 @@ FileStore.Delete(key=@B_id) -- 删除 B 的属性
 
 ## 7. 强一致 rename
 
-![图解：rename 快慢路径](06-rename.png)
+![图解：rename 快慢路径](illustrated/06-rename.png)
 
 > **图解**：约 99% 的同目录文件 rename 用一条原语完成，其余交给 Renamer 加锁、查孤儿环、2PC。
 
@@ -674,7 +674,7 @@ xychart-beta
 
 ### 9.7 因素分析（§5.7，图 13）
 
-![图解：关键结果](07-results.png)
+![图解：关键结果](illustrated/07-results.png)
 
 > **图解**：左：三项技术各管一类请求；右：不同竞争场景下相对 HopsFS、InfiniFS 的吞吐倍数；底：峰值、生产 trace、POSIX 兼容与代价。
 
@@ -770,7 +770,7 @@ xychart-beta
 | rename | 中心协调者，目录 rename 广播失效 | 同目录文件 rename 快路径；其余 Renamer 加锁 + 2PC |
 | 跨层原子性 | 不涉及（单层存储） | 固定执行顺序 + WAL 配对 GC，无 2PC |
 
-**解读**：CFS 与 InfiniFS 不是替代关系，而是**互补**：InfiniFS 的强项是深路径解析和近根热点，CFS 的强项是同目录写竞争和大目录属性访问。CFS 的评估全部基于 mdtest 类的浅路径或 trace 回放，没有考察深路径场景；如果负载路径很深，CFS 逐级 lookup 的串行 RTT 会成为短板。同一团队后续的 Mantle（SOSP 2025，面向百度对象存储 BOS 的层级命名空间，见[元数据扩展性综述](../metadata-scalability.md)）同样以 TafDB 为存储层，增加了每个命名空间一个的 IndexNode，在内存中完成整条路径解析（单 RPC lookup），可以看作对这一短板的补充。
+**解读**：CFS 与 InfiniFS 不是替代关系，而是**互补**：InfiniFS 的强项是深路径解析和近根热点，CFS 的强项是同目录写竞争和大目录属性访问。CFS 的评估全部基于 mdtest 类的浅路径或 trace 回放，没有考察深路径场景；如果负载路径很深，CFS 逐级 lookup 的串行 RTT 会成为短板。同一团队后续的 Mantle（SOSP 2025，面向百度对象存储 BOS 的层级命名空间，见[元数据扩展性综述](../topics/metadata-scalability.md)）同样以 TafDB 为存储层，增加了每个命名空间一个的 IndexNode，在内存中完成整条路径解析（单 RPC lookup），可以看作对这一短板的补充。
 
 ```mermaid
 quadrantChart
@@ -875,14 +875,14 @@ flowchart LR
 
 | # | 图 | 所在章节 |
 |---|----|----------|
-| 00 | [封面](00-cover.png) | 0. 一页速览 |
-| 01 | [架构总览](01-architecture.png) | 4. 总体架构 |
-| 02 | [锁是瓶颈](02-lock-bottleneck.png) | 1.4 锁开销实测（§2.2，图 4） |
-| 03 | [分层元数据组织](03-tiered-metadata.png) | 5. 分层元数据组织与分区 |
-| 04 | [固定顺序写入与 GC](04-ordered-writes.png) | 5.3 不用 2PC 的跨层一致性（§4.1，图 7） |
-| 05 | [单分片原子原语与冲突合并](05-atomic-primitives.png) | 6. 单分片原子原语与冲突合并 |
-| 06 | [rename 快慢路径](06-rename.png) | 7. 强一致 rename |
-| 07 | [关键结果](07-results.png) | 9.7 因素分析（§5.7，图 13） |
+| 00 | [封面](illustrated/00-cover.png) | 0. 一页速览 |
+| 01 | [架构总览](illustrated/01-architecture.png) | 4. 总体架构 |
+| 02 | [锁是瓶颈](illustrated/02-lock-bottleneck.png) | 1.4 锁开销实测（§2.2，图 4） |
+| 03 | [分层元数据组织](illustrated/03-tiered-metadata.png) | 5. 分层元数据组织与分区 |
+| 04 | [固定顺序写入与 GC](illustrated/04-ordered-writes.png) | 5.3 不用 2PC 的跨层一致性（§4.1，图 7） |
+| 05 | [单分片原子原语与冲突合并](illustrated/05-atomic-primitives.png) | 6. 单分片原子原语与冲突合并 |
+| 06 | [rename 快慢路径](illustrated/06-rename.png) | 7. 强一致 rename |
+| 07 | [关键结果](illustrated/07-results.png) | 9.7 因素分析（§5.7，图 13） |
 
 - 风格：paper-figure · 中文 · 16:9；颜色：深蓝 = CFS 的设计与关键路径，橙 = 锁 / 等待 / 2PC / 代价，灰 = 基线与数据对象。作图规格见 `prompts/*.json`。图为本仓库重新绘制的示意图，非论文原图。
 - 生成：Codex CLI 内置 imagegen，2026-11-29 对照论文 PDF 修订规格后全部重新生成（修正 `/_ATTR` 行 type 为空并补 links 列、+primitives 的 2.70× 口径、3.44M 的实验条件等）。04 图两处标签的误用橙色用脚本改为深灰。
@@ -900,4 +900,4 @@ flowchart LR
 - Cheng Li et al. *Making Geo-Replicated Systems Fast as Possible, Consistent when Necessary*. OSDI 2012.
 - Romain Vaillant et al. *CRDTs for Truly Concurrent File Systems*. HotStorage 2021.
 - CFS POSIX 兼容性测试日志：<https://github.com/cfs-for-review/CFS-for-review>
-- 后续工作 Mantle（SOSP 2025）：见 [Mantle 精读](../mantle-sosp2025.md)；其他元数据系统见[元数据扩展性综述](../metadata-scalability.md)
+- 后续工作 Mantle（SOSP 2025）：见 [Mantle 精读](../mantle-sosp2025/deep-read.md)；其他元数据系统见[元数据扩展性综述](../topics/metadata-scalability.md)

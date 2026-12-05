@@ -44,7 +44,7 @@ figcaption{color:var(--muted);font-size:.85rem;text-align:center;margin-top:.4re
 <h1>每存 1 字节，要买 5.3 字节的硬盘：Facebook 是怎么把这笔账算回来的</h1>
 <div class="meta">
 论文：Satadru Pan, Theano Stavrinos, Yunqiao Zhang, … , Ethan Katz-Bassett, Wyatt Lloyd. <em>Facebook's Tectonic Filesystem: Efficiency from Exascale</em>. USENIX FAST 2021, pp. 217–231<br>
-链接：<a href="https://www.usenix.org/conference/fast21/presentation/pan">会议页面</a> · <a href="fast21-pan.pdf">本地 PDF</a> · <a href="deep-read.md">本仓库逐章精读</a> · <a href="README.md">10 张图解</a><br>
+链接：<a href="https://www.usenix.org/conference/fast21/presentation/pan">会议页面</a> · <a href="fast21-pan.pdf">本地 PDF</a> · <a href="deep-read.md">本仓库逐章精读</a> · <a href="illustrated/README.md">10 张图解</a><br>
 代码状态：❌ 本文未提供公开代码。Tectonic 是 Meta 内部系统，论文和检索都没有找到开源实现；它依赖的组件中，RocksDB 与 CacheLib 是开源的，元数据底座 ZippyDB 未开源。<br>
 风格：storytelling · 文中英文引文均摘自论文原文，标注"PS"的段落是笔者个人看法
 </div>
@@ -98,7 +98,7 @@ figcaption{color:var(--muted);font-size:.85rem;text-align:center;margin-top:.4re
 
 <p>先看全貌。Tectonic 一个集群里只有两样东西有状态：存数据的 <strong>Chunk Store</strong> 和存目录树的 <strong>Metadata Store</strong>。剩下的组件全是无状态的，包括所有读写都要经过的 <strong>Client Library</strong>，以及做垃圾回收、修复、搬迁的后台服务。</p>
 
-<figure><img src="01-architecture.png" alt="Tectonic 整体架构图解"><figcaption>图解 1：Tectonic 架构。对应论文 Figure 2：Client Library 依次查 Name、File、Block 三层元数据，再直接读写存储节点。</figcaption></figure>
+<figure><img src="illustrated/01-architecture.png" alt="Tectonic 整体架构图解"><figcaption>图解 1：Tectonic 架构。对应论文 Figure 2：Client Library 依次查 Name、File、Block 三层元数据，再直接读写存储节点。</figcaption></figure>
 
 <pre class="mermaid">
 flowchart LR
@@ -123,7 +123,7 @@ flowchart LR
 
 <p>为什么 hash 比范围好？想象一座图书馆按书名首字母分书架。某天全校都在找"数据库"开头的书，S 那几排书架前挤满了人，其他书架冷冷清清，这就是范围分区。hash 分区相当于把书随机分到 100 个抽屉里，按书号直接算出在哪个抽屉，热门书自然散开。数仓作业常常一口气读一批名字相近的目录，在范围分区下它们会挤在同一个分片上，hash 分区把它们打散了（§6.3）。</p>
 
-<figure><img src="03-metadata-layers.png" alt="分层元数据图解"><figcaption>图解 2：三层元数据的键、值与分片方式（对应论文 Table 1），以及范围分区与 hash 分区的热点对比。</figcaption></figure>
+<figure><img src="illustrated/03-metadata-layers.png" alt="分层元数据图解"><figcaption>图解 2：三层元数据的键、值与分片方式（对应论文 Table 1），以及范围分区与 hash 分区的热点对比。</figcaption></figure>
 
 <p>还有一个省事的小设计叫"展开存储"。目录 d1 里有 foo 和 bar 两个文件，Tectonic 不存一个 <code>d1 → [foo, bar]</code> 的大列表，而是存两个键 <code>(d1, foo)</code>、<code>(d1, bar)</code>。目录里有几百万个文件时，新建一个文件不用把整个列表读出来再写回去，列目录就是一次前缀扫描。</p>
 
@@ -140,7 +140,7 @@ flowchart LR
 
 <p>每个集群大约 50 个 <strong>TrafficGroup</strong>，每个组属于三档 <strong>TrafficClass</strong> 之一：Gold（延迟敏感）、Silver（普通）、Bronze（后台）。存储容量按租户硬配额，手动调整；IOPS、元数据 QPS 这类"瞬时资源"每个组有保证配额，空闲部分按"同租户其他组 → 其他租户"的顺序借出，每一步都 Gold 优先（§4.1）。借来的流量取借出方和借入方中较低的那一档，这样一块盘上各档流量的比例不会因为借用而变化。</p>
 
-<figure><img src="05-multitenancy-hierarchy.png" alt="多租户资源层级图解"><figcaption>图解 3：Tenant → TrafficGroup → TrafficClass 的层级，以及空闲资源的借用顺序（§4.1）。</figcaption></figure>
+<figure><img src="illustrated/05-multitenancy-hierarchy.png" alt="多租户资源层级图解"><figcaption>图解 3：Tenant → TrafficGroup → TrafficClass 的层级，以及空闲资源的借用顺序（§4.1）。</figcaption></figure>
 
 <p>执行分两层。全局层面，Client Library 里有个限流器，用近实时的分布式计数器加改进的漏桶算法统计每个组的用量，超额的请求在客户端就被延迟或拒绝，不会白白发到存储节点去。本地层面，存储节点用加权轮询（WRR）调度，再加三条专门保护 Gold 的规则：低档请求如果等得起就让位；有 Gold 在排队时，非 Gold 的在途 IO 数有上限；Gold 等太久，干脆暂停给这块盘发非 Gold 请求，防止磁盘自己重排把 Gold 压到后面。</p>
 
@@ -159,7 +159,7 @@ flowchart LR
 
 <p>具体数字是：向 19 个故障域不同的节点发预留请求，比需要的 15 个多 4 个；数据只写给最先应答的 15 个；其中 14 个成功就向应用确认，第 15 个失败了由后台离线修复。这像周五晚上订餐厅：你不会带着一大家子人挨家去碰运气，而是先给 19 家打电话问有没有位，最先说"有"的那几家才去。电话便宜，搬人贵。</p>
 
-<figure><img src="07-warehouse-writes.png" alt="数仓写路径图解"><figcaption>图解 4：整块缓冲、RS(9,6) 编码、19 选 15 的预留、14/15 确认（§5.1，对应 Figure 3a）。</figcaption></figure>
+<figure><img src="illustrated/07-warehouse-writes.png" alt="数仓写路径图解"><figcaption>图解 4：整块缓冲、RS(9,6) 编码、19 选 15 的预留、14/15 确认（§5.1，对应 Figure 3a）。</figcaption></figure>
 
 <p><strong>Blob：先求快，再求省。</strong>照片很小，用户等着看，不能攒满 72 MB 再写。Tectonic 把许多 blob 追加进同一个日志结构文件，每次追加写三副本，两个节点写盘成功就确认。问题在于：第三个副本可能慢半拍，三份数据长度不一，读者该信哪一份？论文的答案是严格的顺序，先把新的块大小记进元数据，再告诉用户成功：</p>
 
@@ -206,7 +206,7 @@ $$\text{disk time} = \sum_{\text{IO}} t_{\text{IO}}, \qquad \text{例：1 秒内
 
 <p>这张表的意思是：如果数仓单独一个集群，三天里每一个日峰值它都不够用（0.60、0.54、0.57 都超过 0.51），要多买约 <strong>17%</strong> 的硬盘才扛得住。而 Blob 单独一个集群，峰值也只用到供给的四分之一左右，剩下的全在吃灰。合到一起后，合计需求最高 0.72，远低于 1.00。开头那个"一家厨房不够、隔壁厨房吃灰"的比喻，在这里变成了实打实的数字。</p>
 
-<figure><img src="09-results.png" alt="关键结果图解"><figcaption>图解 5：按磁盘时间归一化的供需对比（对应论文 Table 3 与 Figure 4a/4b）。</figcaption></figure>
+<figure><img src="illustrated/09-results.png" alt="关键结果图解"><figcaption>图解 5：按磁盘时间归一化的供需对比（对应论文 Table 3 与 Figure 4a/4b）。</figcaption></figure>
 
 <p>再看延迟。Figure 3b、3c 显示，Tectonic 上 Blob 的读写延迟和 Haystack 基本相当，用了 quorum append 的写延迟明显好于普通追加。Figure 3a 里，在 80% 负载的测试集群上，hedged quorum 写让 72 MB 整块写的 P99 延迟改善了约 20%。元数据方面（Figure 4c），每个分片上限 10K QPS，File 层和 Block 层的分片全部在线以下，Name 层只有约 1% 的分片因为装着特别热的目录碰到上限，靠退避重试消化掉了。</p>
 

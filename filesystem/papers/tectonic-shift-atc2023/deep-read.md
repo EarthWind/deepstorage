@@ -8,11 +8,11 @@
 >
 > 精读日期：2026-11-21；2026-12-05 对照原文复核并修订（表 1 复合方案 1.69 / 1.88 的来历、图 10 中 0.21× 的归属）。文中**数字、表格与机制描述均摘自论文原文**（标注所在章节）；标注"解读"的段落是本文作者的分析与推论，不是论文原话。
 >
-> 图解：文中 10 张 sketchnote 图解由 Codex CLI 内置 imagegen 依据 `prompts/*.json` 生成，放在对应章节；总索引见[附录：图解索引](#附录图解索引)。只看图的快速版见[图解](README.md)；另有[故事版](storytelling.html)、[学术版](academic.html)、[精炼版](concise.html)三篇 HTML 解读。
+> 图解：文中 10 张 sketchnote 图解由 Codex CLI 内置 imagegen 依据 `prompts/*.json` 生成，放在对应章节；总索引见[附录：图解索引](#附录图解索引)。只看图的快速版见[图解](illustrated/README.md)；另有[故事版](storytelling.html)、[学术版](academic.html)、[精炼版](concise.html)三篇 HTML 解读。
 >
 > 前置阅读：[Tectonic（FAST 2021）精读](../tectonic-fast2021/deep-read.md)。Tectonic-Shift 是在 Tectonic 之上为 ML 训练加的一层 flash 缓存，很多概念（block、chunk、seal、Client Library、Metadata Layer）直接沿用前作。
 >
-> 相关文档：[工业界生产系统综述中的 Tectonic-Shift 小节](../industry-production-systems.md#2-tectonic-shiftatc-2023)、[HPC 与 AI 训练存储](../hpc-ai-storage.md)、[论文清单](../essential-papers-2000-2026.md)。
+> 相关文档：[工业界生产系统综述中的 Tectonic-Shift 小节](../topics/industry-production-systems.md#2-tectonic-shiftatc-2023)、[HPC 与 AI 训练存储](../topics/hpc-ai-storage.md)、[论文清单](../essential-papers-2000-2026.md)。
 
 ## 目录
 
@@ -34,7 +34,7 @@
 
 ## 0. 一页速览
 
-![图解：封面](00-cover.png)
+![图解：封面](illustrated/00-cover.png)
 
 **一句话**：Tectonic-Shift 在每个 HDD Tectonic 集群前面透明地加一层由 flash 存储节点组成的缓存 Shift，让 flash 吸收训练读的 IO、让 HDD 只负责容量。缓存命中率的关键不在淘汰算法，而在**准入**：Shift 从训练作业的数据集规格（要读哪些表分区）推断未来访问，只让"未来还会被多个作业读"的数据进 flash。结果是比 LRU flash 缓存多吸收 1.51–3.28 倍 IO，生产集群存储功耗下降 29%。
 
@@ -83,7 +83,7 @@ flowchart LR
 
 *图 1：DSI 流水线（对应论文图 1）。Tectonic-Shift 是每个数据中心训练数据的持久存储层。*
 
-![图解：DSI 流水线](01-dsi-pipeline.png)
+![图解：DSI 流水线](illustrated/01-dsi-pipeline.png)
 
 几点关键事实（§2）：
 
@@ -160,7 +160,7 @@ flowchart TB
     end
 ```
 
-![图解：硬件设计空间](02-power-design-space.png)
+![图解：硬件设计空间](illustrated/02-power-design-space.png)
 
 **解读**：这是整篇论文最重要的工程决策之一。做成缓存后，Shift 坏了只是性能下降，不影响正确性和持久性；Tectonic 一行元数据代码都不用改。代价是"放什么进 flash"不再由一个有全局视图的元数据服务决定，只能由各个缓存节点本地判断，这就是 §5 策略设计要解决的问题。
 
@@ -211,7 +211,7 @@ flowchart LR
 | 大部分 IO 来自读几十个日期分区的作业，单个日期分区 O(100 TB)，这类作业工作集是 PB 级 | 单个作业就能把缓存刷一遍 |
 | 分区热度不均且随时间变化（新分区生成、旧分区删除） | 静态的"热表白名单"会过时 |
 
-![图解：负载特征](03-workload.png)
+![图解：负载特征](illustrated/03-workload.png)
 
 ---
 
@@ -283,7 +283,7 @@ flowchart TB
 
 *图 2：Tectonic-Shift 组件（对应论文图 2 与图 6）。Tectonic 的 Metadata Layer 与 Chunk Store 都不需要修改。*
 
-![图解：整体架构](04-architecture.png)
+![图解：整体架构](illustrated/04-architecture.png)
 
 ### 5.3 一次读请求的生命周期（§4.2，图 6）
 
@@ -334,7 +334,7 @@ sequenceDiagram
 
 *图 3：Tectonic-Shift 读路径。注意"未准入"时 SN 不会去读 HDD，回源由客户端完成。*
 
-![图解：读请求生命周期](05-read-path.png)
+![图解：读请求生命周期](illustrated/05-read-path.png)
 
 ### 5.4 抽象与保证（§4.2）
 
@@ -468,7 +468,7 @@ flowchart TB
 
 *图 5：优先级计算示意。数值为本文构造的示例，用于说明公式，不是论文数据。*
 
-![图解：bucket 与优先级](06-bucket-priority.png)
+![图解：bucket 与优先级](illustrated/06-bucket-priority.png)
 
 论文也指出这只是一个可扩展框架：基于 RHW 和 GMS 可以容易地构造变体，例如让读取顺序更靠前（更快会被读到）的目录获得更高优先级（§5.1）。
 
@@ -511,7 +511,7 @@ flowchart TB
     end
 ```
 
-![图解：阈值调节与 flash 寿命](07-threshold-endurance.png)
+![图解：阈值调节与 flash 寿命](illustrated/07-threshold-endurance.png)
 
 ### 6.6 CacheLib 调参：segment 大小（§5.2）
 
@@ -624,7 +624,7 @@ xychart-beta
 - **Pipelined**：FIFO 比 LRU 好（1.86 倍），因为 churn 使 LRU 在 J1 读到 P3 之前就把 P3 的更多对象淘汰掉了。Historic 反而不如 LRU（0.80 倍）：直到 J2 才开始准入 P3 的字节。Future 一开始就知道 P2、P3 会被 J2、J3 读，首次读就准入，达到 **5.84 倍**。Hybrid 只和 LRU 持平（0.99 倍）：它在 J1 期间根据历史热度持续准入 P2，结果把 P3 的数据挤出了缓存。
 - **Sequential**：第一批作业只读 P1，所有策略命中率都很高；第二、三批中 Shift 策略拒绝了 P2–P5 的读，避免与 P1 争用，三种 Shift 策略都约为 1.7 倍。
 
-![图解：策略评估](08-policy-eval.png)
+![图解：策略评估](illustrated/08-policy-eval.png)
 
 **解读**：Pipelined 的结果最有说服力，也最暴露问题。Future 赢在"知道谁会来读"；Hybrid 输在用 `max` 合并两个信号时，历史信号的"误报"（P2 过去很热）压过了未来信号的"正确的否定"（P2 只剩 J2 会读，而 P3 有两个作业要读）。这说明 `max` 并不是合并两个信号的最好方式，论文 §7 也把"如何更好地利用未来信息"列为开放问题。生产环境仍选 Hybrid，大概是因为 GMS 的规格信息并不总是完整可得，需要历史信号兜底（这一点论文没有明说，是本文推测）。
 
@@ -708,7 +708,7 @@ flowchart LR
     C --> D["Shift Hybrid（最小阈值 3.0）<br/>大部分时间高于持平线<br/>功耗比纯 HDD 低 29%"]
 ```
 
-![图解：生产结果与经验](09-production.png)
+![图解：生产结果与经验](illustrated/09-production.png)
 
 **解读**：生产最小阈值选 3.0，比评估时的 1.1 高得多，意思是只有预计"每个 segment 至少还会被读 3 次"的目录才进 flash。生产环境作业更多、工作集更大、写入限额更紧，阈值高一些才能把有限的 flash 写入额度留给最值得的数据。"功耗持平点"这个归一化方式也值得借鉴：缓存的价值不按命中率衡量，而按"省下的 HDD 是否抵得上新增 flash 的功耗"衡量。论文没有公开持平点对应的具体 IO 数值。
 
@@ -765,7 +765,7 @@ mindmap
 | Quiver（FAST 2020） | 按样本的内容寻址缓存，利用深度学习对样本顺序不敏感来"替换"未命中的样本 | Quiver 能改变读取顺序，因为它和训练框架紧耦合；Shift 对应用透明，只能决定缓存什么 |
 | SHADE（FAST 2023） | 按样本重要性做缓存与采样 | 同样是"应用语义驱动缓存"，但 SHADE 要改训练流程 |
 | 3FS（DeepSeek） | 全 NVMe + RDMA，不靠缓存 | 直接选择"纯 flash"路线（即论文表 1 的方案 2）；适合数据集相对小、IO 极高的 LLM 训练，与 DLRM PB 级数据集的取舍不同 |
-| CacheSack（ATC 2022，[精读](../cachesack-atc2022.md)） | Colossus flash 缓存准入，按类别优化 | 最接近的工业对照；信号来自历史统计，Shift 额外引入未来信号 |
+| CacheSack（ATC 2022，[精读](../cachesack-atc2022/deep-read.md)） | Colossus flash 缓存准入，按类别优化 | 最接近的工业对照；信号来自历史统计，Shift 额外引入未来信号 |
 
 ---
 
@@ -832,16 +832,16 @@ flowchart TB
 
 | # | 图 | 所在章节 |
 |---|----|----------|
-| 00 | [封面](00-cover.png) | 0. 一页速览 |
-| 01 | [DSI 流水线](01-dsi-pipeline.png) | 1. 背景：Meta 的训练数据存储与摄取（DSI）流水线 |
-| 02 | [硬件设计空间](02-power-design-space.png) | 2.3 Flash 放在哪里：分层存储 vs 缓存 |
-| 03 | [负载特征](03-workload.png) | 3.4 小结：四个特征 |
-| 04 | [整体架构](04-architecture.png) | 5.2 组件全景 |
-| 05 | [读请求生命周期](05-read-path.png) | 5.3 一次读请求的生命周期 |
-| 06 | [bucket 与优先级](06-bucket-priority.png) | 6.4 Bucket 优先级：历史、未来与混合 |
-| 07 | [阈值调节与 flash 寿命](07-threshold-endurance.png) | 6.5 阈值调节与 flash 寿命 |
-| 08 | [策略评估](08-policy-eval.png) | 7.2 准入策略能否提升 IO 吸收 |
-| 09 | [生产结果与经验](09-production.png) | 8.2 结果 |
+| 00 | [封面](illustrated/00-cover.png) | 0. 一页速览 |
+| 01 | [DSI 流水线](illustrated/01-dsi-pipeline.png) | 1. 背景：Meta 的训练数据存储与摄取（DSI）流水线 |
+| 02 | [硬件设计空间](illustrated/02-power-design-space.png) | 2.3 Flash 放在哪里：分层存储 vs 缓存 |
+| 03 | [负载特征](illustrated/03-workload.png) | 3.4 小结：四个特征 |
+| 04 | [整体架构](illustrated/04-architecture.png) | 5.2 组件全景 |
+| 05 | [读请求生命周期](illustrated/05-read-path.png) | 5.3 一次读请求的生命周期 |
+| 06 | [bucket 与优先级](illustrated/06-bucket-priority.png) | 6.4 Bucket 优先级：历史、未来与混合 |
+| 07 | [阈值调节与 flash 寿命](illustrated/07-threshold-endurance.png) | 6.5 阈值调节与 flash 寿命 |
+| 08 | [策略评估](illustrated/08-policy-eval.png) | 7.2 准入策略能否提升 IO 吸收 |
+| 09 | [生产结果与经验](illustrated/09-production.png) | 8.2 结果 |
 
 - 风格：sketchnote · 中文 · 16:9；作图规格见 `prompts/*.json`（每页的布局、必须标签、禁止项）。
 - 生成：图片由 Codex CLI imagegen 依据 `prompts/*.json` 生成；也可用 `bash generate.sh [页号...]` 走 Giiisp 重新生成（需 `GIIISP_AUTH_TOKEN`）。图为重新绘制的示意图，非论文原图。

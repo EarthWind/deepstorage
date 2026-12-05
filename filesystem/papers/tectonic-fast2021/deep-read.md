@@ -8,9 +8,9 @@
 >
 > 精读日期：2026-11-16。文中**数字、表格与机制描述均摘自论文原文**（标注所在章节）；标注"解读"的段落是本文作者的分析与推论，不是论文原话。
 >
-> 图解：文中 10 张 sketchnote 图解由 Codex CLI 内置 imagegen 依据 `prompts/*.json` 生成，放在对应章节；总索引见[附录：图解索引](#附录图解索引)。只看图的快速版见[图解](README.md)。
+> 图解：文中 10 张 sketchnote 图解由 Codex CLI 内置 imagegen 依据 `prompts/*.json` 生成，放在对应章节；总索引见[附录：图解索引](#附录图解索引)。只看图的快速版见[图解](illustrated/README.md)。
 >
-> 相关文档：[工业界生产系统综述中的 Tectonic 小节](../industry-production-systems.md#1-facebooks-tectonic-filesystem-fast-2021)、[元数据扩展性综述](../metadata-scalability.md)、[论文清单](../essential-papers-2000-2026.md)。
+> 相关文档：[工业界生产系统综述中的 Tectonic 小节](../topics/industry-production-systems.md#1-facebooks-tectonic-filesystem-fast-2021)、[元数据扩展性综述](../topics/metadata-scalability.md)、[论文清单](../essential-papers-2000-2026.md)。
 
 ## 目录
 
@@ -34,7 +34,7 @@
 
 ## 0. 一页速览
 
-![图解：封面](00-cover.png)
+![图解：封面](illustrated/00-cover.png)
 
 > **图解**：从 Haystack、f4 和数十个 HDFS 集群组成的"存储星座"，合并为一个 EB 级、多租户、一个集群即一个数据中心的 Tectonic。
 
@@ -111,7 +111,7 @@ xychart-beta
 
 ## 2. 总体架构
 
-![图解：整体架构](01-architecture.png)
+![图解：整体架构](illustrated/01-architecture.png)
 
 > **图解**：只有 Metadata Store 与 Chunk Store 有状态；Client Library 编排所有 RPC，一次读依次查 Name → File → Block 层，再直连存储节点读 chunk。
 
@@ -185,7 +185,7 @@ flowchart LR
 
 ## 3. Chunk Store：扁平的 EB 级数据层
 
-![图解：Chunk Store](02-chunk-store.png)
+![图解：Chunk Store](illustrated/02-chunk-store.png)
 
 > **图解**：文件 → Block → Chunk；每个 block 单独选择 RS(r,k) 或副本，chunk 分布到不同机架；右栏的 copyset 机制详见 §6.2。
 
@@ -233,7 +233,7 @@ flowchart LR
 
 ## 4. Metadata Store：分层 + 哈希分片的元数据
 
-![图解：分层元数据](03-metadata-layers.png)
+![图解：分层元数据](illustrated/03-metadata-layers.png)
 
 > **图解**：三层 schema 与分片键、展开存储（`(d1, foo)` 而非大列表）、范围分区（ADLS）与哈希分区（Tectonic）的热点对比。
 
@@ -329,7 +329,7 @@ flowchart TB
 
 ### 4.5 一致性保证与跨分片操作
 
-![图解：元数据一致性](04-consistency.png)
+![图解：元数据一致性](illustrated/04-consistency.png)
 
 > **图解**：rename 与覆盖式 create 的交错及单 shard 事务修复、单写者 write token、跨目录 move 两步走。
 
@@ -469,7 +469,7 @@ flowchart LR
 
 ### 7.2 TrafficGroup 与 TrafficClass：降低基数
 
-![图解：多租户资源层级](05-multitenancy-hierarchy.png)
+![图解：多租户资源层级](illustrated/05-multitenancy-hierarchy.png)
 
 > **图解**：容量硬配额，瞬时资源按约 50 个 TrafficGroup 分配；空闲资源按"本组 → 同租户 → 其他租户"、Gold > Silver > Bronze 借出。
 
@@ -508,7 +508,7 @@ flowchart LR
 
 ### 7.3 全局与本地两级执行
 
-![图解：隔离的执行](06-enforcement.png)
+![图解：隔离的执行](illustrated/06-enforcement.png)
 
 > **图解**：左：Client Library 限流器（分布式计数器 + 漏桶）；右：存储节点 WRR 调度与保护 Gold 小 IO 的三项措施。
 
@@ -555,7 +555,7 @@ flowchart LR
 
 ### 8.1 数仓：整 block RS 编码 + 异步写（§5.1）
 
-![图解：数仓写路径](07-warehouse-writes.png)
+![图解：数仓写路径](illustrated/07-warehouse-writes.png)
 
 > **图解**：整块缓冲 → 内存中 RS(9,6) 编码 → 向 19 个节点发预留请求、写给最先响应的 15 个 → 14/15 确认，第 15 个离线修复（覆盖 §8.1、§8.2）。
 
@@ -585,7 +585,7 @@ sequenceDiagram
 
 ### 8.3 Blob 存储：一致的 partial-block quorum append（§5.2）
 
-![图解：Blob 写路径](08-blob-writes.png)
+![图解：Blob 写路径](illustrated/08-blob-writes.png)
 
 > **图解**：日志结构文件打包 blob → 3 副本 quorum append（先提交块大小 S 再 ACK）→ seal 后一次大 IO 转码为 RS(10,4)（覆盖 §8.3、§8.4）。
 
@@ -656,7 +656,7 @@ stateDiagram-v2
 
 ### 9.2 整合的收益：共享磁盘时间（§6.2，表 3）
 
-![图解：关键结果](09-results.png)
+![图解：关键结果](illustrated/09-results.png)
 
 > **图解**：按磁盘时间归一化：数仓峰值需求 0.57 超过自身供给 0.51，借用 Blob 的闲置（需求 0.12 / 供给 0.49）；不合并需多备约 17% 磁盘。
 
@@ -778,7 +778,7 @@ flowchart LR
 | HDFS Federation / WAS | 多个单 NameNode namespace 共享存储节点 | 仍有数据集装箱问题；跨实例迁移需要重量级拷贝 | Tectonic 无装箱问题 |
 | Ceph / FDS | 对象 ID 哈希定位，无中心元数据 | 集群越大故障越频繁，哈希到位置的映射更新要传播到所有节点；扩容和下线时缺少可控迁移 | Tectonic **显式记录** chunk → 节点映射，可以控制迁移 |
 | ADLS / HopsFS | 元数据分层，存于分片存储 | 相关目录放在同一分片，存在子树热点；ADLS 的 block 存储用 WAS 联邦架构 | Tectonic 目录**哈希分片**，block 存储是**扁平**的 |
-| Colossus | 元数据存于 Spanner（全局一致数据库），客户端直连（论文原文如此；Google 官方博客称 Colossus 文件系统元数据存在 BigTable，Spanner 存的是上层存储服务的元数据，见 [Colossus 精读 §11.1](../colossus-blog2021.md#111-元数据存在-bigtable-还是-spanner)） | 集群级多 EB | Tectonic 底座只有分片内强一致，论文称"在实践中不是问题" |
+| Colossus | 元数据存于 Spanner（全局一致数据库），客户端直连（论文原文如此；Google 官方博客称 Colossus 文件系统元数据存在 BigTable，Spanner 存的是上层存储服务的元数据，见 [Colossus 精读 §11.1](../colossus-blog2021/deep-read.md#111-元数据存在-bigtable-还是-spanner)） | 集群级多 EB | Tectonic 底座只有分片内强一致，论文称"在实践中不是问题" |
 | Blob / 对象存储 | 没有层级目录树 | 更容易扩展 | 数仓负载需要层级 namespace |
 | Lustre / GPFS | 元数据节点数量有限 / 完整 POSIX | 为高吞吐并行访问调优 | Lustre 元数据扩展性受限；GPFS 的 POSIX 元数据开销在此场景下没必要 |
 
@@ -840,7 +840,7 @@ mindmap
 2. **元数据：先分层，再选分片方式**。哈希分片均衡、简单，适合"大量相近目录 + 批量作业"的数仓负载；范围分片保留局部性，适合需要子树操作（递归 list、du、快照、配额）的负载。这是取舍，没有对错，应该在设计文档里明确写出来。InfiniFS、CFS、Mantle 等后续工作都在试图兼得两者。
 3. **用不可变性换缓存和简单**：append-only、单写者、seal。这三个约束组合起来，让"无跨分片事务"的元数据底座也能提供足够的一致性，同时让客户端和元数据节点可以放心缓存。
 4. **在 KV 事务边界之内收尾**：多步跨分片操作的最后一步放进单分片事务，并校验前置状态；中间态的不一致交给后台 GC 清理。这是"没有分布式事务也能写出正确元数据操作"的一个实用范式。
-5. **数据面保持"无语义"**，把策略放到客户端或上层，以支持按请求定制。但要预留代理路径，应对远程访问、云原生或瘦客户端场景（参见 [Fisc](../industry-production-systems.md) 对胖客户端的反思）。
+5. **数据面保持"无语义"**，把策略放到客户端或上层，以支持按请求定制。但要预留代理路径，应对远程访问、云原生或瘦客户端场景（参见 [Fisc](../topics/industry-production-systems.md) 对胖客户端的反思）。
 6. **故障放大要有闸门**：重建读设上限、预留后再发数据的 hedging、TrafficClass 借用时降级，都是防止局部问题演变成全局雪崩的机制，值得放进新系统的默认配置。
 7. **端到端 checksum，覆盖到进程内的变换**。在这个规模下内存损坏是常态，不能只在网络和磁盘边界做校验。
 
@@ -864,16 +864,16 @@ mindmap
 
 | # | 图 | 所在章节 |
 |---|----|----------|
-| 00 | [封面](00-cover.png) | 0. 一页速览 |
-| 01 | [整体架构](01-architecture.png) | 2. 总体架构 |
-| 02 | [Chunk Store](02-chunk-store.png) | 3. Chunk Store：扁平的 EB 级数据层 |
-| 03 | [分层元数据](03-metadata-layers.png) | 4. Metadata Store：分层 + 哈希分片的元数据 |
-| 04 | [元数据一致性](04-consistency.png) | 4.5 一致性保证与跨分片操作 |
-| 05 | [多租户资源层级](05-multitenancy-hierarchy.png) | 7.2 TrafficGroup 与 TrafficClass：降低基数 |
-| 06 | [隔离的执行](06-enforcement.png) | 7.3 全局与本地两级执行 |
-| 07 | [数仓写路径](07-warehouse-writes.png) | 8.1 数仓：整 block RS 编码 + 异步写（§5.1） |
-| 08 | [Blob 写路径](08-blob-writes.png) | 8.3 Blob 存储：一致的 partial-block quorum append（§5.2） |
-| 09 | [关键结果](09-results.png) | 9.2 整合的收益：共享磁盘时间（§6.2，表 3） |
+| 00 | [封面](illustrated/00-cover.png) | 0. 一页速览 |
+| 01 | [整体架构](illustrated/01-architecture.png) | 2. 总体架构 |
+| 02 | [Chunk Store](illustrated/02-chunk-store.png) | 3. Chunk Store：扁平的 EB 级数据层 |
+| 03 | [分层元数据](illustrated/03-metadata-layers.png) | 4. Metadata Store：分层 + 哈希分片的元数据 |
+| 04 | [元数据一致性](illustrated/04-consistency.png) | 4.5 一致性保证与跨分片操作 |
+| 05 | [多租户资源层级](illustrated/05-multitenancy-hierarchy.png) | 7.2 TrafficGroup 与 TrafficClass：降低基数 |
+| 06 | [隔离的执行](illustrated/06-enforcement.png) | 7.3 全局与本地两级执行 |
+| 07 | [数仓写路径](illustrated/07-warehouse-writes.png) | 8.1 数仓：整 block RS 编码 + 异步写（§5.1） |
+| 08 | [Blob 写路径](illustrated/08-blob-writes.png) | 8.3 Blob 存储：一致的 partial-block quorum append（§5.2） |
+| 09 | [关键结果](illustrated/09-results.png) | 9.2 整合的收益：共享磁盘时间（§6.2，表 3） |
 
 - 风格：sketchnote · 中文 · 16:9；作图规格见 `prompts/*.json`（每页的布局、必须标签、禁止项）。
 - 生成：图片由 Codex CLI imagegen 依据 `prompts/*.json` 生成；也可用 `bash generate.sh [页号...]` 走 Giiisp 重新生成（需 `GIIISP_AUTH_TOKEN`）。
@@ -886,4 +886,4 @@ mindmap
 - 论文原文：S. Pan et al. *Facebook's Tectonic Filesystem: Efficiency from Exascale*. FAST 2021. <https://www.usenix.org/system/files/fast21-pan.pdf>
 - 前序系统：Haystack（OSDI 2010）、f4（OSDI 2014），见[论文清单](../essential-papers-2000-2026.md)核心必读 #4、#6
 - 对比系统：ADLS（SIGMOD 2017）、HopsFS（FAST 2017）、Copysets（ATC 2013）、CacheLib（OSDI 2020）
-- 后续工作：Tectonic-Shift（ATC 2023），见[工业界生产系统](../industry-production-systems.md#2-tectonic-shift-atc-2023)
+- 后续工作：Tectonic-Shift（ATC 2023），见[工业界生产系统](../topics/industry-production-systems.md#2-tectonic-shift-atc-2023)

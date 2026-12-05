@@ -8,9 +8,9 @@
 >
 > 精读日期：2026-11-21。文中**数字、表格与机制描述均摘自论文原文**（标注所在章节）；标注"解读"的段落是本文作者的分析与推论，不是论文原话。
 >
-> 图解：文中 8 张 paper-figure 风格图解由 Codex CLI 内置 imagegen 依据 `prompts/*.json` 生成，放在对应章节；总索引见[附录：图解索引](#附录图解索引)，只看图的快速版见[图解](README.md)。
+> 图解：文中 8 张 paper-figure 风格图解由 Codex CLI 内置 imagegen 依据 `prompts/*.json` 生成，放在对应章节；总索引见[附录：图解索引](#附录图解索引)，只看图的快速版见[图解](illustrated/README.md)。
 >
-> 相关文档：[元数据扩展性综述中的 InfiniFS 小节](../metadata-scalability.md#22-infinifs-an-efficient-metadata-service-for-large-scale-distributed-filesystemsfast-2022)、[Tectonic（FAST 2021）精读](../tectonic-fast2021/deep-read.md)（InfiniFS 的主要对照对象之一）、[论文清单](../essential-papers-2000-2026.md)。
+> 相关文档：[元数据扩展性综述中的 InfiniFS 小节](../topics/metadata-scalability.md#22-infinifs-an-efficient-metadata-service-for-large-scale-distributed-filesystemsfast-2022)、[Tectonic（FAST 2021）精读](../tectonic-fast2021/deep-read.md)（InfiniFS 的主要对照对象之一）、[论文清单](../essential-papers-2000-2026.md)。
 
 ## 目录
 
@@ -32,7 +32,7 @@
 
 ## 0. 一页速览
 
-![图解：封面](00-cover.png)
+![图解：封面](illustrated/00-cover.png)
 
 > **图解**：三大挑战（局部性与均衡不可兼得、深路径解析慢、近根热点）各对应一项技术；千亿文件下性能稳定。
 
@@ -187,7 +187,7 @@ pie showData
 
 ## 4. 总体架构
 
-![图解：架构总览](01-architecture.png)
+![图解：架构总览](illustrated/01-architecture.png)
 
 > **图解**：客户端库做推测式路径解析并缓存访问元数据；元数据服务器按目录 ID 一致性哈希分片，KV 存储 + 失效列表；中心 rename 协调器只处理罕见的目录 rename。图中以 stat(/A/B/file) 为例标出四步路径。
 
@@ -229,7 +229,7 @@ flowchart TB
 
 ## 5. 访问-内容解耦分区
 
-![图解：访问/内容解耦分区](02-decoupled-partitioning.png)
+![图解：访问/内容解耦分区](illustrated/02-decoupled-partitioning.png)
 
 > **图解**：目录元数据拆成访问元数据（name/ID/perm，随父目录）与内容元数据（entry list/timestamps，随子项），以目录为单位成组后按目录 ID 哈希分片；下方为论文表 2 的 KV 模式。
 
@@ -333,7 +333,7 @@ flowchart LR
 
 ### 6.1 可预测的目录 ID（§3.3.1）
 
-![图解：可预测的目录 ID](03-predictable-id.png)
+![图解：可预测的目录 ID](illustrated/03-predictable-id.png)
 
 > **图解**：ID = h(出生父目录 ID, 名字, 版本号)；rename 只改访问元数据的 key、ID 不变；首次 rename 记录 RL 与 BP，删除时经 BP 擦除 RL（对应论文图 4）。
 
@@ -398,7 +398,7 @@ flowchart TB
 
 ### 6.2 并行解析（§3.3.2）
 
-![图解：推测式并行路径解析](04-speculative-resolution.png)
+![图解：推测式并行路径解析](illustrated/04-speculative-resolution.png)
 
 > **图解**：朴素解析需 N−1 次串行 RPC；推测式解析本地算出全部中间 ID 后并行查找，约 1 RTT；猜错时服务器返回真实 ID，下一轮从该目录继续，约 2 RTT（对应论文图 5、图 15）。
 
@@ -447,7 +447,7 @@ flowchart LR
 
 ## 7. 乐观访问元数据缓存与惰性失效
 
-![图解：乐观缓存与惰性失效](05-optimistic-cache.png)
+![图解：乐观缓存与惰性失效](illustrated/05-optimistic-cache.png)
 
 > **图解**：左：目录 rename 经协调器分配版本号并广播到各服务器的 Inv. List；右：客户端带版本号发请求，服务器只比对更新的 rename，冲突则中止并返回新记录；底部与 lease 对比（对应论文图 7）。
 
@@ -523,7 +523,7 @@ sequenceDiagram
 
 ## 8. 一致性：孤儿环与事务
 
-![图解：孤儿环与三类事务](06-consistency.png)
+![图解：孤儿环与三类事务](illustrated/06-consistency.png)
 
 > **图解**：两个元数据不相交的并发 rename 形成 B→C→E→F→B 的孤儿环，由 rename 协调器的 renaming graph 预先检测；右侧为单服务器事务、两服务器 2PC、目录 rename 三类事务（对应论文图 8、§4.2）。
 
@@ -621,7 +621,7 @@ xychart-beta
 
 ### 9.4 因素分析（§5.3，图 11）
 
-![图解：关键结果](07-results.png)
+![图解：关键结果](illustrated/07-results.png)
 
 > **图解**：左：逐项叠加设计后文件 create 的延迟与吞吐（路径解析从 72% ≈ 9 RTT 降至 < 1 RTT，吞吐升至 3.3M ops/s）；右：1000 亿文件下约 3.5M ops/s；底部为与 HopsFS、CephFS、LocoFS 的对比。
 
@@ -724,10 +724,10 @@ quadrantChart
 | 系统 | 与 InfiniFS 的关系 |
 |------|--------------------|
 | [Tectonic（FAST 2021）](../tectonic-fast2021/deep-read.md) | 同为"一个数据中心一个文件系统"的动机；Tectonic 按层（Name / File / Block）和 ID 哈希分片，路径解析逐级串行，不提供跨目录原子 rename。InfiniFS 的 Baseline 即类似这种按目录粒度分区的设计 |
-| CFS（EuroSys 2023，百度） | 后继工作：在类似的元数据拆分基础上，用"裁剪临界区"让更多操作避免分布式事务，论文报告吞吐比 InfiniFS 高 1.22–4.10 倍（见 [元数据扩展性综述](../metadata-scalability.md)） |
-| SingularFS（ATC 2023，清华） | 同一团队的另一条路线：单台元数据服务器 + PM + 精细并发控制，把"分布式协调"整个避开；访问/时间戳拆分与元数据分组沿用了 InfiniFS 的思路，只是分到 NUMA 节点而非服务器（精读：[singularfs-atc2023.md](../singularfs-atc2023.md)） |
-| Mantle（SOSP 2025）、HMFS（SoCC 2025） | Mantle 用集中式轻量索引（IndexNode）加速路径解析；HMFS 沿用本文的按目录分区，把存储引擎换成 PM 哈希表 + 目录内链表（见 [Mantle 精读](../mantle-sosp2025.md)、[HMFS 精读](../hmfs-socc2025.md)） |
-| FalconFS（NSDI 2026） | 面向 AI 负载，同样关注深路径解析和近根热点，采用无状态客户端 + 服务端路径解析的不同取舍（精读：[falconfs-nsdi2026.md](../falconfs-nsdi2026.md)） |
+| CFS（EuroSys 2023，百度） | 后继工作：在类似的元数据拆分基础上，用"裁剪临界区"让更多操作避免分布式事务，论文报告吞吐比 InfiniFS 高 1.22–4.10 倍（见 [元数据扩展性综述](../topics/metadata-scalability.md)） |
+| SingularFS（ATC 2023，清华） | 同一团队的另一条路线：单台元数据服务器 + PM + 精细并发控制，把"分布式协调"整个避开；访问/时间戳拆分与元数据分组沿用了 InfiniFS 的思路，只是分到 NUMA 节点而非服务器（精读：[singularfs-atc2023.md](../singularfs-atc2023/deep-read.md)） |
+| Mantle（SOSP 2025）、HMFS（SoCC 2025） | Mantle 用集中式轻量索引（IndexNode）加速路径解析；HMFS 沿用本文的按目录分区，把存储引擎换成 PM 哈希表 + 目录内链表（见 [Mantle 精读](../mantle-sosp2025/deep-read.md)、[HMFS 精读](../hmfs-socc2025/deep-read.md)） |
+| FalconFS（NSDI 2026） | 面向 AI 负载，同样关注深路径解析和近根热点，采用无状态客户端 + 服务端路径解析的不同取舍（精读：[falconfs-nsdi2026.md](../falconfs-nsdi2026/deep-read.md)） |
 
 ---
 
@@ -813,14 +813,14 @@ flowchart LR
 
 | # | 图 | 所在章节 |
 |---|----|----------|
-| 00 | [封面](00-cover.png) | 0. 一页速览 |
-| 01 | [架构总览](01-architecture.png) | 4. 总体架构 |
-| 02 | [访问/内容解耦分区](02-decoupled-partitioning.png) | 5. 访问-内容解耦分区 |
-| 03 | [可预测的目录 ID](03-predictable-id.png) | 6.1 可预测的目录 ID（§3.3.1） |
-| 04 | [推测式并行路径解析](04-speculative-resolution.png) | 6.2 并行解析（§3.3.2） |
-| 05 | [乐观缓存与惰性失效](05-optimistic-cache.png) | 7. 乐观访问元数据缓存与惰性失效 |
-| 06 | [孤儿环与三类事务](06-consistency.png) | 8. 一致性：孤儿环与事务 |
-| 07 | [关键结果](07-results.png) | 9.4 因素分析（§5.3，图 11） |
+| 00 | [封面](illustrated/00-cover.png) | 0. 一页速览 |
+| 01 | [架构总览](illustrated/01-architecture.png) | 4. 总体架构 |
+| 02 | [访问/内容解耦分区](illustrated/02-decoupled-partitioning.png) | 5. 访问-内容解耦分区 |
+| 03 | [可预测的目录 ID](illustrated/03-predictable-id.png) | 6.1 可预测的目录 ID（§3.3.1） |
+| 04 | [推测式并行路径解析](illustrated/04-speculative-resolution.png) | 6.2 并行解析（§3.3.2） |
+| 05 | [乐观缓存与惰性失效](illustrated/05-optimistic-cache.png) | 7. 乐观访问元数据缓存与惰性失效 |
+| 06 | [孤儿环与三类事务](illustrated/06-consistency.png) | 8. 一致性：孤儿环与事务 |
+| 07 | [关键结果](illustrated/07-results.png) | 9.4 因素分析（§5.3，图 11） |
 
 - 风格：paper-figure · 中文 · 16:9；作图规格见 `prompts/*.json`（每页的布局、必须标签、禁止项）。图为本仓库重新绘制的示意图，非论文原图。
 - 生成：Codex CLI 内置 imagegen。07 图首版把各阶段"元数据处理"时间画成逐步缩短并误写"100 亿"，已按论文图 11、图 12 修正提示词重新生成。
