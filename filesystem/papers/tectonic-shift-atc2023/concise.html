@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tectonic-Shift — 深度解读（精炼版）</title>
+<style>
+:root{--text:#1a1a1a;--bg:#fafaf8;--accent:#2563eb;--muted:#6b7280;--border:#e5e7eb;--code-bg:#f3f4f6}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:-apple-system,"PingFang SC","Noto Serif SC",serif;color:var(--text);background:var(--bg);line-height:1.85;padding:2.5rem 1.5rem;max-width:720px;margin:0 auto;font-size:17px}
+h1{font-size:2rem;margin:0 0 .3rem;line-height:1.3}
+h2{font-size:1.35rem;margin:2.8rem 0 .8rem;color:var(--accent);padding-bottom:.4rem;border-bottom:1px solid var(--border)}
+h3{font-size:1.1rem;margin:1.5rem 0 .5rem;color:#333}
+.meta{color:var(--muted);font-size:.9rem;margin-bottom:2.5rem;line-height:1.8}
+.meta a{color:var(--accent);text-decoration:none}
+blockquote{border-left:3px solid var(--accent);padding:.6rem 1.2rem;margin:1.5rem 0;background:#f0f4ff;border-radius:0 8px 8px 0}
+pre{background:var(--code-bg);padding:1rem 1.2rem;border-radius:8px;overflow-x:auto;font-size:.85rem;line-height:1.5;margin:1.5rem 0;border:1px solid var(--border)}
+code{font-family:"SF Mono","Fira Code",monospace;font-size:.9em}
+p{margin:1rem 0}
+strong{color:#111}
+table{width:100%;border-collapse:collapse;margin:1.5rem 0;font-size:.93rem}
+td,th{border:1px solid var(--border);padding:.6rem .9rem;text-align:left}
+th{background:#f9fafb;font-weight:600}
+.summary-box{background:linear-gradient(135deg,#f0f4ff,#faf5ff);padding:1.5rem;border-radius:12px;margin:1.5rem 0}
+.summary-box h3{margin:0 0 .5rem;color:var(--accent)}
+.golden{font-size:1.25rem;font-weight:600;color:var(--accent);text-align:center;padding:2rem 1rem;border-top:2px solid var(--accent);border-bottom:2px solid var(--accent);margin:2.5rem 0;line-height:1.5}
+figure{margin:1.8rem 0}
+figure img{width:100%;border-radius:10px;border:1px solid var(--border)}
+figcaption{color:var(--muted);font-size:.85rem;text-align:center;margin-top:.4rem}
+.ps{color:var(--muted);font-size:.92rem}
+@media(max-width:600px){body{font-size:16px;padding:1.2rem 1rem}h1{font-size:1.5rem}}
+</style>
+<!-- KaTeX -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css" integrity="sha384-n8MVd4RsNIU0tAv4ct0nTaAbDJwPJzDEaqSD1odI+WdtXRGWt2kTvGFasHpSy3SV" crossorigin="anonymous">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js" integrity="sha384-XjKyOOlGwcjNTAIQHIpgOno0Hl1YQqzUOEleOLALmuqehneUG+vnGctmUb0ZY0l8" crossorigin="anonymous"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js" integrity="sha384-+VBxd3r6XgURycqtZ117nYw44OOcIax56Z4dCRWbxyPt0Koah1uHoK0o4+/RRE05" crossorigin="anonymous"
+  onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}]})"></script>
+<!-- Mermaid -->
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js" integrity="sha384-WmdflGW9aGfoBdHc4rRyWzYuAjEmDwMdGdiPNacbwfGKxBW/SO6guzuQ76qjnSlr" crossorigin="anonymous"></script>
+<script>mermaid.initialize({startOnLoad:true,theme:'default',securityLevel:'loose'});</script>
+</head>
+<body>
+
+<h1>Tectonic-Shift：HDD 管容量，flash 管 IO，作业规格决定放什么</h1>
+<div class="meta">
+论文：Mark Zhao et al. <em>Tectonic-Shift: A Composite Storage Fabric for Large-Scale ML Training</em>. USENIX ATC 2023（Stanford、Meta）<br>
+链接：<a href="https://www.usenix.org/conference/atc23/presentation/zhao">会议页面</a> · <a href="atc23-zhao.pdf">本地 PDF</a> · <a href="deep-read.md">逐章精读</a> · <a href="README.md">图解</a> · <a href="storytelling.html">故事版</a> · <a href="academic.html">学术版</a><br>
+代码状态：❌ 未开源（Meta 内部系统；缓存引擎 CacheLib 开源，Shift 策略不在其中）
+</div>
+
+<pre class="mermaid">
+flowchart TB
+    R[DPP Readers] --> CL[Client Library<br/>eligibility filter]
+    CL -->|ineligible| HDD[(Tectonic Chunk Store<br/>HDD, durable)]
+    CL -->|"get(blockId, off, len) + tags"| RING((consistent hash ring))
+    RING --> SN[Shift SN<br/>CacheLib DRAM + SSD<br/>256 KB segments]
+    SN -->|hit| CL
+    SN -->|not admitted: miss| CL
+    SN -->|admitted: fetch then insert| HDD
+    subgraph CP[SN Control Plane, every 10 s]
+        RHW[RHW history 6 h<br/>total / unique bytes] --> PRI[bucket = directory<br/>priority = max of Historic, Future]
+        GMS[GMS job dataset specs<br/>jobs still to read] --> PRI
+        PID[PID on flash write rate] --> TH[AdmitThreshold > 1]
+    end
+    PRI --> SN
+    TH --> SN
+</pre>
+
+<div class="summary-box">
+<h3>核心摘要</h3>
+<p><strong>做什么</strong>：给 Meta 的 HDD 版 Tectonic 加一层透明的 flash 读缓存 Shift，降低 ML 训练存储的功耗。<br>
+<strong>怎么做</strong>：segment 按目录归入 bucket，用历史读次数和作业规格里"还会读它的作业数"打分，在回源 HDD 之前决定准不准入；PID 把 flash 写入压在寿命上限以下。<br>
+<strong>效果</strong>：IO 吸收为 LRU 的 1.51–3.28 倍；同等写入下 cache fill 比 CacheLib Dynamic 少 96%；PB 级生产集群存储功耗 −29%。<br>
+<strong>适用</strong>：数据不可变、读什么事先已知、复用发生在作业之间的训练负载（如 DLRM）。</p>
+</div>
+
+<h2>为什么要做</h2>
+
+<p>训练 IO 需求的增速约是容量需求的 2 倍。纯 HDD 为了扛 IO 要多配 9.92 倍容量（100 PB 数据约需 1.6 EB 盘），ML 存储的功耗常常超过训练器本身。按论文表 1，满足 100 PB + 10 TB/s 时，纯 HDD 的相对功耗为 9.92，纯 flash 为 6.53，HDD 管容量 + flash 补 IO 只要 2.69，低 3.69 倍。前提是 flash 能接住大部分读，而训练负载单 epoch、作业异步、单作业工作集 PB 级，会让 LRU 遭遇 scan 和 churn。</p>
+
+<h2>关键创新</h2>
+
+<ol>
+<li><strong>flash 做缓存，不做分层。</strong>Shift 无元数据、非持久，只服务读。Tectonic 的元数据层一行不改，ACL、一致性和持久性都沿用 Tectonic；训练数据在 sealed block 里不可变，不需要失效协议。坏了只是变慢，不丢数据。</li>
+<li><strong>按目录决策。</strong>72 MiB 的 block 切成 256 KB 的 segment，再按所在目录（表分区）归入 bucket。决策单元从海量 segment 降到少量目录，控制面每 10 秒能全部重算，新 segment 也能直接继承目录的策略。</li>
+<li><strong>用作业规格预测未来。</strong>Future 优先级 = 数据集规格里包含该分区、且还没读完它的活跃作业数；Historic = 近 6 小时总字节 / 唯一字节；生产用两者的最大值（Hybrid）。作业启动时交上来的读单，第一次被缓存用上。</li>
+<li><strong>先准入再回源，并用 PID 控制写入。</strong>不准入就直接回 miss，SN 不碰 HDD；CacheLib Dynamic 则是先读进 DRAM 再随机拒写 flash。阈值最小值大于 1，写多了由 PID 自动抬高。</li>
+</ol>
+
+<h2>核心数据</h2>
+
+<table>
+<tr><th>场景</th><th>基线</th><th>Shift</th></tr>
+<tr><td>三种基准负载平均 IO 吸收</td><td>LRU 1.00 / FIFO 1.31</td><td>Historic 1.51 / <strong>Future 3.28</strong> / Hybrid 1.67</td></tr>
+<tr><td>Pipelined 负载 IO 吸收</td><td>LRU 1.00</td><td>Future <strong>5.84</strong>，Hybrid 0.99</td></tr>
+<tr><td>限写 100 MB/s 时 IO 吸收</td><td>Dynamic 1.00，Admit All 2.66（写入 10.38×）</td><td>2.14–3.07（写入与 Dynamic 相差 5% 内）</td></tr>
+<tr><td>cache fill（HDD 回源读）</td><td>Dynamic 1.00</td><td><strong>−96%</strong></td></tr>
+<tr><td>PB 级生产集群功耗</td><td>纯 HDD；Expert 手调全程低于持平线</td><td><strong>−29%</strong></td></tr>
+</table>
+
+<h2>设计取舍</h2>
+
+<table>
+<tr><th>选择</th><th>得到</th><th>放弃</th></tr>
+<tr><td>缓存而非分层</td><td>零元数据改动，故障只影响性能</td><td>没有全局视图，只能各 SN 本地决策</td></tr>
+<tr><td>目录粒度 bucket</td><td>控制面算得过来，冷启动快</td><td>同目录内冷热特征一视同仁</td></tr>
+<tr><td>max 合并历史与未来</td><td>规格缺失时有历史兜底</td><td>历史误报会盖过未来判断（Pipelined 0.99）</td></tr>
+<tr><td>CacheLib 作引擎</td><td>复用成熟组件</td><td>只有 LRU / FIFO，重插入引发连锁写入</td></tr>
+</table>
+
+<h2>局限</h2>
+
+<p>论文自述：重插入能让 HDD 读再降 18%，但会把 flash 写入持续顶到上限，需要 CacheLib 支持按优先级淘汰；缓存感知的数据放置与作业路由尚未做。笔者补充：只适用于不可变数据；Future 信号依赖规格的准确与及时；生产结论只有一条 9 小时 trace，缺少尾延迟与故障数据；多 epoch 的 LLM / 视觉训练复用模式不同，需另行验证。</p>
+
+<div class="golden">缓存猜了几十年未来，训练作业启动时就把要读的数据列出来了。</div>
+
+</body>
+</html>

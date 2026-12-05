@@ -10,7 +10,7 @@
 >
 > 精读日期：2026-11-23（三篇博客均为当日抓取的版本）。文中用"2021 博客"、"2025 SSD 博客"、"2025 Rapid 博客"标注出处。标"解读"的段落是本文作者的分析和推论；凡是博客没有写、本文根据其他公开资料或常识补充的内容，都单独注明。
 >
-> 相关文档：[工业界生产系统中的 Colossus 小节](industry-production-systems.md#9-google-colossus-与-cachesack)（含 CacheSack）、[Tectonic（FAST 2021）精读](tectonic-fast2021/deep-read.md)、[盘古 2.0（FAST 2023）精读](pangu-fast2023.md)、[Tectonic-Shift（ATC 2023）精读](tectonic-shift-atc2023.md)（与 L4 缓存同类的 flash 读缓存）。
+> 相关文档：[工业界生产系统中的 Colossus 小节](industry-production-systems.md#9-google-colossus-与-cachesack)（含 CacheSack）、[Tectonic（FAST 2021）精读](tectonic-fast2021/deep-read.md)、[盘古 2.0（FAST 2023）精读](pangu-fast2023.md)、[Tectonic-Shift（ATC 2023）精读](tectonic-shift-atc2023/deep-read.md)（与 L4 缓存同类的 flash 读缓存）。
 
 ## 目录
 
@@ -452,7 +452,7 @@ flowchart TB
 
 - L4 把 2021 博客里"最热数据放 flash"的原则变成了可执行的系统：读缓存解决"读热的老数据"，写回放置解决"刚写就读、很快就删"的新数据。
 - 最值得借鉴的是**在线模拟同时服务于运行时决策和容量规划**：同一套模型既决定每类文件的放置策略，又回答"多买多少 SSD 值得"。这把 §7.1 的配比问题从人工估算变成了数据驱动。
-- 与 [Tectonic-Shift](tectonic-shift-atc2023.md) 对比：两者都是在 HDD 存储前加 flash 层吸收 IO，Shift 只做读缓存、并利用 ML 训练作业规格预测未来访问；L4 既做读缓存也做写入放置，信号来自文件特征和历史 IO 统计。
+- 与 [Tectonic-Shift](tectonic-shift-atc2023/deep-read.md) 对比：两者都是在 HDD 存储前加 flash 层吸收 IO，Shift 只做读缓存、并利用 ML 训练作业规格预测未来访问；L4 既做读缓存也做写入放置，信号来自文件特征和历史 IO 统计。
 
 ---
 
@@ -712,4 +712,4 @@ flowchart TB
 - Tzu-Wei Yang et al. *CacheSack: Admission Optimization for Google Datacenter Flash Caches*. USENIX ATC 2022.
 - Michael Marty et al. *Snap: a Microkernel Approach to Host Networking*. SOSP 2019.
 - Satadru Pan et al. *Facebook's Tectonic Filesystem: Efficiency from Exascale*. USENIX FAST 2021.（§7 相关工作中关于 Colossus 使用 Spanner 的说法）
-- 本仓库相关：[工业界生产系统](industry-production-systems.md)、[Tectonic 精读](tectonic-fast2021/deep-read.md)、[Tectonic-Shift 精读](tectonic-shift-atc2023.md)、[盘古 2.0 精读](pangu-fast2023.md)、[3FS 精读](3fs-fireflyer-sc2024.md)、[Fisc 精读](fisc-fast2023.md)
+- 本仓库相关：[工业界生产系统](industry-production-systems.md)、[Tectonic 精读](tectonic-fast2021/deep-read.md)、[Tectonic-Shift 精读](tectonic-shift-atc2023/deep-read.md)、[盘古 2.0 精读](pangu-fast2023.md)、[3FS 精读](3fs-fireflyer-sc2024.md)、[Fisc 精读](fisc-fast2023.md)

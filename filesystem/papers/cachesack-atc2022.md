@@ -12,7 +12,7 @@
 >
 > 精读日期：2026-11-23。**数字和机制描述都摘自论文**，用"论文 §x / 图 x / 附录 A.x"标注出处。标"解读"的段落是本文作者的分析和推论，不是原文。论文的生产与仿真图都是归一化曲线、没有数据标签，图上读数为本文估读，标注"约"，误差约 ±5%。标"示例"的数字是本文为说明算法虚构的，不来自论文。
 >
-> 相关文档：[Colossus 精读](colossus-blog2021.md)（尤其 [§8 L4 缓存](colossus-blog2021.md#8-2025-续篇一ssd-放置与-l4-缓存)，2025 年 Google 说明 L4 的读缓存和写回放置都沿用 CacheSack 方法）、[工业界生产系统中的 CacheSack 小节](industry-production-systems.md#9-google-colossus-与-cachesack)、[Tectonic-Shift（ATC 2023）精读](tectonic-shift-atc2023.md)（Meta 的同类 flash 读缓存）。
+> 相关文档：[Colossus 精读](colossus-blog2021.md)（尤其 [§8 L4 缓存](colossus-blog2021.md#8-2025-续篇一ssd-放置与-l4-缓存)，2025 年 Google 说明 L4 的读缓存和写回放置都沿用 CacheSack 方法）、[工业界生产系统中的 CacheSack 小节](industry-production-systems.md#9-google-colossus-与-cachesack)、[Tectonic-Shift（ATC 2023）精读](tectonic-shift-atc2023/deep-read.md)（Meta 的同类 flash 读缓存）。
 
 ## 目录
 
@@ -503,7 +503,7 @@ flowchart LR
 
 ### 12.3 与 Tectonic-Shift 的对比
 
-| 维度 | CacheSack（Google） | [Tectonic-Shift](tectonic-shift-atc2023.md)（Meta） |
+| 维度 | CacheSack（Google） | [Tectonic-Shift](tectonic-shift-atc2023/deep-read.md)（Meta） |
 |------|-------------------|--------------------------------------------------|
 | 位置 | Colossus 之上的通用 flash 读缓存 | Tectonic 前面的 flash 读缓存，主要服务 ML 训练 |
 | 准入信号 | 历史访问间隔（ghost cache）+ 数据库提供的类别 | 历史统计 + **训练作业规格（未来访问）** |
@@ -612,4 +612,4 @@ flowchart TB
 - Linpeng Tang et al. *RIPQ: Advanced Photo Caching on Flash for Facebook*. FAST 2015.
 - Gil Einziger, Roy Friedman, Ben Manes. *TinyLFU: A Highly Efficient Cache Admission Policy*. ACM TOS, 2017.
 - Nathan Beckmann, Haoxian Chen, Asaf Cidon. *LHD: Improving Cache Hit Rate by Maximizing Hit Density*. NSDI 2018.
-- 本仓库相关：[Colossus 精读](colossus-blog2021.md)、[Tectonic-Shift 精读](tectonic-shift-atc2023.md)、[工业界生产系统](industry-production-systems.md)
+- 本仓库相关：[Colossus 精读](colossus-blog2021.md)、[Tectonic-Shift 精读](tectonic-shift-atc2023/deep-read.md)、[工业界生产系统](industry-production-systems.md)
