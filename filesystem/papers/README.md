@@ -36,7 +36,7 @@ filesystem/papers/
     ├── deep-read.md                 逐章精读（解读正文）
     ├── <论文>.pdf                   论文原文本地副本（全套才有）
     ├── storytelling.html            故事版解读（全套才有；部分另有 academic.html、concise.html）
-    └── illustrated/                 生成的产物：图解速览 README.md、NN-*.png 配图、prompts/*.json 作图规格、generate.sh
+    └── illustrated/                 生成的产物：图解速览 md、NN-*.png 配图，及其生成源（prompts/*.json + generate.sh，或 src/ 绘图脚本）
 ```
 
 约定：解读正文（`deep-read.md`、HTML）放在论文目录根部，生成类产物（配图、作图规格、生成脚本、图解速览）统一放在 `illustrated/`。新增一篇论文时按同样结构建目录，并在第 6 节对应系列里更新状态。
@@ -93,7 +93,7 @@ filesystem/papers/
 | S03 | Facebook's Tectonic Filesystem | FAST 2021 | ✅ | [精读](tectonic-fast2021/deep-read.md) | [10 张](tectonic-fast2021/illustrated/README.md) | [故事版](tectonic-fast2021/storytelling.html) · [学术版](tectonic-fast2021/academic.html) · [精炼版](tectonic-fast2021/concise.html) |
 | S05 | InfiniFS | FAST 2022 | ✅ | [精读](infinifs-fast2022/deep-read.md) | [8 张](infinifs-fast2022/illustrated/README.md) | [故事版](infinifs-fast2022/storytelling.html) |
 | S05 | CFS（Baidu） | EuroSys 2023 | ✅ | [精读](cfs-eurosys2023/deep-read.md) | [8 张](cfs-eurosys2023/illustrated/README.md) | [故事版](cfs-eurosys2023/storytelling.html) |
-| S11 | Tectonic-Shift | ATC 2023 | ✅ | [精读](tectonic-shift-atc2023/deep-read.md) | [10 张](tectonic-shift-atc2023/illustrated/README.md) | [故事版](tectonic-shift-atc2023/storytelling.html) · [学术版](tectonic-shift-atc2023/academic.html) · [精炼版](tectonic-shift-atc2023/concise.html) |
+| S11 | Tectonic-Shift | ATC 2023 | ✅ | [精读](tectonic-shift-atc2023/deep-read.md) | [7 张](tectonic-shift-atc2023/illustrated/tectonic-shift-illustrated.md) | [故事版](tectonic-shift-atc2023/storytelling.html) · [学术版](tectonic-shift-atc2023/academic.html) · [精炼版](tectonic-shift-atc2023/concise.html) |
 | S01 | Colossus（2021 博客 + 2025 续篇） | 官方博客 | 📄 | [精读](colossus-blog2021/deep-read.md) | | |
 | S03 | 盘古 2.0 | FAST 2023 | 📄 | [精读](pangu-fast2023/deep-read.md) | | |
 | S03 | Fisc | FAST 2023 | 📄 | [精读](fisc-fast2023/deep-read.md) | | |
