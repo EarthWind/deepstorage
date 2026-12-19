@@ -1,6 +1,6 @@
 # 面向新硬件的分布式文件系统论文调研（2020 年以后）
 
-> 调研日期：2026-08-15
+> 初次调研于 2026-08-15，近期论文补充于 2026-12-19。本次补充对象存储计算下推及远程 NVMe 访问。
 >
 > 范围说明：本文调研 2020 年（含）之后发表的、以新硬件（persistent memory / PM、RDMA、NVMe & NVMe-oF、SmartNIC / DPU、CXL）为核心设计目标的**分布式文件系统**论文。所有论文均经过网络检索逐篇核实（会议、年份、作者机构、内容），未经核实的信息标注"待确认"。纯 KV 存储类工作（如 FUSEE、ROLEX、Sherman、Clover 等 disaggregated-memory KV）不属于文件系统，已明确排除。每篇论文附面向分布式文件系统设计者的设计启示。
 
@@ -293,7 +293,7 @@
 
 ## 10. 3FS（Fire-Flyer File System）：AI 时代的 RDMA + NVMe 分布式文件系统
 
-- **发表形态**：DeepSeek 2025 年 2 月开源（github.com/deepseek-ai/3FS）+ 设计文档/技术报告；其集群背景见 arXiv:2408.14158 "Fire-Flyer AI-HPC"。**非同行评审论文**，此处收录因其为 2020 后 RDMA+NVMe DFS 最有影响力的工业实现之一
+- **发表形态**：DeepSeek 2025 年 2 月开源（github.com/deepseek-ai/3FS）+ 设计文档/技术报告；其集群背景见 arXiv:2408.14158 "Fire-Flyer AI-HPC"。本节依据早期开源材料，纠删码和推理缓存的后续设计见[3FS 独立系统论文精读](../3fs-fast2027/deep-read.md)。
 - **机构**：DeepSeek（深度求索）
 - **链接**：https://github.com/deepseek-ai/3FS ；逐节精读：[3fs-fireflyer-sc2024.md](../3fs-fireflyer-sc2024/deep-read.md)
 - **目标硬件**：大规模 NVMe SSD 池（180 存储节点、数千 SSD）+ 200/400G InfiniBand RDMA
@@ -332,6 +332,30 @@
 - **VAST Data**：NVMe-oF + SCM 写缓冲的 DASE 商业架构，**无同行评审论文**（仅白皮书），按任务要求在此标注。
 - **排除说明**：FUSEE（FAST'23）、ROLEX（FAST'23）、Sherman（SIGMOD'22）等为 disaggregated-memory **KV 存储**而非文件系统，不在本调研范围。
 
+### 11.1 OASIS
+
+[OASIS: Object-Based Analytics Storage for Multi-Layer SQL Offloading in Scientific Tabular Workloads](https://sc26.supercomputing.org/proceedings/papers/paper_pages/pap806.html)，Soon Hwang 等，SC 2026。
+
+过滤等操作能尽早缩小数据量，跨分区的计算则需要汇总多处结果。OASIS 的 SODA 算法为查询选择分割点，并接入 Spark。评估对象存储的计算下推时，除了统计客户端收到的字节数，还要测量存储内部各层交换的中间结果。
+
+### 11.2 DNoF
+
+[DNoF: Rearchitecting the Collaborative I/O Processing Stack Between CPU and DPU for NVMe Over Fabrics](https://sc26.supercomputing.org/proceedings/papers/paper_pages/pap182.html)，Wenhao Gu 等，SC 2026。
+
+只由 DPU 处理远程 NVMe 请求时，计算能力和链路带宽可能无法同时用足。DNoF 探索两侧协作处理 I/O。对比实验应保留纯 DPU 路径，并在相同负载下记录主机 CPU 消耗，才能判断吞吐增益需要多少额外算力。
+
+### 11.3 SuperSSD
+
+[SuperSSD: Rethinking JBOF to Break the Cost-Performance Trade-Off in All-Flash Storage](https://sc26.supercomputing.org/proceedings/papers/paper_pages/pap447.html)，Wenhua Wang 等，SC 2026。
+
+SuperSSD 把部分原本由每块 SSD 各自承担的优化和可靠性工作集中到盘柜，用 FPGA 实现网络与存储共用的数据路径。比较方案时，成本核算要覆盖盘柜控制器和盘内硬件，可靠性评估也要考虑共享控制器的故障影响。
+
+### 11.4 CONVA
+
+[SmartNIC-Accelerated Object Access for Distributed NVMe Storage](https://arxiv.org/abs/2612.14951)，Nehal Baganal Krishna 等，2026 年 12 月 9 日公开于 arXiv（预印本）。
+
+CONVA 在 FPGA SmartNIC 上分别实现对象管理、请求调度和 NVMe 命令执行。请求可由本地 SSD 服务，也可转发到目标节点。与 DNoF 合读时，先区分请求的粒度。DNoF 讨论远程块 I/O 的处理分工，CONVA 还把对象到设备操作的映射移到了网卡。
+
 ---
 
 ## 12. 汇总表
@@ -350,6 +374,10 @@
 | DPC（客户端） | ICPP 2024 | DPU | DFS 客户端卸载至 DPU | 论文级原型 |
 | SwitchFS | EuroSys 2026 | 可编程交换机 | 网内协调的异步元数据更新（精读：[switchfs-eurosys2026.md](../switchfs-eurosys2026/deep-read.md)） | 依赖 P4 交换机，交换机单点故障，原型阶段 |
 | VAST Data | 无论文（白皮书） | NVMe-oF + SCM | DASE 分列共享架构 | 商业闭源，标注：无同行评审论文 |
+| OASIS | SC 2026 | 对象存储 | 在对象存储的多个处理层间选择 SQL 执行边界，减少中间数据搬运 | Spark 集成 |
+| DNoF | SC 2026 | DPU / NVMe-oF | 在 CPU 和 DPU 之间分配远程 NVMe-oF 请求处理工作 | 实验系统 |
+| SuperSSD | SC 2026 | FPGA / JBOF | 在全闪存盘柜中统一网络协议转换和存储处理，减少重复搬运 | FPGA 原型 |
+| CONVA | arXiv 2026（预印本） | SmartNIC / NVMe | SmartNIC 将对象请求直接转换成 NVMe 命令，并支持跨节点转发 | FPGA 原型 |
 
 ---
 

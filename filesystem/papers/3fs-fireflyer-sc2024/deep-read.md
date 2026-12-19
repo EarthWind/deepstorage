@@ -1,5 +1,7 @@
 # 3FS / Fire-Flyer 精读：Fire-Flyer AI-HPC（SC 2024）与 3FS 设计说明（2025 开源）
 
+> **版本提示**：本文保留 SC 2024 与 2025 年开源说明的技术背景。2026-12-18 发布的 [3FS 独立系统论文](../3fs-fast2027/deep-read.md)已介绍纠删码、专用 KV Cache 接口与新的生产部署。
+
 > 资料一（同行评审论文）：Wei An, Xiao Bi, Guanting Chen, …, Liyue Zhang, …, Yuheng Zou（共 52 位作者，按姓氏字母排序）. *Fire-Flyer AI-HPC: A Cost-Effective Software-Hardware Co-Design for Deep Learning*. SC 2024（International Conference for High Performance Computing, Networking, Storage and Analysis），Atlanta，2024-11。机构：DeepSeek-AI。通讯作者标注为 Liyue Zhang。arXiv：<https://arxiv.org/abs/2408.14158>（本文依据 v2，2024-08-31）；IEEE：<https://dl.acm.org/doi/10.1109/SC41406.2024.00089>
 >
 > 资料二（非同行评审）：DeepSeek-AI. *3FS Design Notes* 与仓库 README，2025 年 2 月随 3FS 开源发布。仓库：<https://github.com/deepseek-ai/3FS>；设计说明：<https://github.com/deepseek-ai/3FS/blob/main/docs/design_notes.md>（本文依据 2026-11-22 抓取的 main 分支版本）

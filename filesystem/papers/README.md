@@ -2,7 +2,11 @@
 
 本目录收录分布式文件存储领域的论文：已解读的逐篇精读、配套图解与 HTML 解读，以及按主题分类、带解读状态的总索引（原 `README.md` 与待补清单 `papers-to-add.md` 合并于此）。
 
-> 索引整理：2026-12-05（合并 2026-08-15 的详解索引与 2026-12-01 的待补清单）
+> 2026-12-19 更新，新增 12 篇。按首次公开年份收录已公开全文的次年会议论文，并标明录用状态。
+>
+> - **DeepSeek** 于 12 月 18 日公开 [3FS 独立系统论文](3fs-fast2027/deep-read.md)，已列入 FAST 2027 日程。与 [SC 2024 集群论文](fireflyer-aihpc-sc2024/deep-read.md)和 [2025 年开源设计说明](3fs-fireflyer-sc2024/deep-read.md)分列。
+> - **11–12 月会议与研讨会**新增 [SHIO](topics/hpc-ai-storage.md#29-shio)、[CASTOR](topics/hpc-ai-storage.md#27-castor)、[Copy2](topics/hpc-ai-storage.md#28-copy2)、[Nimbus](topics/hpc-ai-storage.md#45-nimbus)、[OASIS](topics/new-hardware.md#111-oasis)、[DNoF](topics/new-hardware.md#112-dnof)、[SuperSSD](topics/new-hardware.md#113-superssd) 和 [CephMaestro](topics/client-and-general-techniques.md#46-cephmaestro)。
+> - **预印本**新增 [SkyFS 客户端重排](topics/client-and-general-techniques.md#16-skyfs)、[Fast-eAID](topics/client-and-general-techniques.md#36-fast-eaid) 和 [CONVA](topics/new-hardware.md#114-conva)。
 >
 > 范围：2000 年至 2026 年分布式文件系统、对象 / Blob / 块存储及其直接依赖的基础设施论文，以 FAST / OSDI / SOSP / ATC / EuroSys / NSDI / ASPLOS / SC / SoCC 等系统会议为主，辅以少量期刊、workshop 与工业界技术报告（非同行评审材料均已标注）。
 >
@@ -66,25 +70,25 @@ filesystem/papers/
 |---|---|---:|---:|---:|---:|---:|---:|
 | **一、架构路线与生产系统** | | | | | | | |
 | S01 | GFS、HDFS 与 Colossus 一线 | 8 | 0 | 1 | 0 | 5 | 2 |
-| S02 | Ceph 一线 | 11 | 0 | 0 | 0 | 6 | 5 |
+| S02 | Ceph 一线 | 12 | 0 | 0 | 1 | 6 | 5 |
 | S03 | 工业界生产系统（2020 年后） | 17 | 1 | 4 | 0 | 0 | 12 |
-| S04 | 经典架构、对象与云存储 | 29 | 0 | 0 | 0 | 10 | 19 |
+| S04 | 经典架构、对象与云存储 | 30 | 0 | 0 | 1 | 10 | 19 |
 | **二、元数据** | | | | | | | |
 | S05 | 元数据服务与命名空间 | 43 | 2 | 8 | 1 | 12 | 20 |
 | **三、数据路径** | | | | | | | |
-| S06 | 客户端、缓存与 I/O 路径 | 25 | 0 | 1 | 5 | 3 | 16 |
-| S07 | 新硬件：持久内存、RDMA、DPU 与 CXL | 18 | 0 | 4 | 2 | 3 | 9 |
+| S06 | 客户端、缓存与 I/O 路径 | 26 | 0 | 1 | 6 | 3 | 16 |
+| S07 | 新硬件：持久内存、RDMA、DPU 与 CXL | 21 | 0 | 4 | 5 | 3 | 9 |
 | **四、冗余与一致性** | | | | | | | |
-| S08 | 复制、共识与基础组件 | 19 | 0 | 0 | 0 | 14 | 5 |
+| S08 | 复制、共识与基础组件 | 20 | 0 | 0 | 1 | 14 | 5 |
 | S09 | 纠删码与冗余管理 | 28 | 0 | 0 | 5 | 6 | 17 |
 | **五、HPC 与 AI** | | | | | | | |
-| S10 | 并行文件系统与 HPC | 28 | 0 | 1 | 4 | 8 | 15 |
-| S11 | AI 训练存储与 checkpoint | 24 | 1 | 2 | 8 | 1 | 12 |
+| S10 | 并行文件系统与 HPC | 31 | 0 | 1 | 7 | 8 | 15 |
+| S11 | AI 训练存储与 checkpoint | 26 | 1 | 3 | 9 | 1 | 12 |
 | **六、可靠性** | | | | | | | |
 | S12 | 可靠性、故障实证与测试验证 | 42 | 0 | 0 | 4 | 12 | 26 |
-| **合计** | | **292** | **4** | **21** | **29** | **80** | **158** |
+| **合计** | | **304** | **4** | **22** | **40** | **80** | **158** |
 
-已完成解读（✅ + 📄）25 篇，其中全套 4 篇。
+已完成解读（✅ + 📄）26 篇，其中全套 4 篇。
 
 ## 4. 已完成解读
 
@@ -115,12 +119,13 @@ filesystem/papers/
 | S10 | DAOS | SCFA 2020 | 📄 | [精读](daos-scfa2020/deep-read.md) | | |
 | S11 | Fire-Flyer AI-HPC | SC 2024 | 📄 | [精读](fireflyer-aihpc-sc2024/deep-read.md) | | |
 | S11 | 3FS / Fire-Flyer File System | SC 2024 + 2025 开源报告 | 📄 | [精读](3fs-fireflyer-sc2024/deep-read.md) | | |
+| S11 | 3FS 独立系统论文 | FAST 2027（已录用，2026-12 公开） | 📄 | [精读](3fs-fast2027/deep-read.md) | | |
 
 全套的下一步候选（已有精读、补图解与故事版即可）：盘古 2.0、FalconFS、SingularFS、Colossus、3FS。
 
 ## 5. 主题详解文档
 
-五份主题文档只覆盖 2020 年（含）以后的论文，每篇有内容摘要、出处链接与"设计启示"。上表中标 📝 的论文在这里有小节。
+五份主题文档只覆盖 2020 年（含）以后的论文，每篇有内容摘要、出处链接与"设计启示"。第 6 节中标 📝 的论文在这里有小节。
 
 1. [工业界大规模生产系统](topics/industry-production-systems.md)：Meta Tectonic / Tectonic-Shift、Alibaba Pangu / Fisc、Baidu CFS、DeepSeek Fire-Flyer 与 3FS、Huawei FalconFS、Google Colossus（博客）与 CacheSack 等。看"真实生产规模下什么设计能活下来"。
 2. [元数据扩展性](topics/metadata-scalability.md)：InfiniFS、CFS、SingularFS、λFS、FileScale、Mantle、HMFS、FalconFS、MesaFS、SwitchFS 等。聚焦 namespace 分区、路径解析、rename 原子性、热点与弹性扩容。
@@ -187,6 +192,7 @@ CRUSH 计算放置、RADOS 自治对象层与 MDS 动态子树，直接服务于
 | 2021 | [Lunule: An Agile and Judicious Metadata Load Balancer for CephFS](https://doi.org/10.1145/3458817.3476196) | 中科大 / 内华达大学里诺分校 | SC | CephFS 动态子树分区的负载失衡问题，CephFS 调研文档未引用 | P0 | ⬜ 未收录 |
 | 2025 | [Towards Agile and Judicious Metadata Load Balancing for Ceph File System via Matrix-based Modeling](https://doi.org/10.1145/3721483) | 中科大等 | ACM TOS | Lunule 的期刊后续，建议与 Lunule 合并成一篇 | P2 | ⬜ 未收录 |
 | 2026 | [SeaStore: Redesigning Ceph's Storage Backend for CPU-Efficient NVMe Performance](https://sigops.org/s/conferences/atc/2026/accepted.html) | 韩国航空大学 / DDN / IBM | ATC | BlueStore 的继任后端，与 CephFS 调研强相关 | P0 | ⬜ 未收录 |
+| 2026 | [CephMaestro: A Safety-Gated AI Agent for Natural-Language Ceph Storage Management](topics/client-and-general-techniques.md#46-cephmaestro) | Georgia State University | [ICPADS](https://arxiv.org/abs/2611.35236) | 把 Ceph 运维计划与变更执行分开，按风险决定是否需要确认 | P2 | 📝 简述 |
 
 建议成组阅读：Dynamic Metadata + Ceph + CRUSH + RADOS + BlueStore；Lunule + SeaStore + MAPX（补 CephFS）。
 
@@ -251,6 +257,7 @@ CRUSH 计算放置、RADOS 自治对象层与 MDS 动态子树，直接服务于
 | 2019 | [Everyone Loves File: File Storage Service (FSS) in Oracle Cloud Infrastructure](https://www.usenix.org/conference/atc19/presentation/kuszmaul) | Oracle | ATC | 公有云文件服务的设计论文，仓库无同类 | P1 | ⬜ 未收录 |
 | 2019 | [FlexGroup Volumes: A Distributed WAFL File System](https://www.usenix.org/conference/atc19/presentation/kesavan) | NetApp | ATC | 企业级横向扩展 NAS 的命名空间分布 | P1 | ⬜ 未收录 |
 | 2022 | [Survey of Distributed File System Design Choices](https://doi.org/10.1145/3465405) | NetApp | ACM TOS | DFS 设计选择综述，可与各系统调研文档对照 | P2 | ⬜ 未收录 |
+| 2026 | [OASIS: Object-Based Analytics Storage for Multi-Layer SQL Offloading in Scientific Tabular Workloads](topics/new-hardware.md#111-oasis) | 西江大学 / SK hynix / LANL | [SC](https://sc26.supercomputing.org/proceedings/papers/paper_pages/pap806.html) | 在对象存储的多个处理层间选择 SQL 执行边界，减少中间数据搬运 | P1 | 📝 简述 |
 
 ### 二、元数据
 
@@ -341,6 +348,7 @@ FUSE 与内核通道、客户端缓存一致性、分布式锁、flash 缓存准
 | 2026 | [Rearchitecting Buffered I/O in the Era of High-Bandwidth SSDs](https://www.usenix.org/conference/fast26/presentation/zhan) | 华中科大 | FAST | 缓冲写路径重构（单机），客户端页缓存可借鉴 | P2 | ⬜ 未收录 |
 | 2026 | [Oxbow: A Coordinated Architecture for Multi-Component File Systems](https://www.usenix.org/conference/osdi26/presentation/kim-jongyul) | UIUC / KAIST | OSDI | 内核、用户态与设备协同的文件系统（单机） | P2 | ⬜ 未收录 |
 | 2026 | [WriteGuards: Distributed Storage Support for Strongly Consistent Caches](https://www.usenix.org/conference/osdi26/presentation/mao-ziming-writeguards) | UC Berkeley / Databricks 等 | OSDI | 键范围粒度的可线性化缓存 | P2 | ⬜ 未收录 |
+| 2026 | [Similarity-Aware Client-Side Reordering for Server-Side Storage Compression in Distributed File Systems（SkyFS）](topics/client-and-general-techniques.md#16-skyfs) | 国科大 / 中科院计算所 / 北京交大等 | [arXiv（预印本）](https://arxiv.org/abs/2611.22847) | 客户端在有限窗口内重排相似块，提升服务端压缩率 | P1 | 📝 简述 |
 
 相关：[Fisc](fisc-fast2023/deep-read.md)（S03，轻量客户端）、[DPFS](dpfs-systor2023/deep-read.md)（S07，DPU 卸载客户端）、[Tectonic-Shift](tectonic-shift-atc2023/deep-read.md)（S11，应用感知 flash 缓存）
 
@@ -368,6 +376,9 @@ FUSE 与内核通道、客户端缓存一致性、分布式锁、flash 缓存准
 | 2025 | [Famfs（CXL 共享内存 fs-dax）](topics/new-hardware.md) | Micron | FAST poster + 内核 RFC | CXL 共享内存上的 fs-dax 文件系统 | P2 | 📝 简述 |
 | 2026 | [DPC: A Distributed Page Cache over CXL](https://doi.org/10.48550/arxiv.2604.19494) | — | arXiv（预印本） | CXL 分布式页缓存；仓库已有一行简述，待正式出处 | P2 | 📌 列名 |
 | 2026 | [DAXFS: A Lock-Free Shared Filesystem for CXL Disaggregated Memory](https://arxiv.org/abs/2604.01620) | — | arXiv（预印本） | CXL 共享文件系统，Famfs 的对照；待正式出处 | P2 | ⬜ 未收录 |
+| 2026 | [DNoF: Rearchitecting the Collaborative I/O Processing Stack Between CPU and DPU for NVMe Over Fabrics](topics/new-hardware.md#112-dnof) | 国防科大 | [SC](https://sc26.supercomputing.org/proceedings/papers/paper_pages/pap182.html) | 在 CPU 和 DPU 之间分配远程 NVMe-oF 请求处理工作 | P1 | 📝 简述 |
+| 2026 | [SuperSSD: Rethinking JBOF to Break the Cost-Performance Trade-Off in All-Flash Storage](topics/new-hardware.md#113-superssd) | Flyslice / 合肥工业大学 / Altera | [SC](https://sc26.supercomputing.org/proceedings/papers/paper_pages/pap447.html) | 在全闪存盘柜中统一网络协议转换和存储处理，减少重复搬运 | P1 | 📝 简述 |
+| 2026 | [SmartNIC-Accelerated Object Access for Distributed NVMe Storage（CONVA）](topics/new-hardware.md#114-conva) | 汉诺威莱布尼茨大学 | [arXiv（预印本）](https://arxiv.org/abs/2612.14951) | SmartNIC 将对象请求直接转换成 NVMe 命令，并支持跨节点转发 | P1 | 📝 简述 |
 
 相关：[SingularFS](singularfs-atc2023/deep-read.md)、[HMFS](hmfs-socc2025/deep-read.md)、[SwitchFS](switchfs-eurosys2026/deep-read.md)（S05）、[DAOS](daos-scfa2020/deep-read.md)（S10）、[Concordia](topics/client-and-general-techniques.md)（S06）
 
@@ -396,6 +407,7 @@ FUSE 与内核通道、客户端缓存一致性、分布式锁、flash 缓存准
 | 2020 | [Millions of Tiny Databases（Physalia）](essential-papers-2000-2026.md#2-大规模生产系统与架构路线) | AWS | NSDI | 为 EBS 提供配置存储的细粒度共识单元，"爆炸半径"设计 | P1 | 📌 列名 |
 | 2021 | [FoundationDB: A Distributed Unbundled Transactional Key Value Store](essential-papers-2000-2026.md#2-大规模生产系统与架构路线) | Apple / Snowflake | SIGMOD | 3FS 等外置元数据事务层的依赖，确定性模拟测试 | P1 | 📌 列名 |
 | 2021 | [Exploiting Nil-Externality for Fast Replicated Storage](https://doi.org/10.1145/3477132.3483543) | VMware / 威斯康星大学 | SOSP | 利用接口语义加速复制写 | P1 | ⬜ 未收录 |
+| 2026 | [Fast Paxos meets Erasure-Codes and Elastic Quorums（Fast-eAID）](topics/client-and-general-techniques.md#36-fast-eaid) | UCSB / 科罗拉多大学博尔德分校 | [arXiv（预印本）](https://arxiv.org/abs/2612.12481) | 用纠删码分散提案数据，快速路径和领导者接管路径复用同一编码 | P1 | 📝 简述 |
 
 建议成组阅读：Chain Replication + CRAQ，再接 3FS。
 
@@ -468,6 +480,9 @@ FUSE 与内核通道、客户端缓存一致性、分布式锁、flash 缓存准
 | 2025 | [STELLAR: Storage Tuning Engine Leveraging LLM Autonomous Reasoning for HPC Parallel File Systems](https://doi.org/10.1145/3712285.3759887) | 特拉华大学 / ANL | SC | 大模型自动调参并行文件系统 | P2 | ⬜ 未收录 |
 | 2026 | [CARAT: Client-Side Adaptive RPC and Cache Co-Tuning for Parallel File Systems](https://doi.org/10.1109/ipdps65963.2026.00110) | 特拉华大学 / PNNL / 爱荷华州立 | IPDPS | 客户端 RPC 与缓存联合在线调优 | P2 | ⬜ 未收录 |
 | 2026 | [Storage Evolution for Exascale Supercomputers: Lessons from Sunway TaihuLight to OceanLight](https://sigops.org/s/conferences/atc/2026/accepted.html) | 天津大学 / 清华 | ATC | 神威两代超算的存储演进，与 HadaFS 配套 | P0 | ⬜ 未收录 |
+| 2026 | [Measurement-Driven Contention-Aware, Herd-Safe Stripe Placement for Lustre（CASTOR）](topics/hpc-ai-storage.md#27-castor) | 美因茨大学 | [PDSW](https://sc26.supercomputing.org/proceedings/workshops/workshop_pages/ws_pdsw103.html) | 探测 Lustre 各 OST 的实时竞争程度，按作业决定是否调整条带放置 | P0 | 📝 简述 |
+| 2026 | [Copy2: Data Sync Tool For High Performance Storages](topics/hpc-ai-storage.md#28-copy2) | Georgia Tech | [PDSW](https://sc26.supercomputing.org/proceedings/workshops/workshop_pages/ws_pdsw120.html) | 并行遍历元数据，在内存受限的跨文件系统迁移中保留硬链接 | P1 | 📝 简述 |
+| 2026 | [A Tale of Scale: Enabling Scalable and Holistic Storage QoS for Exascale HPC Systems（SHIO）](topics/hpc-ai-storage.md#29-shio) | INESC TEC / 米尼奥大学 / AIST / TACC | [Middleware](https://doi.org/10.1145/3801927.3858650) | 分层控制器为跨节点作业协调共享文件系统带宽 | P1 | 📝 简述 |
 
 相关：[DeltaFS（SC 2021）](topics/hpc-ai-storage.md)、[Pacon](https://doi.org/10.1109/ipdps47924.2020.00105)（S05）、[Lustre 调研](../project/lustre/README.md)、[BeeGFS 调研](../project/beegfs/README.md)
 
@@ -501,6 +516,8 @@ FUSE 与内核通道、客户端缓存一致性、分布式锁、flash 缓存准
 | 2026 | [CacheFS: Peer-to-Peer Cooperative Caching for LLM Weight Distribution at Cloud Scale](https://sigops.org/s/conferences/atc/2026/accepted.html) | 浙江大学 / 阿里巴巴 | ATC | 大模型权重分发的 P2P 缓存文件系统 | P1 | ⬜ 未收录 |
 | 2026 | [Preparation Meets Opportunity: Enhancing Data Preprocessing for ML Training With Seneca](https://www.usenix.org/conference/fast26/presentation/desai) | Syracuse 等 | FAST | 并发训练的缓存划分与采样，SHADE 的后续方向 | P2 | ⬜ 未收录 |
 | 2026 | [Checkmate: Zero Performance Overhead Model Checkpointing via Network Gradient Replication](https://www.usenix.org/conference/nsdi26/presentation/bhardwaj) | — | NSDI | 网络复制梯度的 checkpoint | P2 | ⬜ 未收录 |
+| 2026 | [Sharing a Fabric with Collective Communication: Two Storage Penalties in DL Training（Nimbus）](topics/hpc-ai-storage.md#45-nimbus) | 南洋理工大学 / LLNL | [PDSW](https://sc26.supercomputing.org/proceedings/workshops/workshop_pages/ws_pdsw101.html) | 区分共享网络上的数据加载长尾与集合通信阻塞 | P1 | 📝 简述 |
+| 2026 | [3FS: A High-Bandwidth Distributed File System for AI Infrastructure](3fs-fast2027/deep-read.md) | DeepSeek-AI | [FAST 2027](https://www.usenix.org/conference/fast27/presentation/zhou)（已录用，2026-12 公开） | 按块切换副本与纠删码，区分普通文件与可重算 KV Cache 的恢复策略 | — | 📄 精读 |
 
 相关：[FalconFS](falconfs-nsdi2026/deep-read.md)（S05，深度学习流水线元数据）、[CacheSack](cachesack-atc2022/deep-read.md)（S06）、[CacheLib](https://www.usenix.org/conference/osdi20/presentation/berg)（S06）、[3FS 调研](../project/3fs/README.md)
 
@@ -562,7 +579,7 @@ FUSE 与内核通道、客户端缓存一致性、分布式锁、flash 缓存准
 1. **入门**：先按[核心必读 25 篇](essential-papers-2000-2026.md#1-核心必读-25-篇)建立整体框架，再按关注点进入第 6 节的系列。
 2. **设计元数据服务 / namespace**：先读[元数据扩展性](topics/metadata-scalability.md)全篇，再按 S05 的精读顺序读 InfiniFS → CFS → SingularFS → Mantle → FalconFS → MesaFS / SwitchFS，并对照 [Tectonic](tectonic-fast2021/deep-read.md) 的取舍。
 3. **设计数据路径 / 存储节点**：读 S03 的盘古、Fisc、EBS，[新硬件](topics/new-hardware.md)的 RDMA / 用户态栈部分，以及 S09 的纠删码。
-4. **面向 AI 训练负载选型 / 优化**：读 S11，先 [Tectonic-Shift](tectonic-shift-atc2023/deep-read.md)、[3FS](3fs-fireflyer-sc2024/deep-read.md)，再看[HPC 与 AI 训练存储](topics/hpc-ai-storage.md)的负载特征综述与 [FalconFS](falconfs-nsdi2026/deep-read.md)。
+4. **面向 AI 训练负载选型 / 优化**：读 S11，先读 [Tectonic-Shift](tectonic-shift-atc2023/deep-read.md)、[3FS 系统论文](3fs-fast2027/deep-read.md)，再看[HPC 与 AI 训练存储](topics/hpc-ai-storage.md)的负载特征综述与 [FalconFS](falconfs-nsdi2026/deep-read.md)。
 5. **设计客户端（FUSE vs SDK）**：读 S06 与[客户端与通用技术](topics/client-and-general-techniques.md)第 1–2 章，对照 Fisc 的轻量客户端路线。
 6. **评估可靠性工程**：读 S12 与[客户端与通用技术](topics/client-and-general-techniques.md)第 4 章（Perseus、故障注入研究、Metis）。
 7. **结合具体系统**：用[重要论文清单第 11 节](essential-papers-2000-2026.md#11-与本仓库的对应关系)的对照表跳到本仓库对应的系统调研。
@@ -585,11 +602,10 @@ FUSE 与内核通道、客户端缓存一致性、分布式锁、flash 缓存准
 
 本次核对时发现，尚未改动原文：
 
-1. [essential-papers-2000-2026.md](essential-papers-2000-2026.md) 第 0 节写"2026 年 7 月的 OSDI / ATC 2026"。ATC 2026 由 ACM SIGOPS 主办，会期是 2026-11（香港），不在 7 月；OSDI / ATC 2026 中的相关论文已纳入第 6 节。
-2. Physalia、ShardStore、FoundationDB、CoorDL 四篇在清单中，但主题文档没有小节（第 6 节标为 📌）。
-3. [metadata-scalability.md](topics/metadata-scalability.md) 第 3 节：Fletch 现为 IEEE ToN 2026，SwitchDelta 现为 ICDE 2026，"待确认"可以去掉。
-4. "Failure Recovery and Logging of High-Performance Parallel File Systems"标为 TOS 2021，Crossref 登记为 TOS 18(2)，2022 年（在线 2022-04）；机构可补爱荷华州立大学等。
-5. 清单第 11 节对应表写 BeeGFS"无同行评审论文"，建议改为"无官方系统论文"，并加上 CLUSTER 2022 的实证研究。
+1. Physalia、ShardStore、FoundationDB、CoorDL 四篇在清单中，但主题文档没有小节（第 6 节标为 📌）。
+2. [metadata-scalability.md](topics/metadata-scalability.md) 第 3 节：Fletch 现为 IEEE ToN 2026，SwitchDelta 现为 ICDE 2026，"待确认"可以去掉。
+3. "Failure Recovery and Logging of High-Performance Parallel File Systems"标为 TOS 2021，Crossref 登记为 TOS 18(2)，2022 年（在线 2022-04）；机构可补爱荷华州立大学等。
+4. 清单第 11 节对应表写 BeeGFS"无同行评审论文"，建议改为"无官方系统论文"，并加上 CLUSTER 2022 的实证研究。
 
 ### 9.2 检索范围与遗漏风险
 
@@ -599,11 +615,14 @@ FUSE 与内核通道、客户端缓存一致性、分布式锁、flash 缓存准
 | OSDI 2020–2026、ATC 2020–2025、NSDI 2020–2026 | 题目全量抓取 | 按关键词过滤后看题目 |
 | SOSP 2025、SOSP 2026、ATC 2026 | 录用列表 | 按关键词过滤后看题目 |
 | EuroSys、SoCC、SC、ASPLOS、ICPP、HPDC、HotStorage、SYSTOR、TOS、TPDS、IPDPS、CLUSTER、VLDB、SIGMOD、SOSP 2021–2024（均指 2020 年后） | **不完整** | Crossref 关键词检索，受返回条数限制，必有遗漏 |
-| SC 2026、SoCC 2026、MSST | 未覆盖 | 未检索到数据 |
+| [SC26](https://sc26.supercomputing.org/proceedings/papers/index.html)、[PDSW 2026](https://sc26.supercomputing.org/proceedings/workshops/workshop_sessions.html) | 题名筛选 | 对照会议归档摘要，区分主会和研讨会 |
+| [SoCC 2026](https://acmsocc.org/2026/socc26-program-papers.html)、[Middleware 2026](https://middleware-conf.github.io/2026/program/full-program/)、[ICPADS 2026](https://www.cloud-conf.net/icpads2026/program.html) | 部分 | 检索存储、文件系统、复制等相关议程，SoCC 本轮未新增 |
+| arXiv 2026-11 至 2026-12-19 | 部分 | 按 storage、file system、erasure 等关键词检索 cs.DC、cs.OS 等分类，已有会议版本的按同一篇计 |
+| MSST 2020 年后 | 未覆盖 | 待检索 |
 | FAST 2003–2019、OSDI 2004–2018、ATC / USENIX 2003–2019、NSDI 2004–2019 | 大部分 | USENIX 官网 program，按关键词过滤后看题目；2012 年前为旧版页面，FAST 2012 与 ATC 2010、FAST 2009–2010、OSDI 2008、NSDI 2009–2010、USENIX 2003 / 2008–2009 解析不完整 |
 | SOSP、EuroSys、SC、MSST、SoCC、SIGMOD、VLDB、PDSW、CLUSTER、TOS、ASPLOS 2000–2019 | **不完整** | Crossref 关键词检索，按引用数看前列 |
 | 清单 2000–2019 条目 | 完整 | 全部列入第 6 节 |
 
-收录时剔除了纯单机文件系统、KV 存储、向量检索、移动端存储、LLM KV cache 等方向，少数与客户端或数据路径直接相关的除外。FAST 2027 Spring 录用列表已看，未见 DFS 主题；可留意 ByteTier（分层块 / 云存储）和 Kratos（慢盘检测），待 2027 年 2 月正式发表后再评估。
+收录时剔除了纯单机文件系统、KV 存储、向量检索、移动端存储、LLM KV cache 等方向，少数与客户端或数据路径直接相关的除外。本次补充中，3FS 的 KV Cache 直接使用分布式存储的 chunk 接口，相关内容随系统论文收录。
 
-下次更新：补 EuroSys / SoCC / SC 的官方 program 全量扫描；FAST 2027 与 NSDI 2027 发表后复核。
+[FAST 2027 日程](https://www.usenix.org/conference/fast27/technical-sessions)已公布。3FS 有作者公开全文，已按 2026 年公开版收录。待会议论文集发布后核对终稿，并复查 MossFS、BLAST、ByteTier、Norns、Kratos 等条目。后续继续补查 EuroSys、SoCC、SC 历年议程及 NSDI 2027。
