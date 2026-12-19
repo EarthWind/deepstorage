@@ -1,0 +1,78 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1280 720" font-family="Noto Sans CJK SC, sans-serif"><title>副本与纠删码如何按块切换</title>
+<rect x="0" y="0" width="1280" height="720" rx="0" fill="#ffffff" stroke="none" stroke-width="0" stroke-dasharray="none"/>
+<text x="24" y="52" fill="#191919" font-size="42" font-weight="700" text-anchor="start">副本与纠删码如何按块切换</text>
+<path d="M18 71 H1262" stroke="#424242" stroke-width="4" stroke-linejoin="round" stroke-dasharray="none" fill="none"/>
+<rect x="17" y="94" width="453" height="354" rx="14" fill="#ffffff" stroke="#103b80" stroke-width="3" stroke-dasharray="none"/>
+<rect x="17" y="94" width="453" height="50" rx="12" fill="#103b80" stroke="none" stroke-width="0" stroke-dasharray="none"/>
+<rect x="17" y="119" width="453" height="25" rx="0" fill="#103b80" stroke="none" stroke-width="0" stroke-dasharray="none"/>
+<text x="243.5" y="128.45" fill="#ffffff" font-size="27" font-weight="700" text-anchor="middle">双副本 · 适合局部写</text>
+<rect x="641" y="94" width="622" height="354" rx="14" fill="#ffffff" stroke="#103b80" stroke-width="3" stroke-dasharray="none"/>
+<rect x="641" y="94" width="622" height="50" rx="12" fill="#103b80" stroke="none" stroke-width="0" stroke-dasharray="none"/>
+<rect x="641" y="119" width="622" height="25" rx="0" fill="#103b80" stroke="none" stroke-width="0" stroke-dasharray="none"/>
+<text x="952" y="128.45" fill="#ffffff" font-size="27" font-weight="700" text-anchor="middle">8 + 2 纠删码 · 适合稳定满块</text>
+<rect x="36" y="170" width="126" height="70" rx="8" fill="#103b80" stroke="#103b80" stroke-width="1" stroke-dasharray="none"/>
+<text x="99" y="213.4" fill="#ffffff" font-size="24" font-weight="700" text-anchor="middle">副本 1</text>
+<rect x="161" y="170" width="289" height="70" rx="8" fill="#eaeaea" stroke="#424242" stroke-width="2" stroke-dasharray="none"/>
+<text x="305.5" y="214.45" fill="#191919" font-size="27" font-weight="700" text-anchor="middle">512 KiB</text>
+<rect x="36" y="261" width="126" height="70" rx="8" fill="#103b80" stroke="#103b80" stroke-width="1" stroke-dasharray="none"/>
+<text x="99" y="304.4" fill="#ffffff" font-size="24" font-weight="700" text-anchor="middle">副本 2</text>
+<rect x="161" y="261" width="289" height="70" rx="8" fill="#eaeaea" stroke="#424242" stroke-width="2" stroke-dasharray="none"/>
+<text x="305.5" y="305.45" fill="#191919" font-size="27" font-weight="700" text-anchor="middle">512 KiB</text>
+<rect x="37" y="361" width="411" height="60" rx="8" fill="#e3effe" stroke="none" stroke-width="2" stroke-dasharray="none"/>
+<text x="242.5" y="400.1" fill="#103b80" font-size="26" font-weight="700" text-anchor="middle">合计 1,024 KiB</text>
+<text x="555" y="199" fill="#103b80" font-size="23" font-weight="700" text-anchor="middle">满块稳定</text>
+<path d="M480 225 L615.6 225" stroke="#103b80" stroke-width="9" stroke-linejoin="round" stroke-dasharray="none" fill="none"/>
+<path d="M631 225 l-22 -12.76 l0 25.52Z" stroke="#103b80" stroke-width="1" stroke-linejoin="round" stroke-dasharray="none" fill="#103b80"/>
+<text x="555" y="266" fill="#103b80" font-size="22" font-weight="700" text-anchor="middle">后台转码</text>
+<text x="555" y="332" fill="#e6690c" font-size="23" font-weight="700" text-anchor="middle">局部改写</text>
+<path d="M631 356 L495.4 356" stroke="#e6690c" stroke-width="9" stroke-linejoin="round" stroke-dasharray="none" fill="none"/>
+<path d="M480 356 l22 12.759999999999996 l-3.1252986314240454e-15 -25.52Z" stroke="#e6690c" stroke-width="1" stroke-linejoin="round" stroke-dasharray="none" fill="#e6690c"/>
+<text x="555" y="399" fill="#e6690c" font-size="22" font-weight="700" text-anchor="middle">转回副本</text>
+<rect x="660" y="165" width="109" height="64" rx="8" fill="#e3effe" stroke="#103b80" stroke-width="2" stroke-dasharray="none"/>
+<text x="714.5" y="206.45" fill="#103b80" font-size="27" font-weight="700" text-anchor="middle">D1</text>
+<rect x="778" y="165" width="109" height="64" rx="8" fill="#e3effe" stroke="#103b80" stroke-width="2" stroke-dasharray="none"/>
+<text x="832.5" y="206.45" fill="#103b80" font-size="27" font-weight="700" text-anchor="middle">D2</text>
+<rect x="896" y="165" width="109" height="64" rx="8" fill="#e3effe" stroke="#103b80" stroke-width="2" stroke-dasharray="none"/>
+<text x="950.5" y="206.45" fill="#103b80" font-size="27" font-weight="700" text-anchor="middle">D3</text>
+<rect x="1014" y="165" width="109" height="64" rx="8" fill="#e3effe" stroke="#103b80" stroke-width="2" stroke-dasharray="none"/>
+<text x="1068.5" y="206.45" fill="#103b80" font-size="27" font-weight="700" text-anchor="middle">D4</text>
+<rect x="1132" y="165" width="109" height="64" rx="8" fill="#fff6ef" stroke="#e6690c" stroke-width="2" stroke-dasharray="none"/>
+<text x="1186.5" y="206.45" fill="#e6690c" font-size="27" font-weight="700" text-anchor="middle">P1</text>
+<rect x="660" y="241" width="109" height="64" rx="8" fill="#e3effe" stroke="#103b80" stroke-width="2" stroke-dasharray="none"/>
+<text x="714.5" y="282.45" fill="#103b80" font-size="27" font-weight="700" text-anchor="middle">D5</text>
+<rect x="778" y="241" width="109" height="64" rx="8" fill="#e3effe" stroke="#103b80" stroke-width="2" stroke-dasharray="none"/>
+<text x="832.5" y="282.45" fill="#103b80" font-size="27" font-weight="700" text-anchor="middle">D6</text>
+<rect x="896" y="241" width="109" height="64" rx="8" fill="#e3effe" stroke="#103b80" stroke-width="2" stroke-dasharray="none"/>
+<text x="950.5" y="282.45" fill="#103b80" font-size="27" font-weight="700" text-anchor="middle">D7</text>
+<rect x="1014" y="241" width="109" height="64" rx="8" fill="#e3effe" stroke="#103b80" stroke-width="2" stroke-dasharray="none"/>
+<text x="1068.5" y="282.45" fill="#103b80" font-size="27" font-weight="700" text-anchor="middle">D8</text>
+<rect x="1132" y="241" width="109" height="64" rx="8" fill="#fff6ef" stroke="#e6690c" stroke-width="2" stroke-dasharray="none"/>
+<text x="1186.5" y="282.45" fill="#e6690c" font-size="27" font-weight="700" text-anchor="middle">P2</text>
+<text x="952" y="341" fill="#191919" font-size="24" font-weight="700" text-anchor="middle">8 个数据片 + 2 个校验片，每片 64 KiB</text>
+<rect x="659" y="361" width="586" height="60" rx="8" fill="#e3effe" stroke="none" stroke-width="2" stroke-dasharray="none"/>
+<text x="952" y="399.75" fill="#103b80" font-size="25" font-weight="700" text-anchor="middle">合计 640 KiB · 比双副本少 37.5%</text>
+<rect x="17" y="467" width="1246" height="175" rx="14" fill="#ffffff" stroke="#103b80" stroke-width="3" stroke-dasharray="none"/>
+<rect x="17" y="467" width="1246" height="46" rx="12" fill="#103b80" stroke="none" stroke-width="0" stroke-dasharray="none"/>
+<rect x="17" y="490" width="1246" height="23" rx="0" fill="#103b80" stroke="none" stroke-width="0" stroke-dasharray="none"/>
+<text x="640" y="499.1" fill="#ffffff" font-size="26" font-weight="700" text-anchor="middle">普通文件读路径 · 以已编码的 512 KiB 满块为例</text>
+<rect x="38" y="529" width="303" height="62" rx="8" fill="#eaeaea" stroke="#424242" stroke-width="2" stroke-dasharray="none"/>
+<text x="189.5" y="568.05" fill="#191919" font-size="23" font-weight="700" text-anchor="middle">向复制链查块状态</text>
+<path d="M347 560 L395.9 560" stroke="#103b80" stroke-width="5" stroke-linejoin="round" stroke-dasharray="none" fill="none"/>
+<path d="M405 560 l-13 -7.539999999999999 l0 15.079999999999998Z" stroke="#103b80" stroke-width="1" stroke-linejoin="round" stroke-dasharray="none" fill="#103b80"/>
+<rect x="412" y="529" width="437" height="62" rx="8" fill="#eaeaea" stroke="#424242" stroke-width="2" stroke-dasharray="none"/>
+<text x="630.5" y="568.05" fill="#191919" font-size="23" font-weight="700" text-anchor="middle">请求 8 个数据片和 1 个校验片</text>
+<path d="M855 560 L903.9 560" stroke="#103b80" stroke-width="5" stroke-linejoin="round" stroke-dasharray="none" fill="none"/>
+<path d="M913 560 l-13 -7.539999999999999 l0 15.079999999999998Z" stroke="#103b80" stroke-width="1" stroke-linejoin="round" stroke-dasharray="none" fill="#103b80"/>
+<rect x="919" y="529" width="323" height="62" rx="8" fill="#eaeaea" stroke="#424242" stroke-width="2" stroke-dasharray="none"/>
+<text x="1080.5" y="568.05" fill="#191919" font-size="23" font-weight="700" text-anchor="middle">取先返回的 8 片</text>
+<text x="640" y="629" fill="#424242" font-size="23" font-weight="700" text-anchor="middle">复制链上的块元数据决定当前形态。整块写可直接编码。</text>
+<path d="M18 661 H1262" stroke="#424242" stroke-width="2" stroke-linejoin="round" stroke-dasharray="none" fill="none"/>
+<rect x="24" y="679" width="44" height="24" rx="5" fill="#103b80" stroke="none" stroke-width="0" stroke-dasharray="none"/>
+<text x="78" y="700" fill="#191919" font-size="21" font-weight="700" text-anchor="start">数据与转码</text>
+<rect x="227" y="679" width="44" height="24" rx="5" fill="#e6690c" stroke="none" stroke-width="0" stroke-dasharray="none"/>
+<text x="281" y="700" fill="#191919" font-size="21" font-weight="700" text-anchor="start">校验开销与回转</text>
+<rect x="474" y="679" width="44" height="24" rx="5" fill="#a6a6a6" stroke="none" stroke-width="0" stroke-dasharray="none"/>
+<text x="528" y="700" fill="#191919" font-size="21" font-weight="700" text-anchor="start">副本与请求</text>
+<text x="1179" y="700" fill="#424242" font-size="20" font-weight="500" text-anchor="end">§3.5</text>
+<text x="1260" y="703" fill="#424242" font-size="22" font-weight="700" text-anchor="end">5/8</text>
+</svg>

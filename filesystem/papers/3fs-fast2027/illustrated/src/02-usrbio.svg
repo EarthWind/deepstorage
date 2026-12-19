@@ -1,0 +1,87 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1280 720" font-family="Noto Sans CJK SC, sans-serif"><title>USRBIO 如何绕过 FUSE 数据路径</title>
+<rect x="0" y="0" width="1280" height="720" rx="0" fill="#ffffff" stroke="none" stroke-width="0" stroke-dasharray="none"/>
+<text x="24" y="52" fill="#191919" font-size="42" font-weight="700" text-anchor="start">USRBIO 如何绕过 FUSE 数据路径</text>
+<path d="M18 71 H1262" stroke="#424242" stroke-width="4" stroke-linejoin="round" stroke-dasharray="none" fill="none"/>
+<rect x="16" y="92" width="455" height="381" rx="14" fill="#ffffff" stroke="#424242" stroke-width="3" stroke-dasharray="none"/>
+<rect x="16" y="92" width="455" height="50" rx="12" fill="#424242" stroke="none" stroke-width="0" stroke-dasharray="none"/>
+<rect x="16" y="117" width="455" height="25" rx="0" fill="#424242" stroke="none" stroke-width="0" stroke-dasharray="none"/>
+<text x="243.5" y="126.45" fill="#ffffff" font-size="27" font-weight="700" text-anchor="middle">常规 FUSE 读请求</text>
+<rect x="490" y="92" width="774" height="381" rx="14" fill="#ffffff" stroke="#103b80" stroke-width="3" stroke-dasharray="none"/>
+<rect x="490" y="92" width="774" height="50" rx="12" fill="#103b80" stroke="none" stroke-width="0" stroke-dasharray="none"/>
+<rect x="490" y="117" width="774" height="25" rx="0" fill="#103b80" stroke="none" stroke-width="0" stroke-dasharray="none"/>
+<text x="877" y="126.45" fill="#ffffff" font-size="27" font-weight="700" text-anchor="middle">USRBIO 批量读请求</text>
+<rect x="36" y="163" width="250" height="62" rx="8" fill="#eaeaea" stroke="#424242" stroke-width="2" stroke-dasharray="none"/>
+<text x="161" y="202.75" fill="#191919" font-size="25" font-weight="700" text-anchor="middle">用户应用</text>
+<path d="M161 226 L161 262.9" stroke="#191919" stroke-width="4" stroke-linejoin="round" stroke-dasharray="none" fill="none"/>
+<path d="M161 272 l7.539999999999998 -13 l-15.079999999999998 9.233836865571043e-16Z" stroke="#191919" stroke-width="1" stroke-linejoin="round" stroke-dasharray="none" fill="#191919"/>
+<text x="184" y="257" fill="#424242" font-size="19" font-weight="700" text-anchor="start">跨越内核边界</text>
+<rect x="36" y="274" width="250" height="62" rx="8" fill="#eaeaea" stroke="#424242" stroke-width="2" stroke-dasharray="none"/>
+<text x="161" y="313.75" fill="#191919" font-size="25" font-weight="700" text-anchor="middle">FUSE 内核模块</text>
+<path d="M161 337 L161 373.9" stroke="#191919" stroke-width="4" stroke-linejoin="round" stroke-dasharray="none" fill="none"/>
+<path d="M161 383 l7.539999999999998 -13 l-15.079999999999998 9.233836865571043e-16Z" stroke="#191919" stroke-width="1" stroke-linejoin="round" stroke-dasharray="none" fill="#191919"/>
+<text x="184" y="368" fill="#424242" font-size="19" font-weight="700" text-anchor="start">跨越内核边界</text>
+<rect x="36" y="385" width="250" height="62" rx="8" fill="#eaeaea" stroke="#424242" stroke-width="2" stroke-dasharray="none"/>
+<text x="161" y="424.75" fill="#191919" font-size="25" font-weight="700" text-anchor="middle">用户态守护进程</text>
+<rect x="310" y="166" width="142" height="97" rx="8" fill="#fff6ef" stroke="#e6690c" stroke-width="2" stroke-dasharray="none"/>
+<text x="381" y="208.45" fill="#e6690c" font-size="22" font-weight="700" text-anchor="middle">额外的</text>
+<text x="381" y="235.95" fill="#e6690c" font-size="22" font-weight="700" text-anchor="middle">内存复制</text>
+<rect x="310" y="308" width="142" height="135" rx="8" fill="#fff6ef" stroke="#e6690c" stroke-width="2" stroke-dasharray="none"/>
+<text x="381" y="354.8" fill="#e6690c" font-size="23" font-weight="700" text-anchor="middle">并发受限</text>
+<text x="381" y="383.55" fill="#e6690c" font-size="23" font-weight="700" text-anchor="middle">约 40 万</text>
+<text x="381" y="412.3" fill="#e6690c" font-size="23" font-weight="700" text-anchor="middle">IOPS</text>
+<circle cx="530" cy="184" r="17" fill="#424242"/><text x="530" y="191.99" fill="#ffffff" font-size="21.76" font-weight="800" text-anchor="middle">1</text>
+<text x="557" y="193" fill="#191919" font-size="24" font-weight="700" text-anchor="start">应用提交</text>
+<rect x="509" y="221" width="213" height="90" rx="8" fill="#eaeaea" stroke="#424242" stroke-width="2" stroke-dasharray="none"/>
+<text x="615.5" y="260.225" fill="#191919" font-size="21" font-weight="700" text-anchor="middle">Ior 提交队列</text>
+<text x="615.5" y="286.475" fill="#191919" font-size="21" font-weight="700" text-anchor="middle">fd、偏移、长度</text>
+<path d="M724 266 L750.9 266" stroke="#103b80" stroke-width="5" stroke-linejoin="round" stroke-dasharray="none" fill="none"/>
+<path d="M760 266 l-13 -7.539999999999999 l0 15.079999999999998Z" stroke="#103b80" stroke-width="1" stroke-linejoin="round" stroke-dasharray="none" fill="#103b80"/>
+<circle cx="784" cy="184" r="17" fill="#424242"/><text x="784" y="191.99" fill="#ffffff" font-size="21.76" font-weight="800" text-anchor="middle">2</text>
+<text x="811" y="193" fill="#191919" font-size="24" font-weight="700" text-anchor="start">守护进程</text>
+<rect x="763" y="221" width="213" height="90" rx="8" fill="#eaeaea" stroke="#424242" stroke-width="2" stroke-dasharray="none"/>
+<text x="869.5" y="260.225" fill="#191919" font-size="21" font-weight="700" text-anchor="middle">按块拆分</text>
+<text x="869.5" y="286.475" fill="#191919" font-size="21" font-weight="700" text-anchor="middle">按目标合批</text>
+<path d="M978 266 L1004.9 266" stroke="#103b80" stroke-width="5" stroke-linejoin="round" stroke-dasharray="none" fill="none"/>
+<path d="M1014 266 l-13 -7.539999999999999 l0 15.079999999999998Z" stroke="#103b80" stroke-width="1" stroke-linejoin="round" stroke-dasharray="none" fill="#103b80"/>
+<circle cx="1038" cy="184" r="17" fill="#424242"/><text x="1038" y="191.99" fill="#ffffff" font-size="21.76" font-weight="800" text-anchor="middle">3</text>
+<text x="1065" y="193" fill="#191919" font-size="24" font-weight="700" text-anchor="start">存储节点</text>
+<rect x="1017" y="221" width="213" height="90" rx="8" fill="#eaeaea" stroke="#424242" stroke-width="2" stroke-dasharray="none"/>
+<text x="1123.5" y="260.225" fill="#191919" font-size="21" font-weight="700" text-anchor="middle">读取 SSD</text>
+<text x="1123.5" y="286.475" fill="#191919" font-size="21" font-weight="700" text-anchor="middle">RDMA WRITE</text>
+<rect x="511" y="363" width="320" height="72" rx="8" fill="#103b80" stroke="#103b80" stroke-width="1" stroke-dasharray="none"/>
+<text x="671" y="407.4" fill="#ffffff" font-size="24" font-weight="700" text-anchor="middle">共享数据缓冲区 Iov</text>
+<path d="M1124 311 V399" stroke="#103b80" stroke-width="4" stroke-linejoin="round" stroke-dasharray="none" fill="none"/>
+<path d="M1124 399 L844.1 399" stroke="#103b80" stroke-width="4" stroke-linejoin="round" stroke-dasharray="none" fill="none"/>
+<path d="M835 399 l13.000000000000002 7.539999999999997 l-1.8467673731142086e-15 -15.079999999999998Z" stroke="#103b80" stroke-width="1" stroke-linejoin="round" stroke-dasharray="none" fill="#103b80"/>
+<text x="977" y="384" fill="#103b80" font-size="21" font-weight="700" text-anchor="middle">网卡直接写入</text>
+<path d="M668 362 L668 323.1" stroke="#103b80" stroke-width="3" stroke-linejoin="round" stroke-dasharray="none" fill="none"/>
+<path d="M668 314 l-7.54 13 l15.079999999999998 9.233836865571043e-16Z" stroke="#103b80" stroke-width="1" stroke-linejoin="round" stroke-dasharray="none" fill="#103b80"/>
+<text x="689" y="345" fill="#103b80" font-size="19" font-weight="700" text-anchor="start">应用取数</text>
+<rect x="16" y="495" width="1248" height="149" rx="14" fill="#ffffff" stroke="#103b80" stroke-width="3" stroke-dasharray="none"/>
+<rect x="16" y="495" width="1248" height="45" rx="12" fill="#103b80" stroke="none" stroke-width="0" stroke-dasharray="none"/>
+<rect x="16" y="517.5" width="1248" height="22.5" rx="0" fill="#103b80" stroke="none" stroke-width="0" stroke-dasharray="none"/>
+<text x="640" y="526.6" fill="#ffffff" font-size="26" font-weight="700" text-anchor="middle">进程退出时，借助 FUSE 释放共享资源</text>
+<rect x="32" y="562" width="277" height="60" rx="8" fill="#eaeaea" stroke="#424242" stroke-width="2" stroke-dasharray="none"/>
+<text x="170.5" y="599.7" fill="#191919" font-size="22" font-weight="700" text-anchor="middle">关闭目录句柄</text>
+<path d="M311 592 L331.9 592" stroke="#103b80" stroke-width="4" stroke-linejoin="round" stroke-dasharray="none" fill="none"/>
+<path d="M341 592 l-13 -7.539999999999999 l0 15.079999999999998Z" stroke="#103b80" stroke-width="1" stroke-linejoin="round" stroke-dasharray="none" fill="#103b80"/>
+<rect x="344" y="562" width="277" height="60" rx="8" fill="#eaeaea" stroke="#424242" stroke-width="2" stroke-dasharray="none"/>
+<text x="482.5" y="599.7" fill="#191919" font-size="22" font-weight="700" text-anchor="middle">FUSE_RELEASEDIR</text>
+<path d="M623 592 L643.9 592" stroke="#103b80" stroke-width="4" stroke-linejoin="round" stroke-dasharray="none" fill="none"/>
+<path d="M653 592 l-13 -7.539999999999999 l0 15.079999999999998Z" stroke="#103b80" stroke-width="1" stroke-linejoin="round" stroke-dasharray="none" fill="#103b80"/>
+<rect x="656" y="562" width="277" height="60" rx="8" fill="#eaeaea" stroke="#424242" stroke-width="2" stroke-dasharray="none"/>
+<text x="794.5" y="599.7" fill="#191919" font-size="22" font-weight="700" text-anchor="middle">清理 Ior 和 Iov</text>
+<path d="M935 592 L955.9 592" stroke="#103b80" stroke-width="4" stroke-linejoin="round" stroke-dasharray="none" fill="none"/>
+<path d="M965 592 l-13 -7.539999999999999 l0 15.079999999999998Z" stroke="#103b80" stroke-width="1" stroke-linejoin="round" stroke-dasharray="none" fill="#103b80"/>
+<rect x="968" y="562" width="277" height="60" rx="8" fill="#fff6ef" stroke="#e6690c" stroke-width="2" stroke-dasharray="none"/>
+<text x="1106.5" y="599.7" fill="#e6690c" font-size="22" font-weight="700" text-anchor="middle">在途引用结束后释放</text>
+<path d="M18 661 H1262" stroke="#424242" stroke-width="2" stroke-linejoin="round" stroke-dasharray="none" fill="none"/>
+<rect x="24" y="679" width="44" height="24" rx="5" fill="#103b80" stroke="none" stroke-width="0" stroke-dasharray="none"/>
+<text x="78" y="700" fill="#191919" font-size="21" font-weight="700" text-anchor="start">批量读与数据传输</text>
+<rect x="293" y="679" width="44" height="24" rx="5" fill="#e6690c" stroke="none" stroke-width="0" stroke-dasharray="none"/>
+<text x="347" y="700" fill="#191919" font-size="21" font-weight="700" text-anchor="start">开销或等待</text>
+<rect x="496" y="679" width="44" height="24" rx="5" fill="#a6a6a6" stroke="none" stroke-width="0" stroke-dasharray="none"/>
+<text x="550" y="700" fill="#191919" font-size="21" font-weight="700" text-anchor="start">请求与组件</text>
+<text x="1179" y="700" fill="#424242" font-size="20" font-weight="500" text-anchor="end">§3.3、§7</text>
+<text x="1260" y="703" fill="#424242" font-size="22" font-weight="700" text-anchor="end">3/8</text>
+</svg>

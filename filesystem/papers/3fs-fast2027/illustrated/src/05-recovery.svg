@@ -1,0 +1,100 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1280 720" font-family="Noto Sans CJK SC, sans-serif"><title>换盘恢复：先接写，追平后再开放读</title>
+<rect x="0" y="0" width="1280" height="720" rx="0" fill="#ffffff" stroke="none" stroke-width="0" stroke-dasharray="none"/>
+<text x="24" y="52" fill="#191919" font-size="42" font-weight="700" text-anchor="start">换盘恢复：先接写，追平后再开放读</text>
+<path d="M18 71 H1262" stroke="#424242" stroke-width="4" stroke-linejoin="round" stroke-dasharray="none" fill="none"/>
+<rect x="18" y="94" width="280" height="122" rx="14" fill="#ffffff" stroke="#103b80" stroke-width="3" stroke-dasharray="none"/>
+<rect x="18" y="94" width="280" height="50" rx="12" fill="#103b80" stroke="none" stroke-width="0" stroke-dasharray="none"/>
+<rect x="18" y="119" width="280" height="25" rx="0" fill="#103b80" stroke="none" stroke-width="0" stroke-dasharray="none"/>
+<circle cx="49" cy="119" r="17" fill="#ffffff"/><text x="49" y="126.99" fill="#191919" font-size="21.76" font-weight="800" text-anchor="middle">1</text>
+<text x="77" y="127.75" fill="#ffffff" font-size="25" font-weight="700" text-anchor="start">故障隔离</text>
+<text x="158" y="190" fill="#191919" font-size="25" font-weight="700" text-anchor="middle">移至链尾</text>
+<path d="M302 156 L325.9 156" stroke="#103b80" stroke-width="6" stroke-linejoin="round" stroke-dasharray="none" fill="none"/>
+<path d="M335 156 l-13 -7.539999999999999 l0 15.079999999999998Z" stroke="#103b80" stroke-width="1" stroke-linejoin="round" stroke-dasharray="none" fill="#103b80"/>
+<rect x="338" y="94" width="280" height="122" rx="14" fill="#ffffff" stroke="#e6690c" stroke-width="3" stroke-dasharray="none"/>
+<rect x="338" y="94" width="280" height="50" rx="12" fill="#e6690c" stroke="none" stroke-width="0" stroke-dasharray="none"/>
+<rect x="338" y="119" width="280" height="25" rx="0" fill="#e6690c" stroke="none" stroke-width="0" stroke-dasharray="none"/>
+<circle cx="369" cy="119" r="17" fill="#ffffff"/><text x="369" y="126.99" fill="#191919" font-size="21.76" font-weight="800" text-anchor="middle">2</text>
+<text x="397" y="127.75" fill="#ffffff" font-size="25" font-weight="700" text-anchor="start">重新上线</text>
+<text x="478" y="190" fill="#e6690c" font-size="25" font-weight="700" text-anchor="middle">接写，暂不读</text>
+<path d="M622 156 L645.9 156" stroke="#103b80" stroke-width="6" stroke-linejoin="round" stroke-dasharray="none" fill="none"/>
+<path d="M655 156 l-13 -7.539999999999999 l0 15.079999999999998Z" stroke="#103b80" stroke-width="1" stroke-linejoin="round" stroke-dasharray="none" fill="#103b80"/>
+<rect x="658" y="94" width="280" height="122" rx="14" fill="#ffffff" stroke="#103b80" stroke-width="3" stroke-dasharray="none"/>
+<rect x="658" y="94" width="280" height="50" rx="12" fill="#103b80" stroke="none" stroke-width="0" stroke-dasharray="none"/>
+<rect x="658" y="119" width="280" height="25" rx="0" fill="#103b80" stroke="none" stroke-width="0" stroke-dasharray="none"/>
+<circle cx="689" cy="119" r="17" fill="#ffffff"/><text x="689" y="126.99" fill="#191919" font-size="21.76" font-weight="800" text-anchor="middle">3</text>
+<text x="717" y="127.75" fill="#ffffff" font-size="25" font-weight="700" text-anchor="start">增量同步</text>
+<text x="798" y="190" fill="#191919" font-size="25" font-weight="700" text-anchor="middle">以前驱为准</text>
+<path d="M942 156 L965.9 156" stroke="#103b80" stroke-width="6" stroke-linejoin="round" stroke-dasharray="none" fill="none"/>
+<path d="M975 156 l-13 -7.539999999999999 l0 15.079999999999998Z" stroke="#103b80" stroke-width="1" stroke-linejoin="round" stroke-dasharray="none" fill="#103b80"/>
+<rect x="978" y="94" width="280" height="122" rx="14" fill="#ffffff" stroke="#103b80" stroke-width="3" stroke-dasharray="none"/>
+<rect x="978" y="94" width="280" height="50" rx="12" fill="#103b80" stroke="none" stroke-width="0" stroke-dasharray="none"/>
+<rect x="978" y="119" width="280" height="25" rx="0" fill="#103b80" stroke="none" stroke-width="0" stroke-dasharray="none"/>
+<circle cx="1009" cy="119" r="17" fill="#ffffff"/><text x="1009" y="126.99" fill="#191919" font-size="21.76" font-weight="800" text-anchor="middle">4</text>
+<text x="1037" y="127.75" fill="#ffffff" font-size="25" font-weight="700" text-anchor="start">追赶完成</text>
+<text x="1118" y="190" fill="#191919" font-size="25" font-weight="700" text-anchor="middle">重新开放读</text>
+<rect x="18" y="244" width="607" height="277" rx="14" fill="#ffffff" stroke="#103b80" stroke-width="3" stroke-dasharray="none"/>
+<rect x="18" y="244" width="607" height="50" rx="12" fill="#103b80" stroke="none" stroke-width="0" stroke-dasharray="none"/>
+<rect x="18" y="269" width="607" height="25" rx="0" fill="#103b80" stroke="none" stroke-width="0" stroke-dasharray="none"/>
+<text x="321.5" y="278.1" fill="#ffffff" font-size="26" font-weight="700" text-anchor="middle">前台 · 局部更新如何落到空盘</text>
+<rect x="648" y="244" width="614" height="277" rx="14" fill="#ffffff" stroke="#103b80" stroke-width="3" stroke-dasharray="none"/>
+<rect x="648" y="244" width="614" height="50" rx="12" fill="#103b80" stroke="none" stroke-width="0" stroke-dasharray="none"/>
+<rect x="648" y="269" width="614" height="25" rx="0" fill="#103b80" stroke="none" stroke-width="0" stroke-dasharray="none"/>
+<text x="955" y="278.1" fill="#ffffff" font-size="26" font-weight="700" text-anchor="middle">后台 · 怎样补齐旧数据</text>
+<rect x="36" y="335" width="147" height="60" rx="8" fill="#eaeaea" stroke="#424242" stroke-width="2" stroke-dasharray="none"/>
+<text x="109.5" y="373.05" fill="#191919" font-size="23" font-weight="700" text-anchor="middle">局部写</text>
+<rect x="249" y="335" width="147" height="60" rx="8" fill="#eaeaea" stroke="#424242" stroke-width="2" stroke-dasharray="none"/>
+<text x="322.5" y="373.05" fill="#191919" font-size="23" font-weight="700" text-anchor="middle">前驱</text>
+<rect x="462" y="335" width="147" height="60" rx="8" fill="#eaeaea" stroke="#424242" stroke-width="2" stroke-dasharray="none"/>
+<text x="535.5" y="373.05" fill="#191919" font-size="23" font-weight="700" text-anchor="middle">恢复节点</text>
+<path d="M186 365 L235.9 365" stroke="#103b80" stroke-width="4" stroke-linejoin="round" stroke-dasharray="none" fill="none"/>
+<path d="M245 365 l-13 -7.539999999999999 l0 15.079999999999998Z" stroke="#103b80" stroke-width="1" stroke-linejoin="round" stroke-dasharray="none" fill="#103b80"/>
+<path d="M398 365 L449.9 365" stroke="#103b80" stroke-width="4" stroke-linejoin="round" stroke-dasharray="none" fill="none"/>
+<path d="M459 365 l-13 -7.539999999999999 l0 15.079999999999998Z" stroke="#103b80" stroke-width="1" stroke-linejoin="round" stroke-dasharray="none" fill="#103b80"/>
+<text x="213" y="325" fill="#103b80" font-size="20" font-weight="700" text-anchor="middle">4 KiB</text>
+<text x="430" y="325" fill="#e6690c" font-size="20" font-weight="700" text-anchor="middle">512 KiB</text>
+<rect x="36" y="426" width="573" height="72" rx="8" fill="#fff6ef" stroke="none" stroke-width="2" stroke-dasharray="none"/>
+<text x="322.5" y="470.4" fill="#e6690c" font-size="24" font-weight="700" text-anchor="middle">示例：前驱转发更新后的整个块</text>
+<rect x="666" y="335" width="147" height="60" rx="8" fill="#eaeaea" stroke="#424242" stroke-width="2" stroke-dasharray="none"/>
+<text x="739.5" y="373.05" fill="#191919" font-size="23" font-weight="700" text-anchor="middle">恢复节点</text>
+<rect x="879" y="335" width="147" height="60" rx="8" fill="#eaeaea" stroke="#424242" stroke-width="2" stroke-dasharray="none"/>
+<text x="952.5" y="373.05" fill="#191919" font-size="23" font-weight="700" text-anchor="middle">前驱</text>
+<rect x="1092" y="335" width="147" height="60" rx="8" fill="#eaeaea" stroke="#424242" stroke-width="2" stroke-dasharray="none"/>
+<text x="1165.5" y="373.05" fill="#191919" font-size="23" font-weight="700" text-anchor="middle">恢复节点</text>
+<path d="M816 365 L865.9 365" stroke="#103b80" stroke-width="4" stroke-linejoin="round" stroke-dasharray="none" fill="none"/>
+<path d="M875 365 l-13 -7.539999999999999 l0 15.079999999999998Z" stroke="#103b80" stroke-width="1" stroke-linejoin="round" stroke-dasharray="none" fill="#103b80"/>
+<path d="M1028 365 L1079.9 365" stroke="#103b80" stroke-width="4" stroke-linejoin="round" stroke-dasharray="none" fill="none"/>
+<path d="M1089 365 l-13 -7.539999999999999 l0 15.079999999999998Z" stroke="#103b80" stroke-width="1" stroke-linejoin="round" stroke-dasharray="none" fill="#103b80"/>
+<text x="843" y="325" fill="#103b80" font-size="20" font-weight="700" text-anchor="middle">元数据</text>
+<text x="1060" y="325" fill="#103b80" font-size="20" font-weight="700" text-anchor="middle">补发</text>
+<rect x="666" y="426" width="573" height="72" rx="8" fill="#e3effe" stroke="none" stroke-width="2" stroke-dasharray="none"/>
+<text x="952.5" y="470.4" fill="#103b80" font-size="24" font-weight="700" text-anchor="middle">比对清单，只同步缺失或过旧的块</text>
+<rect x="18" y="544" width="298" height="101" rx="14" fill="#ffffff" stroke="#103b80" stroke-width="3" stroke-dasharray="none"/>
+<rect x="18" y="544" width="298" height="39" rx="12" fill="#103b80" stroke="none" stroke-width="0" stroke-dasharray="none"/>
+<rect x="18" y="563.5" width="298" height="19.5" rx="0" fill="#103b80" stroke="none" stroke-width="0" stroke-dasharray="none"/>
+<text x="167" y="570.85" fill="#ffffff" font-size="21" font-weight="700" text-anchor="middle">数据量</text>
+<text x="167" y="624" fill="#103b80" font-size="26" font-weight="700" text-anchor="middle">约 25 TiB</text>
+<rect x="333" y="544" width="298" height="101" rx="14" fill="#ffffff" stroke="#103b80" stroke-width="3" stroke-dasharray="none"/>
+<rect x="333" y="544" width="298" height="39" rx="12" fill="#103b80" stroke="none" stroke-width="0" stroke-dasharray="none"/>
+<rect x="333" y="563.5" width="298" height="19.5" rx="0" fill="#103b80" stroke="none" stroke-width="0" stroke-dasharray="none"/>
+<text x="482" y="570.85" fill="#ffffff" font-size="21" font-weight="700" text-anchor="middle">恢复时间</text>
+<text x="482" y="624" fill="#103b80" font-size="26" font-weight="700" text-anchor="middle">约 108 分钟</text>
+<rect x="648" y="544" width="298" height="101" rx="14" fill="#ffffff" stroke="#103b80" stroke-width="3" stroke-dasharray="none"/>
+<rect x="648" y="544" width="298" height="39" rx="12" fill="#103b80" stroke="none" stroke-width="0" stroke-dasharray="none"/>
+<rect x="648" y="563.5" width="298" height="19.5" rx="0" fill="#103b80" stroke="none" stroke-width="0" stroke-dasharray="none"/>
+<text x="797" y="570.85" fill="#ffffff" font-size="21" font-weight="700" text-anchor="middle">恢复带宽</text>
+<text x="797" y="624" fill="#103b80" font-size="26" font-weight="700" text-anchor="middle">约 4 GiB/s</text>
+<rect x="963" y="544" width="298" height="101" rx="14" fill="#ffffff" stroke="#e6690c" stroke-width="3" stroke-dasharray="none"/>
+<rect x="963" y="544" width="298" height="39" rx="12" fill="#e6690c" stroke="none" stroke-width="0" stroke-dasharray="none"/>
+<rect x="963" y="563.5" width="298" height="19.5" rx="0" fill="#e6690c" stroke="none" stroke-width="0" stroke-dasharray="none"/>
+<text x="1112" y="570.85" fill="#ffffff" font-size="21" font-weight="700" text-anchor="middle">盘 I/O 延迟</text>
+<text x="1112" y="624" fill="#e6690c" font-size="26" font-weight="700" text-anchor="middle">约 2 → 4 ms</text>
+<path d="M18 661 H1262" stroke="#424242" stroke-width="2" stroke-linejoin="round" stroke-dasharray="none" fill="none"/>
+<rect x="24" y="679" width="44" height="24" rx="5" fill="#103b80" stroke="none" stroke-width="0" stroke-dasharray="none"/>
+<text x="78" y="700" fill="#191919" font-size="21" font-weight="700" text-anchor="start">恢复与同步</text>
+<rect x="227" y="679" width="44" height="24" rx="5" fill="#e6690c" stroke="none" stroke-width="0" stroke-dasharray="none"/>
+<text x="281" y="700" fill="#191919" font-size="21" font-weight="700" text-anchor="start">等待与额外开销</text>
+<rect x="474" y="679" width="44" height="24" rx="5" fill="#a6a6a6" stroke="none" stroke-width="0" stroke-dasharray="none"/>
+<text x="528" y="700" fill="#191919" font-size="21" font-weight="700" text-anchor="start">参与者</text>
+<text x="1179" y="700" fill="#424242" font-size="20" font-weight="500" text-anchor="end">§4、图 4–5</text>
+<text x="1260" y="703" fill="#424242" font-size="22" font-weight="700" text-anchor="end">6/8</text>
+</svg>

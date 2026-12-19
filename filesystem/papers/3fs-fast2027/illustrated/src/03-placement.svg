@@ -1,0 +1,119 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1280 720" font-family="Noto Sans CJK SC, sans-serif"><title>平衡放置：单节点失效，谁来分担读流量？</title>
+<rect x="0" y="0" width="1280" height="720" rx="0" fill="#ffffff" stroke="none" stroke-width="0" stroke-dasharray="none"/>
+<rect x="0" y="0" width="1280" height="65" rx="0" fill="#424242" stroke="none" stroke-width="0" stroke-dasharray="none"/>
+<text x="640" y="46" fill="#ffffff" font-size="37" font-weight="700" text-anchor="middle">平衡放置：单节点失效，谁来分担读流量？</text>
+<rect x="16" y="90" width="761" height="409" rx="14" fill="#ffffff" stroke="#103b80" stroke-width="3" stroke-dasharray="none"/>
+<rect x="16" y="90" width="761" height="50" rx="12" fill="#103b80" stroke="none" stroke-width="0" stroke-dasharray="none"/>
+<rect x="16" y="115" width="761" height="25" rx="0" fill="#103b80" stroke="none" stroke-width="0" stroke-dasharray="none"/>
+<text x="396.5" y="124.45" fill="#ffffff" font-size="27" font-weight="700" text-anchor="middle">七节点、七条链、三副本</text>
+<rect x="797" y="90" width="467" height="409" rx="14" fill="#ffffff" stroke="#103b80" stroke-width="3" stroke-dasharray="none"/>
+<rect x="797" y="90" width="467" height="50" rx="12" fill="#103b80" stroke="none" stroke-width="0" stroke-dasharray="none"/>
+<rect x="797" y="115" width="467" height="25" rx="0" fill="#103b80" stroke="none" stroke-width="0" stroke-dasharray="none"/>
+<text x="1030.5" y="124.45" fill="#ffffff" font-size="27" font-weight="700" text-anchor="middle">A 失联后，三条链受影响</text>
+<rect x="33" y="158" width="124" height="68" rx="0" fill="#ddd" stroke="#424242" stroke-width="1" stroke-dasharray="none"/>
+<text x="95" y="200.4" fill="#191919" font-size="24" font-weight="700" text-anchor="middle">链号</text>
+<rect x="157" y="158" width="86" height="68" rx="0" fill="#eaeaea" stroke="#424242" stroke-width="1" stroke-dasharray="none"/>
+<text x="200" y="201.45" fill="#103b80" font-size="27" font-weight="700" text-anchor="middle">1</text>
+<rect x="243" y="158" width="86" height="68" rx="0" fill="#eaeaea" stroke="#424242" stroke-width="1" stroke-dasharray="none"/>
+<text x="286" y="201.45" fill="#103b80" font-size="27" font-weight="700" text-anchor="middle">2</text>
+<rect x="329" y="158" width="86" height="68" rx="0" fill="#eaeaea" stroke="#424242" stroke-width="1" stroke-dasharray="none"/>
+<text x="372" y="201.45" fill="#103b80" font-size="27" font-weight="700" text-anchor="middle">3</text>
+<rect x="415" y="158" width="86" height="68" rx="0" fill="#eaeaea" stroke="#424242" stroke-width="1" stroke-dasharray="none"/>
+<text x="458" y="201.45" fill="#191919" font-size="27" font-weight="700" text-anchor="middle">4</text>
+<rect x="501" y="158" width="86" height="68" rx="0" fill="#eaeaea" stroke="#424242" stroke-width="1" stroke-dasharray="none"/>
+<text x="544" y="201.45" fill="#191919" font-size="27" font-weight="700" text-anchor="middle">5</text>
+<rect x="587" y="158" width="86" height="68" rx="0" fill="#eaeaea" stroke="#424242" stroke-width="1" stroke-dasharray="none"/>
+<text x="630" y="201.45" fill="#191919" font-size="27" font-weight="700" text-anchor="middle">6</text>
+<rect x="673" y="158" width="86" height="68" rx="0" fill="#eaeaea" stroke="#424242" stroke-width="1" stroke-dasharray="none"/>
+<text x="716" y="201.45" fill="#191919" font-size="27" font-weight="700" text-anchor="middle">7</text>
+<rect x="33" y="226" width="124" height="68" rx="0" fill="#ddd" stroke="#424242" stroke-width="1" stroke-dasharray="none"/>
+<text x="95" y="268.4" fill="#191919" font-size="24" font-weight="700" text-anchor="middle">链头</text>
+<rect x="157" y="226" width="86" height="68" rx="0" fill="#e6690c" stroke="#424242" stroke-width="1" stroke-dasharray="none"/>
+<text x="200" y="269.45" fill="#ffffff" font-size="27" font-weight="700" text-anchor="middle">A</text>
+<rect x="243" y="226" width="86" height="68" rx="0" fill="#e3effe" stroke="#424242" stroke-width="1" stroke-dasharray="none"/>
+<text x="286" y="269.45" fill="#103b80" font-size="27" font-weight="700" text-anchor="middle">E</text>
+<rect x="329" y="226" width="86" height="68" rx="0" fill="#e3effe" stroke="#424242" stroke-width="1" stroke-dasharray="none"/>
+<text x="372" y="269.45" fill="#103b80" font-size="27" font-weight="700" text-anchor="middle">F</text>
+<rect x="415" y="226" width="86" height="68" rx="0" fill="#ffffff" stroke="#424242" stroke-width="1" stroke-dasharray="none"/>
+<text x="458" y="269.45" fill="#191919" font-size="27" font-weight="700" text-anchor="middle">B</text>
+<rect x="501" y="226" width="86" height="68" rx="0" fill="#ffffff" stroke="#424242" stroke-width="1" stroke-dasharray="none"/>
+<text x="544" y="269.45" fill="#191919" font-size="27" font-weight="700" text-anchor="middle">G</text>
+<rect x="587" y="226" width="86" height="68" rx="0" fill="#ffffff" stroke="#424242" stroke-width="1" stroke-dasharray="none"/>
+<text x="630" y="269.45" fill="#191919" font-size="27" font-weight="700" text-anchor="middle">D</text>
+<rect x="673" y="226" width="86" height="68" rx="0" fill="#ffffff" stroke="#424242" stroke-width="1" stroke-dasharray="none"/>
+<text x="716" y="269.45" fill="#191919" font-size="27" font-weight="700" text-anchor="middle">C</text>
+<rect x="33" y="294" width="124" height="68" rx="0" fill="#ddd" stroke="#424242" stroke-width="1" stroke-dasharray="none"/>
+<text x="95" y="336.4" fill="#191919" font-size="24" font-weight="700" text-anchor="middle">中间</text>
+<rect x="157" y="294" width="86" height="68" rx="0" fill="#e3effe" stroke="#424242" stroke-width="1" stroke-dasharray="none"/>
+<text x="200" y="337.45" fill="#103b80" font-size="27" font-weight="700" text-anchor="middle">B</text>
+<rect x="243" y="294" width="86" height="68" rx="0" fill="#e6690c" stroke="#424242" stroke-width="1" stroke-dasharray="none"/>
+<text x="286" y="337.45" fill="#ffffff" font-size="27" font-weight="700" text-anchor="middle">A</text>
+<rect x="329" y="294" width="86" height="68" rx="0" fill="#e3effe" stroke="#424242" stroke-width="1" stroke-dasharray="none"/>
+<text x="372" y="337.45" fill="#103b80" font-size="27" font-weight="700" text-anchor="middle">G</text>
+<rect x="415" y="294" width="86" height="68" rx="0" fill="#ffffff" stroke="#424242" stroke-width="1" stroke-dasharray="none"/>
+<text x="458" y="337.45" fill="#191919" font-size="27" font-weight="700" text-anchor="middle">D</text>
+<rect x="501" y="294" width="86" height="68" rx="0" fill="#ffffff" stroke="#424242" stroke-width="1" stroke-dasharray="none"/>
+<text x="544" y="337.45" fill="#191919" font-size="27" font-weight="700" text-anchor="middle">E</text>
+<rect x="587" y="294" width="86" height="68" rx="0" fill="#ffffff" stroke="#424242" stroke-width="1" stroke-dasharray="none"/>
+<text x="630" y="337.45" fill="#191919" font-size="27" font-weight="700" text-anchor="middle">C</text>
+<rect x="673" y="294" width="86" height="68" rx="0" fill="#ffffff" stroke="#424242" stroke-width="1" stroke-dasharray="none"/>
+<text x="716" y="337.45" fill="#191919" font-size="27" font-weight="700" text-anchor="middle">F</text>
+<rect x="33" y="362" width="124" height="68" rx="0" fill="#ddd" stroke="#424242" stroke-width="1" stroke-dasharray="none"/>
+<text x="95" y="404.4" fill="#191919" font-size="24" font-weight="700" text-anchor="middle">链尾</text>
+<rect x="157" y="362" width="86" height="68" rx="0" fill="#e3effe" stroke="#424242" stroke-width="1" stroke-dasharray="none"/>
+<text x="200" y="405.45" fill="#103b80" font-size="27" font-weight="700" text-anchor="middle">C</text>
+<rect x="243" y="362" width="86" height="68" rx="0" fill="#e3effe" stroke="#424242" stroke-width="1" stroke-dasharray="none"/>
+<text x="286" y="405.45" fill="#103b80" font-size="27" font-weight="700" text-anchor="middle">D</text>
+<rect x="329" y="362" width="86" height="68" rx="0" fill="#e6690c" stroke="#424242" stroke-width="1" stroke-dasharray="none"/>
+<text x="372" y="405.45" fill="#ffffff" font-size="27" font-weight="700" text-anchor="middle">A</text>
+<rect x="415" y="362" width="86" height="68" rx="0" fill="#ffffff" stroke="#424242" stroke-width="1" stroke-dasharray="none"/>
+<text x="458" y="405.45" fill="#191919" font-size="27" font-weight="700" text-anchor="middle">F</text>
+<rect x="501" y="362" width="86" height="68" rx="0" fill="#ffffff" stroke="#424242" stroke-width="1" stroke-dasharray="none"/>
+<text x="544" y="405.45" fill="#191919" font-size="27" font-weight="700" text-anchor="middle">B</text>
+<rect x="587" y="362" width="86" height="68" rx="0" fill="#ffffff" stroke="#424242" stroke-width="1" stroke-dasharray="none"/>
+<text x="630" y="405.45" fill="#191919" font-size="27" font-weight="700" text-anchor="middle">G</text>
+<rect x="673" y="362" width="86" height="68" rx="0" fill="#ffffff" stroke="#424242" stroke-width="1" stroke-dasharray="none"/>
+<text x="716" y="405.45" fill="#191919" font-size="27" font-weight="700" text-anchor="middle">E</text>
+<rect x="157" y="158" width="258" height="272" rx="2" fill="none" stroke="#103b80" stroke-width="4" stroke-dasharray="none"/>
+<text x="398" y="473" fill="#191919" font-size="24" font-weight="700" text-anchor="middle">每个节点出现 3 次，每对节点恰好同链 1 次</text>
+<rect x="816" y="159" width="115" height="66" rx="8" fill="#103b80" stroke="#103b80" stroke-width="1" stroke-dasharray="none"/>
+<text x="873.5" y="201.1" fill="#ffffff" font-size="26" font-weight="700" text-anchor="middle">链 1</text>
+<path d="M937 192 L981.9 192" stroke="#103b80" stroke-width="5" stroke-linejoin="round" stroke-dasharray="none" fill="none"/>
+<path d="M991 192 l-13 -7.539999999999999 l0 15.079999999999998Z" stroke="#103b80" stroke-width="1" stroke-linejoin="round" stroke-dasharray="none" fill="#103b80"/>
+<rect x="998" y="159" width="107" height="66" rx="8" fill="#e3effe" stroke="#103b80" stroke-width="2" stroke-dasharray="none"/>
+<text x="1051.5" y="202.15" fill="#103b80" font-size="29" font-weight="700" text-anchor="middle">B</text>
+<rect x="1124" y="159" width="107" height="66" rx="8" fill="#e3effe" stroke="#103b80" stroke-width="2" stroke-dasharray="none"/>
+<text x="1177.5" y="202.15" fill="#103b80" font-size="29" font-weight="700" text-anchor="middle">C</text>
+<rect x="816" y="252" width="115" height="66" rx="8" fill="#103b80" stroke="#103b80" stroke-width="1" stroke-dasharray="none"/>
+<text x="873.5" y="294.1" fill="#ffffff" font-size="26" font-weight="700" text-anchor="middle">链 2</text>
+<path d="M937 285 L981.9 285" stroke="#103b80" stroke-width="5" stroke-linejoin="round" stroke-dasharray="none" fill="none"/>
+<path d="M991 285 l-13 -7.539999999999999 l0 15.079999999999998Z" stroke="#103b80" stroke-width="1" stroke-linejoin="round" stroke-dasharray="none" fill="#103b80"/>
+<rect x="998" y="252" width="107" height="66" rx="8" fill="#e3effe" stroke="#103b80" stroke-width="2" stroke-dasharray="none"/>
+<text x="1051.5" y="295.15" fill="#103b80" font-size="29" font-weight="700" text-anchor="middle">E</text>
+<rect x="1124" y="252" width="107" height="66" rx="8" fill="#e3effe" stroke="#103b80" stroke-width="2" stroke-dasharray="none"/>
+<text x="1177.5" y="295.15" fill="#103b80" font-size="29" font-weight="700" text-anchor="middle">D</text>
+<rect x="816" y="345" width="115" height="66" rx="8" fill="#103b80" stroke="#103b80" stroke-width="1" stroke-dasharray="none"/>
+<text x="873.5" y="387.1" fill="#ffffff" font-size="26" font-weight="700" text-anchor="middle">链 3</text>
+<path d="M937 378 L981.9 378" stroke="#103b80" stroke-width="5" stroke-linejoin="round" stroke-dasharray="none" fill="none"/>
+<path d="M991 378 l-13 -7.539999999999999 l0 15.079999999999998Z" stroke="#103b80" stroke-width="1" stroke-linejoin="round" stroke-dasharray="none" fill="#103b80"/>
+<rect x="998" y="345" width="107" height="66" rx="8" fill="#e3effe" stroke="#103b80" stroke-width="2" stroke-dasharray="none"/>
+<text x="1051.5" y="388.15" fill="#103b80" font-size="29" font-weight="700" text-anchor="middle">F</text>
+<rect x="1124" y="345" width="107" height="66" rx="8" fill="#e3effe" stroke="#103b80" stroke-width="2" stroke-dasharray="none"/>
+<text x="1177.5" y="388.15" fill="#103b80" font-size="29" font-weight="700" text-anchor="middle">G</text>
+<text x="1030" y="473" fill="#103b80" font-size="25" font-weight="700" text-anchor="middle">其余 6 个节点各参与 1 条</text>
+<rect x="16" y="522" width="1248" height="121" rx="10" fill="#ffffff" stroke="#424242" stroke-width="2" stroke-dasharray="none"/>
+<text x="640" y="591.25" fill="#191919" font-size="25" font-weight="700" text-anchor="middle"></text>
+<rect x="34" y="539" width="203" height="86" rx="8" fill="#424242" stroke="#424242" stroke-width="1" stroke-dasharray="none"/>
+<text x="135.5" y="591.1" fill="#ffffff" font-size="26" font-weight="700" text-anchor="middle">均衡条件</text>
+<text x="260" y="572" fill="#191919" font-size="25" font-weight="700" text-anchor="start">各链读流量接近时，幸存节点可以均摊增量。</text>
+<text x="260" y="615" fill="#e6690c" font-size="24" font-weight="700" text-anchor="start">若热点集中在链 1，B 和 C 仍要承担主要增量。</text>
+<path d="M18 661 H1262" stroke="#424242" stroke-width="2" stroke-linejoin="round" stroke-dasharray="none" fill="none"/>
+<rect x="24" y="679" width="44" height="24" rx="5" fill="#103b80" stroke="none" stroke-width="0" stroke-dasharray="none"/>
+<text x="78" y="700" fill="#191919" font-size="21" font-weight="700" text-anchor="start">受影响的链与搭档</text>
+<rect x="293" y="679" width="44" height="24" rx="5" fill="#e6690c" stroke="none" stroke-width="0" stroke-dasharray="none"/>
+<text x="347" y="700" fill="#191919" font-size="21" font-weight="700" text-anchor="start">失效节点与热点</text>
+<rect x="540" y="679" width="44" height="24" rx="5" fill="#a6a6a6" stroke="none" stroke-width="0" stroke-dasharray="none"/>
+<text x="594" y="700" fill="#191919" font-size="21" font-weight="700" text-anchor="start">其余链</text>
+<text x="1179" y="700" fill="#424242" font-size="20" font-weight="500" text-anchor="end">表 4、§3.5</text>
+<text x="1260" y="703" fill="#424242" font-size="22" font-weight="700" text-anchor="end">4/8</text>
+</svg>

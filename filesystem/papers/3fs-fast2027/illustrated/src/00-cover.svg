@@ -1,0 +1,96 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1280 720" font-family="Noto Sans CJK SC, sans-serif"><title>面向 AI 训练与推理的分布式文件系统</title>
+<rect x="0" y="0" width="1280" height="720" rx="0" fill="#ffffff" stroke="none" stroke-width="0" stroke-dasharray="none"/>
+<text x="22" y="68" fill="#191919" font-size="78" font-weight="700" text-anchor="start">3FS</text>
+<path d="M202 16 V69" stroke="#424242" stroke-width="4" stroke-linejoin="round" stroke-dasharray="none" fill="none"/>
+<text x="224" y="58" fill="#191919" font-size="38" font-weight="700" text-anchor="start">面向 AI 训练与推理的分布式文件系统</text>
+<rect x="971" y="17" width="290" height="50" rx="8" fill="#103b80" stroke="#103b80" stroke-width="1" stroke-dasharray="none"/>
+<text x="1116" y="50.05" fill="#ffffff" font-size="23" font-weight="700" text-anchor="middle">DeepSeek · FAST 2027</text>
+<path d="M15 85 H1265" stroke="#424242" stroke-width="4" stroke-linejoin="round" stroke-dasharray="none" fill="none"/>
+<rect x="17" y="108" width="292" height="519" rx="14" fill="#fafafa" stroke="#424242" stroke-width="3" stroke-dasharray="none"/>
+<rect x="17" y="108" width="292" height="52" rx="12" fill="#424242" stroke="none" stroke-width="0" stroke-dasharray="none"/>
+<rect x="17" y="134" width="292" height="26" rx="0" fill="#424242" stroke="none" stroke-width="0" stroke-dasharray="none"/>
+<text x="163" y="144.15" fill="#ffffff" font-size="29" font-weight="700" text-anchor="middle">三类负载</text>
+<rect x="35" y="183" width="256" height="105" rx="8" fill="#eaeaea" stroke="#424242" stroke-width="2" stroke-dasharray="none"/>
+<text x="163" y="243.9" fill="#191919" font-size="24" font-weight="700" text-anchor="middle"></text>
+<text x="163" y="226" fill="#191919" font-size="29" font-weight="700" text-anchor="middle">数据预处理</text>
+<text x="163" y="264" fill="#191919" font-size="24" font-weight="500" text-anchor="middle">中间结果落盘</text>
+<rect x="35" y="329" width="256" height="105" rx="8" fill="#eaeaea" stroke="#424242" stroke-width="2" stroke-dasharray="none"/>
+<text x="163" y="389.9" fill="#191919" font-size="24" font-weight="700" text-anchor="middle"></text>
+<text x="163" y="372" fill="#191919" font-size="29" font-weight="700" text-anchor="middle">模型训练</text>
+<text x="163" y="410" fill="#191919" font-size="24" font-weight="500" text-anchor="middle">检查点突发写入</text>
+<rect x="35" y="475" width="256" height="105" rx="8" fill="#eaeaea" stroke="#424242" stroke-width="2" stroke-dasharray="none"/>
+<text x="163" y="535.9" fill="#191919" font-size="24" font-weight="700" text-anchor="middle"></text>
+<text x="163" y="518" fill="#191919" font-size="29" font-weight="700" text-anchor="middle">在线推理</text>
+<text x="163" y="556" fill="#191919" font-size="24" font-weight="500" text-anchor="middle">按前缀复用缓存</text>
+<rect x="334" y="108" width="287" height="142" rx="14" fill="#fff6ef" stroke="#e6690c" stroke-width="3" stroke-dasharray="none"/>
+<rect x="334" y="108" width="287" height="42" rx="12" fill="#e6690c" stroke="none" stroke-width="0" stroke-dasharray="none"/>
+<rect x="334" y="129" width="287" height="21" rx="0" fill="#e6690c" stroke="none" stroke-width="0" stroke-dasharray="none"/>
+<text x="477.5" y="137.75" fill="#ffffff" font-size="25" font-weight="700" text-anchor="middle">挑战</text>
+<text x="477" y="190" fill="#191919" font-size="26" font-weight="700" text-anchor="middle">FUSE 并发受限</text>
+<text x="477" y="227" fill="#191919" font-size="25" font-weight="700" text-anchor="middle">内核与用户态复制</text>
+<path d="M627 180 L655.6 180" stroke="#103b80" stroke-width="17" stroke-linejoin="round" stroke-dasharray="none" fill="none"/>
+<path d="M671 180 l-22 -12.76 l0 25.52Z" stroke="#103b80" stroke-width="1" stroke-linejoin="round" stroke-dasharray="none" fill="#103b80"/>
+<rect x="677" y="108" width="585" height="142" rx="14" fill="#ffffff" stroke="#103b80" stroke-width="3" stroke-dasharray="none"/>
+<rect x="677" y="108" width="585" height="45" rx="12" fill="#103b80" stroke="none" stroke-width="0" stroke-dasharray="none"/>
+<rect x="677" y="130.5" width="585" height="22.5" rx="0" fill="#103b80" stroke="none" stroke-width="0" stroke-dasharray="none"/>
+<circle cx="708" cy="130.5" r="17" fill="#ffffff"/><text x="708" y="138.49" fill="#191919" font-size="21.76" font-weight="800" text-anchor="middle">1</text>
+<text x="736" y="139.95" fill="#ffffff" font-size="27" font-weight="700" text-anchor="start">共享内存批量 I/O</text>
+<rect x="699" y="173" width="159" height="57" rx="8" fill="#eaeaea" stroke="#103b80" stroke-width="2" stroke-dasharray="none"/>
+<text x="778.5" y="209.55" fill="#103b80" font-size="23" font-weight="700" text-anchor="middle">Ior 队列</text>
+<path d="M858 202 L878.9 202" stroke="#103b80" stroke-width="3" stroke-linejoin="round" stroke-dasharray="none" fill="none"/>
+<path d="M888 202 l-13 -7.539999999999999 l0 15.079999999999998Z" stroke="#103b80" stroke-width="1" stroke-linejoin="round" stroke-dasharray="none" fill="#103b80"/>
+<rect x="890" y="173" width="159" height="57" rx="8" fill="#eaeaea" stroke="#103b80" stroke-width="2" stroke-dasharray="none"/>
+<text x="969.5" y="209.55" fill="#103b80" font-size="23" font-weight="700" text-anchor="middle">Iov 缓冲区</text>
+<path d="M1049 202 L1069.9 202" stroke="#103b80" stroke-width="3" stroke-linejoin="round" stroke-dasharray="none" fill="none"/>
+<path d="M1079 202 l-13 -7.539999999999999 l0 15.079999999999998Z" stroke="#103b80" stroke-width="1" stroke-linejoin="round" stroke-dasharray="none" fill="#103b80"/>
+<rect x="1081" y="173" width="159" height="57" rx="8" fill="#eaeaea" stroke="#103b80" stroke-width="2" stroke-dasharray="none"/>
+<text x="1160.5" y="209.55" fill="#103b80" font-size="23" font-weight="700" text-anchor="middle">RDMA</text>
+<rect x="334" y="269" width="287" height="142" rx="14" fill="#fff6ef" stroke="#e6690c" stroke-width="3" stroke-dasharray="none"/>
+<rect x="334" y="269" width="287" height="42" rx="12" fill="#e6690c" stroke="none" stroke-width="0" stroke-dasharray="none"/>
+<rect x="334" y="290" width="287" height="21" rx="0" fill="#e6690c" stroke="none" stroke-width="0" stroke-dasharray="none"/>
+<text x="477.5" y="298.75" fill="#ffffff" font-size="25" font-weight="700" text-anchor="middle">挑战</text>
+<text x="477" y="351" fill="#191919" font-size="26" font-weight="700" text-anchor="middle">只读打开文件</text>
+<text x="477" y="388" fill="#191919" font-size="25" font-weight="700" text-anchor="middle">登记会话有开销</text>
+<path d="M627 341 L655.6 341" stroke="#103b80" stroke-width="17" stroke-linejoin="round" stroke-dasharray="none" fill="none"/>
+<path d="M671 341 l-22 -12.76 l0 25.52Z" stroke="#103b80" stroke-width="1" stroke-linejoin="round" stroke-dasharray="none" fill="#103b80"/>
+<rect x="677" y="269" width="585" height="142" rx="14" fill="#ffffff" stroke="#103b80" stroke-width="3" stroke-dasharray="none"/>
+<rect x="677" y="269" width="585" height="45" rx="12" fill="#103b80" stroke="none" stroke-width="0" stroke-dasharray="none"/>
+<rect x="677" y="291.5" width="585" height="22.5" rx="0" fill="#103b80" stroke="none" stroke-width="0" stroke-dasharray="none"/>
+<circle cx="708" cy="291.5" r="17" fill="#ffffff"/><text x="708" y="299.49" fill="#191919" font-size="21.76" font-weight="800" text-anchor="middle">2</text>
+<text x="736" y="300.95" fill="#ffffff" font-size="27" font-weight="700" text-anchor="start">按负载优化元数据</text>
+<rect x="699" y="334" width="254.5" height="57" rx="8" fill="#eaeaea" stroke="#103b80" stroke-width="2" stroke-dasharray="none"/>
+<text x="826.25" y="370.55" fill="#103b80" font-size="23" font-weight="700" text-anchor="middle">只读打开免登记</text>
+<rect x="985.5" y="334" width="254.5" height="57" rx="8" fill="#eaeaea" stroke="#103b80" stroke-width="2" stroke-dasharray="none"/>
+<text x="1112.75" y="370.55" fill="#103b80" font-size="23" font-weight="700" text-anchor="middle">批量更新属性</text>
+<rect x="334" y="430" width="287" height="142" rx="14" fill="#fff6ef" stroke="#e6690c" stroke-width="3" stroke-dasharray="none"/>
+<rect x="334" y="430" width="287" height="42" rx="12" fill="#e6690c" stroke="none" stroke-width="0" stroke-dasharray="none"/>
+<rect x="334" y="451" width="287" height="21" rx="0" fill="#e6690c" stroke="none" stroke-width="0" stroke-dasharray="none"/>
+<text x="477.5" y="459.75" fill="#ffffff" font-size="25" font-weight="700" text-anchor="middle">挑战</text>
+<text x="477" y="512" fill="#191919" font-size="26" font-weight="700" text-anchor="middle">单节点故障</text>
+<text x="477" y="549" fill="#191919" font-size="25" font-weight="700" text-anchor="middle">读请求可能集中</text>
+<path d="M627 502 L655.6 502" stroke="#103b80" stroke-width="17" stroke-linejoin="round" stroke-dasharray="none" fill="none"/>
+<path d="M671 502 l-22 -12.76 l0 25.52Z" stroke="#103b80" stroke-width="1" stroke-linejoin="round" stroke-dasharray="none" fill="#103b80"/>
+<rect x="677" y="430" width="585" height="142" rx="14" fill="#ffffff" stroke="#103b80" stroke-width="3" stroke-dasharray="none"/>
+<rect x="677" y="430" width="585" height="45" rx="12" fill="#103b80" stroke="none" stroke-width="0" stroke-dasharray="none"/>
+<rect x="677" y="452.5" width="585" height="22.5" rx="0" fill="#103b80" stroke="none" stroke-width="0" stroke-dasharray="none"/>
+<circle cx="708" cy="452.5" r="17" fill="#ffffff"/><text x="708" y="460.49" fill="#191919" font-size="21.76" font-weight="800" text-anchor="middle">3</text>
+<text x="736" y="461.95" fill="#ffffff" font-size="27" font-weight="700" text-anchor="start">平衡放置与恢复</text>
+<rect x="699" y="495" width="159" height="57" rx="8" fill="#eaeaea" stroke="#103b80" stroke-width="2" stroke-dasharray="none"/>
+<text x="778.5" y="531.55" fill="#103b80" font-size="23" font-weight="700" text-anchor="middle">BIBD 链表</text>
+<rect x="890" y="495" width="159" height="57" rx="8" fill="#eaeaea" stroke="#103b80" stroke-width="2" stroke-dasharray="none"/>
+<text x="969.5" y="531.55" fill="#103b80" font-size="23" font-weight="700" text-anchor="middle">链式复制</text>
+<rect x="1081" y="495" width="159" height="57" rx="8" fill="#eaeaea" stroke="#103b80" stroke-width="2" stroke-dasharray="none"/>
+<text x="1160.5" y="531.55" fill="#103b80" font-size="23" font-weight="700" text-anchor="middle">纠删码</text>
+<path d="M336 592 H1261" stroke="#424242" stroke-width="2" stroke-linejoin="round" stroke-dasharray="none" fill="none"/>
+<rect x="358" y="605" width="40" height="22" rx="9" fill="#103b80" stroke="none" stroke-width="2" stroke-dasharray="none"/>
+<text x="412" y="625" fill="#191919" font-size="21" font-weight="700" text-anchor="start">深蓝  3FS 设计与关键路径</text>
+<rect x="819" y="605" width="40" height="22" rx="9" fill="#e6690c" stroke="none" stroke-width="2" stroke-dasharray="none"/>
+<text x="875" y="625" fill="#191919" font-size="21" font-weight="700" text-anchor="start">橙色  负载与系统挑战</text>
+<rect x="17" y="648" width="389" height="56" rx="8" fill="#ffffff" stroke="#424242" stroke-width="3" stroke-dasharray="none"/>
+<text x="211.5" y="684.75" fill="#103b80" font-size="25" font-weight="700" text-anchor="middle">多实例合计约 1 EiB</text>
+<rect x="422" y="648" width="389" height="56" rx="8" fill="#ffffff" stroke="#424242" stroke-width="3" stroke-dasharray="none"/>
+<text x="616.5" y="684.75" fill="#103b80" font-size="25" font-weight="700" text-anchor="middle">KV Cache 约 100 PiB</text>
+<rect x="827" y="648" width="389" height="56" rx="8" fill="#ffffff" stroke="#424242" stroke-width="3" stroke-dasharray="none"/>
+<text x="1021.5" y="684.75" fill="#103b80" font-size="25" font-weight="700" text-anchor="middle">缓存峰值读 10.8 TiB/s</text>
+<text x="1260" y="703" fill="#424242" font-size="22" font-weight="700" text-anchor="end">1/8</text>
+</svg>

@@ -1,0 +1,100 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1280 720" font-family="Noto Sans CJK SC, sans-serif"><title>生产实例的读带宽与恢复表现</title>
+<rect x="0" y="0" width="1280" height="720" rx="0" fill="#ffffff" stroke="none" stroke-width="0" stroke-dasharray="none"/>
+<text x="24" y="52" fill="#103b80" font-size="42" font-weight="700" text-anchor="start">生产实例的读带宽与恢复表现</text>
+<path d="M18 71 H1262" stroke="#103b80" stroke-width="4" stroke-linejoin="round" stroke-dasharray="none" fill="none"/>
+<rect x="16" y="94" width="642" height="364" rx="14" fill="#ffffff" stroke="#103b80" stroke-width="3" stroke-dasharray="none"/>
+<rect x="16" y="94" width="642" height="50" rx="12" fill="#103b80" stroke="none" stroke-width="0" stroke-dasharray="none"/>
+<rect x="16" y="119" width="642" height="25" rx="0" fill="#103b80" stroke="none" stroke-width="0" stroke-dasharray="none"/>
+<text x="337" y="128.45" fill="#ffffff" font-size="27" font-weight="700" text-anchor="middle">一日聚合读带宽（TiB/s）</text>
+<rect x="675" y="94" width="588" height="364" rx="14" fill="#ffffff" stroke="#103b80" stroke-width="3" stroke-dasharray="none"/>
+<rect x="675" y="94" width="588" height="50" rx="12" fill="#103b80" stroke="none" stroke-width="0" stroke-dasharray="none"/>
+<rect x="675" y="119" width="588" height="25" rx="0" fill="#103b80" stroke="none" stroke-width="0" stroke-dasharray="none"/>
+<text x="969" y="128.1" fill="#ffffff" font-size="26" font-weight="700" text-anchor="middle">两套实例各自的一日读写带宽</text>
+<text x="177" y="194" fill="#191919" font-size="23" font-weight="700" text-anchor="end">通用 · 平均</text>
+<rect x="195" y="167" width="33.6" height="36" rx="1" fill="#aaa" stroke="none" stroke-width="0" stroke-dasharray="none"/>
+<text x="238.6" y="194" fill="#191919" font-size="23" font-weight="700" text-anchor="start">0.96</text>
+<text x="177" y="255" fill="#191919" font-size="23" font-weight="700" text-anchor="end">通用 · 峰值</text>
+<rect x="195" y="228" width="163.45" height="36" rx="1" fill="#103b80" stroke="none" stroke-width="0" stroke-dasharray="none"/>
+<text x="368.45" y="255" fill="#103b80" font-size="23" font-weight="700" text-anchor="start">4.67</text>
+<text x="177" y="316" fill="#191919" font-size="23" font-weight="700" text-anchor="end">缓存 · 平均</text>
+<rect x="195" y="289" width="220.5" height="36" rx="1" fill="#aaa" stroke="none" stroke-width="0" stroke-dasharray="none"/>
+<text x="425.5" y="316" fill="#191919" font-size="23" font-weight="700" text-anchor="start">6.3</text>
+<text x="177" y="377" fill="#191919" font-size="23" font-weight="700" text-anchor="end">缓存 · 峰值</text>
+<rect x="195" y="350" width="378" height="36" rx="1" fill="#103b80" stroke="none" stroke-width="0" stroke-dasharray="none"/>
+<text x="583" y="377" fill="#103b80" font-size="23" font-weight="700" text-anchor="start">10.8</text>
+<path d="M195 156 V403 H615" stroke="#424242" stroke-width="2" stroke-linejoin="round" stroke-dasharray="none" fill="none"/>
+<path d="M195 403 v8" stroke="#424242" stroke-width="2" stroke-linejoin="round" stroke-dasharray="none" fill="none"/>
+<text x="195" y="438" fill="#191919" font-size="20" font-weight="700" text-anchor="middle">0</text>
+<path d="M300 403 v8" stroke="#424242" stroke-width="2" stroke-linejoin="round" stroke-dasharray="none" fill="none"/>
+<text x="300" y="438" fill="#191919" font-size="20" font-weight="700" text-anchor="middle">3</text>
+<path d="M405 403 v8" stroke="#424242" stroke-width="2" stroke-linejoin="round" stroke-dasharray="none" fill="none"/>
+<text x="405" y="438" fill="#191919" font-size="20" font-weight="700" text-anchor="middle">6</text>
+<path d="M510 403 v8" stroke="#424242" stroke-width="2" stroke-linejoin="round" stroke-dasharray="none" fill="none"/>
+<text x="510" y="438" fill="#191919" font-size="20" font-weight="700" text-anchor="middle">9</text>
+<path d="M615 403 v8" stroke="#424242" stroke-width="2" stroke-linejoin="round" stroke-dasharray="none" fill="none"/>
+<text x="615" y="438" fill="#191919" font-size="20" font-weight="700" text-anchor="middle">12</text>
+<rect x="693" y="158" width="207" height="48" rx="0" fill="#eaeaea" stroke="#999" stroke-width="1" stroke-dasharray="none"/>
+<text x="796.5" y="189.7" fill="#191919" font-size="22" font-weight="700" text-anchor="middle">实例</text>
+<rect x="900" y="158" width="165" height="48" rx="0" fill="#eaeaea" stroke="#999" stroke-width="1" stroke-dasharray="none"/>
+<text x="982.5" y="189.7" fill="#191919" font-size="22" font-weight="700" text-anchor="middle">平均</text>
+<rect x="1065" y="158" width="180" height="48" rx="0" fill="#eaeaea" stroke="#999" stroke-width="1" stroke-dasharray="none"/>
+<text x="1155" y="189.7" fill="#191919" font-size="22" font-weight="700" text-anchor="middle">峰值</text>
+<rect x="693" y="206" width="207" height="48" rx="0" fill="#ffffff" stroke="#999" stroke-width="1" stroke-dasharray="none"/>
+<text x="796.5" y="237.7" fill="#191919" font-size="22" font-weight="700" text-anchor="middle">通用读</text>
+<rect x="900" y="206" width="165" height="48" rx="0" fill="#ffffff" stroke="#999" stroke-width="1" stroke-dasharray="none"/>
+<text x="982.5" y="237.7" fill="#103b80" font-size="22" font-weight="700" text-anchor="middle">0.96 TiB/s</text>
+<rect x="1065" y="206" width="180" height="48" rx="0" fill="#ffffff" stroke="#999" stroke-width="1" stroke-dasharray="none"/>
+<text x="1155" y="237.7" fill="#103b80" font-size="22" font-weight="700" text-anchor="middle">4.67 TiB/s</text>
+<rect x="693" y="254" width="207" height="48" rx="0" fill="#ffffff" stroke="#999" stroke-width="1" stroke-dasharray="none"/>
+<text x="796.5" y="285.7" fill="#191919" font-size="22" font-weight="700" text-anchor="middle">通用写</text>
+<rect x="900" y="254" width="165" height="48" rx="0" fill="#ffffff" stroke="#999" stroke-width="1" stroke-dasharray="none"/>
+<text x="982.5" y="285.7" fill="#103b80" font-size="22" font-weight="700" text-anchor="middle">0.25 TiB/s</text>
+<rect x="1065" y="254" width="180" height="48" rx="0" fill="#ffffff" stroke="#999" stroke-width="1" stroke-dasharray="none"/>
+<text x="1155" y="285.7" fill="#103b80" font-size="22" font-weight="700" text-anchor="middle">3.23 TiB/s</text>
+<rect x="693" y="302" width="207" height="48" rx="0" fill="#e3effe" stroke="#999" stroke-width="1" stroke-dasharray="none"/>
+<text x="796.5" y="333.7" fill="#191919" font-size="22" font-weight="700" text-anchor="middle">缓存读</text>
+<rect x="900" y="302" width="165" height="48" rx="0" fill="#e3effe" stroke="#999" stroke-width="1" stroke-dasharray="none"/>
+<text x="982.5" y="333.7" fill="#103b80" font-size="22" font-weight="700" text-anchor="middle">6.3 TiB/s</text>
+<rect x="1065" y="302" width="180" height="48" rx="0" fill="#e3effe" stroke="#999" stroke-width="1" stroke-dasharray="none"/>
+<text x="1155" y="333.7" fill="#103b80" font-size="22" font-weight="700" text-anchor="middle">10.8 TiB/s</text>
+<rect x="693" y="350" width="207" height="48" rx="0" fill="#ffffff" stroke="#999" stroke-width="1" stroke-dasharray="none"/>
+<text x="796.5" y="381.7" fill="#191919" font-size="22" font-weight="700" text-anchor="middle">缓存写</text>
+<rect x="900" y="350" width="165" height="48" rx="0" fill="#ffffff" stroke="#999" stroke-width="1" stroke-dasharray="none"/>
+<text x="982.5" y="381.7" fill="#103b80" font-size="22" font-weight="700" text-anchor="middle">530 GiB/s</text>
+<rect x="1065" y="350" width="180" height="48" rx="0" fill="#ffffff" stroke="#999" stroke-width="1" stroke-dasharray="none"/>
+<text x="1155" y="381.7" fill="#103b80" font-size="22" font-weight="700" text-anchor="middle">858 GiB/s</text>
+<text x="968" y="434" fill="#191919" font-size="22" font-weight="700" text-anchor="middle">通用实例 240 节点，缓存实例 300 节点</text>
+<rect x="16" y="481" width="300" height="161" rx="14" fill="#ffffff" stroke="#103b80" stroke-width="3" stroke-dasharray="none"/>
+<rect x="16" y="481" width="300" height="46" rx="12" fill="#103b80" stroke="none" stroke-width="0" stroke-dasharray="none"/>
+<rect x="16" y="504" width="300" height="23" rx="0" fill="#103b80" stroke="none" stroke-width="0" stroke-dasharray="none"/>
+<text x="166" y="512.05" fill="#ffffff" font-size="23" font-weight="700" text-anchor="middle">整批缓存读延迟</text>
+<text x="166" y="581" fill="#103b80" font-size="34" font-weight="700" text-anchor="middle">14.7 ms</text>
+<text x="166" y="623" fill="#191919" font-size="22" font-weight="700" text-anchor="middle">单请求中位数</text>
+<rect x="331" y="481" width="300" height="161" rx="14" fill="#ffffff" stroke="#103b80" stroke-width="3" stroke-dasharray="none"/>
+<rect x="331" y="481" width="300" height="46" rx="12" fill="#103b80" stroke="none" stroke-width="0" stroke-dasharray="none"/>
+<rect x="331" y="504" width="300" height="23" rx="0" fill="#103b80" stroke="none" stroke-width="0" stroke-dasharray="none"/>
+<text x="481" y="512.05" fill="#ffffff" font-size="23" font-weight="700" text-anchor="middle">V4-Flash 命中率</text>
+<text x="481" y="581" fill="#103b80" font-size="34" font-weight="700" text-anchor="middle">约 95.0%</text>
+<text x="481" y="623" fill="#191919" font-size="22" font-weight="700" text-anchor="middle">一周平均</text>
+<rect x="646" y="481" width="300" height="161" rx="14" fill="#ffffff" stroke="#103b80" stroke-width="3" stroke-dasharray="none"/>
+<rect x="646" y="481" width="300" height="46" rx="12" fill="#103b80" stroke="none" stroke-width="0" stroke-dasharray="none"/>
+<rect x="646" y="504" width="300" height="23" rx="0" fill="#103b80" stroke="none" stroke-width="0" stroke-dasharray="none"/>
+<text x="796" y="512.05" fill="#ffffff" font-size="23" font-weight="700" text-anchor="middle">V4-Pro 命中率</text>
+<text x="796" y="581" fill="#103b80" font-size="34" font-weight="700" text-anchor="middle">97.6%</text>
+<text x="796" y="623" fill="#191919" font-size="22" font-weight="700" text-anchor="middle">一周平均</text>
+<rect x="961" y="481" width="300" height="161" rx="14" fill="#ffffff" stroke="#e6690c" stroke-width="3" stroke-dasharray="none"/>
+<rect x="961" y="481" width="300" height="46" rx="12" fill="#e6690c" stroke="none" stroke-width="0" stroke-dasharray="none"/>
+<rect x="961" y="504" width="300" height="23" rx="0" fill="#e6690c" stroke="none" stroke-width="0" stroke-dasharray="none"/>
+<text x="1111" y="512.05" fill="#ffffff" font-size="23" font-weight="700" text-anchor="middle">换盘时的 I/O 延迟</text>
+<text x="1111" y="581" fill="#e6690c" font-size="34" font-weight="700" text-anchor="middle">约 2 → 4 ms</text>
+<text x="1111" y="623" fill="#191919" font-size="22" font-weight="700" text-anchor="middle">单次恢复观测</text>
+<path d="M18 661 H1262" stroke="#424242" stroke-width="2" stroke-linejoin="round" stroke-dasharray="none" fill="none"/>
+<rect x="24" y="679" width="44" height="24" rx="5" fill="#103b80" stroke="none" stroke-width="0" stroke-dasharray="none"/>
+<text x="78" y="700" fill="#191919" font-size="21" font-weight="700" text-anchor="start">峰值与关键数据</text>
+<rect x="271" y="679" width="44" height="24" rx="5" fill="#e6690c" stroke="none" stroke-width="0" stroke-dasharray="none"/>
+<text x="325" y="700" fill="#191919" font-size="21" font-weight="700" text-anchor="start">恢复代价</text>
+<rect x="452" y="679" width="44" height="24" rx="5" fill="#a6a6a6" stroke="none" stroke-width="0" stroke-dasharray="none"/>
+<text x="506" y="700" fill="#191919" font-size="21" font-weight="700" text-anchor="start">读带宽均值</text>
+<text x="1179" y="700" fill="#424242" font-size="20" font-weight="500" text-anchor="end">图 3–5、7–8</text>
+<text x="1260" y="703" fill="#424242" font-size="22" font-weight="700" text-anchor="end">8/8</text>
+</svg>

@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1280 720" font-family="Noto Sans CJK SC, sans-serif"><title>普通文件和 KV Cache 的修复路径</title>
+<rect x="0" y="0" width="1280" height="720" rx="0" fill="#ffffff" stroke="none" stroke-width="0" stroke-dasharray="none"/>
+<text x="24" y="52" fill="#103b80" font-size="42" font-weight="700" text-anchor="start">普通文件和 KV Cache 的修复路径</text>
+<path d="M18 71 H1262" stroke="#103b80" stroke-width="4" stroke-linejoin="round" stroke-dasharray="none" fill="none"/>
+<rect x="18" y="188" width="314" height="318" rx="14" fill="#ffffff" stroke="#424242" stroke-width="3" stroke-dasharray="none"/>
+<rect x="18" y="188" width="314" height="50" rx="12" fill="#424242" stroke="none" stroke-width="0" stroke-dasharray="none"/>
+<rect x="18" y="213" width="314" height="25" rx="0" fill="#424242" stroke="none" stroke-width="0" stroke-dasharray="none"/>
+<text x="175" y="222.1" fill="#ffffff" font-size="26" font-weight="700" text-anchor="middle">4 + 2 条带示例</text>
+<rect x="35" y="269" width="85" height="60" rx="8" fill="#eaeaea" stroke="#424242" stroke-width="2" stroke-dasharray="none"/>
+<text x="77.5" y="307.05" fill="#191919" font-size="23" font-weight="700" text-anchor="middle">D1</text>
+<rect x="131" y="269" width="85" height="60" rx="8" fill="#eaeaea" stroke="#424242" stroke-width="2" stroke-dasharray="none"/>
+<text x="173.5" y="307.05" fill="#191919" font-size="23" font-weight="700" text-anchor="middle">D2</text>
+<rect x="227" y="269" width="85" height="60" rx="8" fill="#fff6ef" stroke="#e6690c" stroke-width="2" stroke-dasharray="6 4"/>
+<text x="269.5" y="307.05" fill="#e6690c" font-size="23" font-weight="700" text-anchor="middle">缺片</text>
+<rect x="35" y="345" width="85" height="60" rx="8" fill="#eaeaea" stroke="#424242" stroke-width="2" stroke-dasharray="none"/>
+<text x="77.5" y="383.05" fill="#191919" font-size="23" font-weight="700" text-anchor="middle">D4</text>
+<rect x="131" y="345" width="85" height="60" rx="8" fill="#eaeaea" stroke="#424242" stroke-width="2" stroke-dasharray="none"/>
+<text x="173.5" y="383.05" fill="#191919" font-size="23" font-weight="700" text-anchor="middle">P1</text>
+<rect x="227" y="345" width="85" height="60" rx="8" fill="#eaeaea" stroke="#424242" stroke-width="2" stroke-dasharray="none"/>
+<text x="269.5" y="383.05" fill="#191919" font-size="23" font-weight="700" text-anchor="middle">P2</text>
+<text x="175" y="449" fill="#191919" font-size="24" font-weight="700" text-anchor="middle">剩余分片足够解码</text>
+<text x="175" y="484" fill="#103b80" font-size="22" font-weight="700" text-anchor="middle">本次请求仍可读</text>
+<path d="M333 346 H391 V219 H451" stroke="#103b80" stroke-width="6" stroke-linejoin="round" stroke-dasharray="none" fill="none"/>
+<path d="M449 219 L517.9 219" stroke="#103b80" stroke-width="6" stroke-linejoin="round" stroke-dasharray="none" fill="none"/>
+<path d="M527 219 l-13 -7.539999999999999 l0 15.079999999999998Z" stroke="#103b80" stroke-width="1" stroke-linejoin="round" stroke-dasharray="none" fill="#103b80"/>
+<path d="M391 346 V493 H452" stroke="#103b80" stroke-width="6" stroke-linejoin="round" stroke-dasharray="none" fill="none"/>
+<path d="M449 493 L517.9 493" stroke="#103b80" stroke-width="6" stroke-linejoin="round" stroke-dasharray="none" fill="none"/>
+<path d="M527 493 l-13 -7.539999999999999 l0 15.079999999999998Z" stroke="#103b80" stroke-width="1" stroke-linejoin="round" stroke-dasharray="none" fill="#103b80"/>
+<rect x="530" y="96" width="731" height="242" rx="14" fill="#ffffff" stroke="#103b80" stroke-width="3" stroke-dasharray="none"/>
+<rect x="530" y="96" width="731" height="50" rx="12" fill="#103b80" stroke="none" stroke-width="0" stroke-dasharray="none"/>
+<rect x="530" y="121" width="731" height="25" rx="0" fill="#103b80" stroke="none" stroke-width="0" stroke-dasharray="none"/>
+<text x="895.5" y="130.8" fill="#ffffff" font-size="28" font-weight="700" text-anchor="middle">普通文件</text>
+<rect x="548" y="168" width="328" height="68" rx="8" fill="#eaeaea" stroke="#424242" stroke-width="2" stroke-dasharray="none"/>
+<text x="712" y="210.75" fill="#191919" font-size="25" font-weight="700" text-anchor="middle">存储端主动重建</text>
+<rect x="896" y="168" width="345" height="68" rx="8" fill="#ffffff" stroke="#103b80" stroke-width="2" stroke-dasharray="none"/>
+<text x="1068.5" y="210.75" fill="#103b80" font-size="25" font-weight="700" text-anchor="middle">客户端限速协助</text>
+<path d="M896 240 L896 258.9" stroke="#103b80" stroke-width="4" stroke-linejoin="round" stroke-dasharray="none" fill="none"/>
+<path d="M896 268 l7.539999999999998 -13 l-15.079999999999998 9.233836865571043e-16Z" stroke="#103b80" stroke-width="1" stroke-linejoin="round" stroke-dasharray="none" fill="#103b80"/>
+<rect x="548" y="269" width="693" height="52" rx="8" fill="#e3effe" stroke="#103b80" stroke-width="2" stroke-dasharray="none"/>
+<text x="894.5" y="303.4" fill="#103b80" font-size="24" font-weight="700" text-anchor="middle">恢复完整冗余</text>
+<rect x="530" y="369" width="731" height="242" rx="14" fill="#ffffff" stroke="#103b80" stroke-width="3" stroke-dasharray="none"/>
+<rect x="530" y="369" width="731" height="50" rx="12" fill="#103b80" stroke="none" stroke-width="0" stroke-dasharray="none"/>
+<rect x="530" y="394" width="731" height="25" rx="0" fill="#103b80" stroke="none" stroke-width="0" stroke-dasharray="none"/>
+<text x="895.5" y="403.8" fill="#ffffff" font-size="28" font-weight="700" text-anchor="middle">可重算的 KV Cache</text>
+<rect x="548" y="441" width="328" height="68" rx="8" fill="#eaeaea" stroke="#424242" stroke-width="2" stroke-dasharray="none"/>
+<text x="712" y="483.75" fill="#191919" font-size="25" font-weight="700" text-anchor="middle">存储端不主动重建</text>
+<rect x="896" y="441" width="345" height="68" rx="8" fill="#ffffff" stroke="#103b80" stroke-width="2" stroke-dasharray="none"/>
+<text x="1068.5" y="483.75" fill="#103b80" font-size="25" font-weight="700" text-anchor="middle">降级读按概率修复</text>
+<path d="M896 513 L896 531.9" stroke="#103b80" stroke-width="4" stroke-linejoin="round" stroke-dasharray="none" fill="none"/>
+<path d="M896 541 l7.539999999999998 -13 l-15.079999999999998 9.233836865571043e-16Z" stroke="#103b80" stroke-width="1" stroke-linejoin="round" stroke-dasharray="none" fill="#103b80"/>
+<rect x="548" y="542" width="693" height="52" rx="8" fill="#fff6ef" stroke="#e6690c" stroke-width="2" stroke-dasharray="none"/>
+<text x="894.5" y="576.4" fill="#e6690c" font-size="24" font-weight="700" text-anchor="middle">冷块可等到淘汰</text>
+<rect x="20" y="544" width="430" height="73" rx="8" fill="#ffffff" stroke="#424242" stroke-width="2" stroke-dasharray="none"/>
+<text x="235" y="588.55" fill="#191919" font-size="23" font-weight="700" text-anchor="middle">热块多次被读，修复机会更多</text>
+<text x="449" y="196" fill="#103b80" font-size="21" font-weight="700" text-anchor="middle">需持久化</text>
+<text x="451" y="470" fill="#103b80" font-size="21" font-weight="700" text-anchor="middle">可重算</text>
+<path d="M18 661 H1262" stroke="#424242" stroke-width="2" stroke-linejoin="round" stroke-dasharray="none" fill="none"/>
+<rect x="24" y="679" width="44" height="24" rx="5" fill="#103b80" stroke="none" stroke-width="0" stroke-dasharray="none"/>
+<text x="78" y="700" fill="#191919" font-size="21" font-weight="700" text-anchor="start">修复机制</text>
+<rect x="205" y="679" width="44" height="24" rx="5" fill="#e6690c" stroke="none" stroke-width="0" stroke-dasharray="none"/>
+<text x="259" y="700" fill="#191919" font-size="21" font-weight="700" text-anchor="start">缺片与延迟修复</text>
+<rect x="452" y="679" width="44" height="24" rx="5" fill="#a6a6a6" stroke="none" stroke-width="0" stroke-dasharray="none"/>
+<text x="506" y="700" fill="#191919" font-size="21" font-weight="700" text-anchor="start">数据分片与角色</text>
+<text x="1179" y="700" fill="#424242" font-size="20" font-weight="500" text-anchor="end">§4、§6.2</text>
+<text x="1260" y="703" fill="#424242" font-size="22" font-weight="700" text-anchor="end">7/8</text>
+</svg>
