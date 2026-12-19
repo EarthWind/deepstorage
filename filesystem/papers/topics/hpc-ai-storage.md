@@ -1,6 +1,6 @@
 # 面向 HPC 与 AI/ML 训练负载的分布式存储论文调研（2020–2026）
 
-> 调研日期：2026-08-15
+> 初次调研于 2026-08-15，近期论文补充于 2026-12-19。本次补充 Middleware 主会与 PDSW 研讨会的工作。
 >
 > 范围说明：本文调研 2020 年（含）之后发表的、面向 HPC（burst buffer、checkpoint、超算 I/O）与 AI/ML 训练负载（数据加载、缓存、模型 checkpoint）的分布式文件系统与存储系统论文，来源以 FAST / SC / OSDI / SOSP / ATC / NSDI / EuroSys / IPDPS 等会议为主。所有论文均通过 Web 检索核实了真实性、出处与年份；个别未能二次确认的细节以"待确认"标注。工业界大规模生产系统（Tectonic、Colossus 等）由 `industry-production-systems.md` 覆盖，本文仅从 AI 训练 I/O 角度对 Tectonic-Shift 作简述并交叉引用。
 
@@ -135,6 +135,24 @@ AI 训练的 I/O 模式与传统 HPC 明显不同：
 - **设计启示**：
   - 印证了"文件系统 KV 化"（inode/dentry/extent 全 KV 化）的大方向；分片策略上，Range + Raft（强一致、可分裂）与一致性 hash（最终一致、静态均衡）各有取舍，前者更适合作为持久共享存储而非临时 BB。
 
+### 2.7 CASTOR
+
+[Measurement-Driven Contention-Aware, Herd-Safe Stripe Placement for Lustre](https://sc26.supercomputing.org/proceedings/workshops/workshop_pages/ws_pdsw103.html)，Zhaobin Zhu、Sarah Neuwirth，PDSW 2026。
+
+三个生产 Lustre 系统的测量表明，繁忙与空闲的对象存储目标（OST）会随时间变化。CASTOR 用小规模写探针判断当前差异值不值得调整，再从较空闲的目标中随机选择，避免多个作业同时挤向一个 OST。验证时应让多个作业并发启动，并把探测时间计入总耗时。
+
+### 2.8 Copy2
+
+[Copy2: Data Sync Tool For High Performance Storages](https://sc26.supercomputing.org/proceedings/workshops/workshop_pages/ws_pdsw120.html)，Aiden Lambert、Aaron Jezghani、Deepa Phanish，PDSW 2026。
+
+Copy2 面向 Lustre 和 VAST Data 等系统间的大规模迁移，结合细粒度并行目录遍历、基于 inode 的硬链接识别和异步 I/O。迁移验收除了核对字节数，还要检查多个目录项是否仍指向同一文件，以及文件数增长时的峰值内存。
+
+### 2.9 SHIO
+
+[A Tale of Scale: Enabling Scalable and Holistic Storage QoS for Exascale HPC Systems](https://doi.org/10.1145/3801927.3858650)，Mariana Miranda 等，Middleware 2026。
+
+SHIO 用全局控制器协调跨域作业，集群控制器负责本地策略，Prosha 将带宽分配计算分散到两层。[作者公开版](https://rgmacedo.github.io/files/2026/middleware-shio/middleware26-shio.pdf)在 Frontera 上使用最多 2,000 个计算节点，协调最多 10 万个数据面执行单元。比较控制面规模时，应分别报告节点数、执行单元数和策略生效延迟。
+
 ---
 
 ## 3. AI 训练方向：面向 AI 负载的分布式文件系统
@@ -142,7 +160,7 @@ AI 训练的 I/O 模式与传统 HPC 明显不同：
 ### 3.1 3FS（Fire-Flyer File System, DeepSeek）
 
 - **作者/机构**：DeepSeek-AI（幻方/High-Flyer 血统）；相关正式论文为 "Fire-Flyer AI-HPC: A Cost-Effective Software-Hardware Co-Design for Deep Learning"（Wei An 等 52 位作者，DeepSeek-AI）
-- **会议年份**：Fire-Flyer AI-HPC 发表于 SC 2024（arXiv:2408.14158，其中描述 3FS 在整体软硬件栈中的角色）；3FS 本身于 2025-02 开源并发布设计文档（无独立会议论文，属技术报告/开源设计说明）
+- **会议年份**：Fire-Flyer AI-HPC 发表于 SC 2024（arXiv:2408.14158，其中描述 3FS 在整体软硬件栈中的角色）；3FS 本身于 2025-02 开源并发布设计文档。2026 年 12 月公开的[独立系统论文](../3fs-fast2027/deep-read.md)已被 FAST 2027 录用，以下介绍早期版本。
 - **链接**：<https://dl.acm.org/doi/10.1109/SC41406.2024.00089>；<https://arxiv.org/abs/2408.14158>；<https://github.com/deepseek-ai/3FS>；逐节精读：[3fs-fireflyer-sc2024.md](../3fs-fireflyer-sc2024/deep-read.md)
 - **目标负载**：AI 训练与推理的全链路存储：训练数据随机读、checkpoint 读写、KVCache 分层。设计上**以聚合读带宽为第一目标**（客户端直连存储、读任意副本、USRBIO 零拷贝）。
 - **核心设计**：
@@ -229,6 +247,12 @@ AI 训练的 I/O 模式与传统 HPC 明显不同：
 - **简述**：Kubernetes 上的"数据集"抽象与弹性缓存编排：把 Alluxio/JuiceFS 等缓存系统包装为可观测、可弹性伸缩、自愈的缓存服务，训练作业以统一方式访问异构底层存储并获得透明加速。与 DFS 的关系是**编排层**而非文件系统本体，故仅简述。
 - **设计启示**：DFS 若进入云原生 AI 场景，应提供 CSI 驱动与 Fluid runtime 对接点，把自身定位为 Fluid 之下的高性能持久层。
 
+### 4.5 Nimbus
+
+[Sharing a Fabric with Collective Communication: Two Storage Penalties in DL Training](https://sc26.supercomputing.org/proceedings/workshops/workshop_pages/ws_pdsw101.html)，Chen Wang、Wenzhao Wu、Hyojin Kim、Jae-Seung Yeom，PDSW 2026。
+
+作者在 Slingshot-11 上运行 GNN 训练，观察到两种停顿。并行文件系统读取会拖长 DataLoader 等待时间，若存储和集合通信还共享同一流量类别，all-reduce 也会受阻。隔离流量类别主要改善后者。Nimbus 把数据预置到节点本地 NVMe，评估收益时还需计入首次预置的成本。
+
 ---
 
 ## 5. Checkpoint 存储方向
@@ -308,6 +332,10 @@ AI 训练的 I/O 模式与传统 HPC 明显不同：
 | Check-N-Run | NSDI 2022 | 推荐模型 checkpoint | 差分 checkpoint + 量化，写带宽降 6–17× |
 | Gemini | SOSP 2023 | LLM 训练故障恢复 | checkpoint 进主机 CPU 内存，近优放置 + 流量交织，恢复快 13× |
 | ByteCheckpoint | NSDI 2025 | 大模型全流程 checkpoint | 并行策略无关表示 + 加载时 resharding + 全栈 I/O 优化 |
+| CASTOR | PDSW 2026 | HPC 存储 | 探测 Lustre 各 OST 的实时竞争程度，按作业决定是否调整条带放置 |
+| Copy2 | PDSW 2026 | HPC 存储 | 并行遍历元数据，在内存受限的跨文件系统迁移中保留硬链接 |
+| SHIO | Middleware 2026 | HPC 存储 | 分层控制器为跨节点作业协调共享文件系统带宽 |
+| Nimbus | PDSW 2026 | 分布式训练 | 区分共享网络上的数据加载长尾与集合通信阻塞 |
 
 ---
 

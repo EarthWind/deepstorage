@@ -14,7 +14,7 @@
 4. [Alibaba Fisc（FAST 2023）](#4-alibaba-fisc-fast-2023)
 5. [Baidu CFS（EuroSys 2023）](#5-baidu-cfs-eurosys-2023)
 6. [InfiniFS（FAST 2022，清华 + Alibaba）](#6-infinifs-fast-2022)
-7. [DeepSeek Fire-Flyer AI-HPC 与 3FS（SC 2024 / 开源项目）](#7-deepseek-fire-flyer-ai-hpc-与-3fs)
+7. [DeepSeek Fire-Flyer AI-HPC 与 3FS（SC 2024 / 开源项目 / FAST 2027 已录用）](#7-deepseek-fire-flyer-ai-hpc-与-3fs)
 8. [Huawei FalconFS（NSDI 2026 / arXiv 2025）](#8-huawei-falconfs-nsdi-2026)
 9. [Google Colossus（非论文：官方博客）与 CacheSack（ATC 2022）](#9-google-colossus-与-cachesack)
 10. [其他相关工作简述](#10-其他相关工作简述)
@@ -241,7 +241,7 @@ Pangu 是阿里统一存储底座（支撑 EBS、OSS、NAS、PolarDB、MaxComput
 
 ### 7.2 3FS（Fire-Flyer File System，开源项目，2025-02）
 
-- **性质标注**：**截至本调研日期，3FS 本体没有独立的正式会议论文**，其权威技术资料为 GitHub 开源仓库与官方设计文档（design notes），发布于 2025 年 2 月 DeepSeek Open Source Week。相关系统描述另见 Fire-Flyer AI-HPC 论文（上）。
+- 以下内容依据 2025 年开源设计说明。2026 年 12 月公开的独立系统论文见下一节。
 - **项目链接**：<https://github.com/deepseek-ai/3FS>
 
 #### 核心架构设计（据官方仓库文档）
@@ -263,6 +263,10 @@ Pangu 是阿里统一存储底座（支撑 EBS、OSS、NAS、PolarDB、MaxComput
 - "元数据下沉到事务 KV（FoundationDB）+ 无状态元数据服务"再次得到验证（与 Tectonic/ZippyDB 同构）；新系统的元数据服务可考虑架在嵌入式事务 KV + Raft 之上，而不是自造持久化格式；
 - **CRAQ 是副本一致性协议的务实选择**：比 Raft-per-chunk 简单，读扩展性好，适合读多写少的 AI 负载；存储节点的副本协议选型可将 chain replication/CRAQ 与 Raft、主从复制一起纳入评估；
 - 面向 AI 场景的增值特性（随机读 dataloader、并行 checkpoint、KVCache）说明 DFS 的竞争力越来越取决于"贴负载"的上层能力。
+
+### 7.3 3FS 独立系统论文（2026-12-18 公开，FAST 2027 已录用）
+
+[3FS: A High-Bandwidth Distributed File System for AI Infrastructure](https://www.usenix.org/conference/fast27/presentation/zhou) 报告多个实例合计约 1 EiB 的生产部署。普通文件支持逐块转换副本与纠删码，推理缓存使用独立的 300 节点集群。比较不同版本时应区分通用文件、缓存和 HDD 归档负载，详见[逐章精读与实验口径](../3fs-fast2027/deep-read.md)。
 
 ---
 
@@ -369,6 +373,7 @@ CacheSack 是 **Colossus Flash Cache**（Colossus 的通用 flash 缓存服务�
 | InfiniFS: An Efficient Metadata Service for Large-Scale Distributed Filesystems | 清华 + Alibaba | FAST 2022 | 目录访问/内容元数据解耦 + 推测路径解析 + 乐观客户端缓存，支撑千亿文件元数据服务 |
 | Fire-Flyer AI-HPC: A Cost-Effective Software-Hardware Co-Design for Deep Learning | DeepSeek-AI | SC 2024 (arXiv 2408.14158) | 万卡 PCIe A100 集群软硬协同（含 3FS 存储底座），成本减半、能耗降 40% |
 | 3FS（Fire-Flyer File System） | DeepSeek-AI | 开源项目 2025（非论文） | FoundationDB 元数据 + CRAQ 强一致链复制的全闪 RDMA DFS，180 节点 6.6 TiB/s 读吞吐 |
+| [3FS 独立系统论文](../3fs-fast2027/deep-read.md) | DeepSeek-AI | 2026-12 公开，FAST 2027 已录用 | 普通文件按块切换副本与 EC，推理缓存按访问热度修复 |
 | FalconFS: Distributed File System for Large-Scale Deep Learning Pipeline | Huawei | NSDI 2026 (arXiv 2025) | 无状态客户端 + 服务端路径解析 + 惰性命名空间复制，DL 小文件吞吐最高 12.81x，万卡 NPU 生产验证 |
 | Colossus（A peek behind Colossus） | Google | 官方博客 2021（非论文） | Curator/Custodian 控制面 + BigTable 元数据 + D server 数据面，单集群 exabyte 级 |
 | CacheSack: Admission Optimization for Google Datacenter Flash Caches | Google | ATC 2022 | Colossus Flash Cache 的背包建模准入优化，TCO 降 7.7%、flash 磨损降 17.8% |

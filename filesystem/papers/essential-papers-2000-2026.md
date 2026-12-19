@@ -1,8 +1,8 @@
-# 分布式文件存储重要论文清单（2000 – 2026.08）
+# 分布式文件存储重要论文清单（2000 – 2026.12 选录）
 
-> 整理日期：2026-09-09
+> 初次整理于 2026-09-09，2026-12-19 增补 DeepSeek 3FS 系统论文。
 >
-> 覆盖范围：2000 年 1 月至 2026 年 8 月发表的分布式文件系统、对象/Blob 存储及其直接依赖的基础设施论文。以 SOSP / OSDI / FAST / ATC / NSDI / EuroSys / SC / SIGMOD / VLDB / SoCC / ASPLOS 等会议为主，少数具有奠基意义的期刊文章、技术报告和官方文档单独标注为"非同行评审"。
+> 覆盖范围：2000 年 1 月至 2026 年 8 月发表的论文为主，另选录此后公开的分布式文件系统、对象/Blob 存储及其直接依赖的基础设施论文。以 SOSP / OSDI / FAST / ATC / NSDI / EuroSys / SC / SIGMOD / VLDB / SoCC / ASPLOS 等会议为主，少数具有奠基意义的期刊文章、技术报告和官方文档单独标注为"非同行评审"。
 >
 > 选取标准：满足以下至少一条——(1) 定义了一条被后续系统反复采用的架构路线；(2) 描述了真实大规模生产系统并公开了关键设计与数据；(3) 给出了被广泛引用的实证研究或理论结果；(4) 是理解现代分布式存储必须掌握的基础组件（共识、复制、纠删码）。
 >
@@ -13,7 +13,7 @@
 - 每张表按年份升序排列，"为什么重要"一栏是本清单的定位判断，不是论文摘要。
 - 第 1 节是从全部条目中挑出的 25 篇核心必读，适合作为入门路线；其余各节按主题展开。
 - 文末第 12 节给出按年份的总索引，便于查漏。
-- 截至整理日，2026 年 7 月举办的 OSDI / ATC 2026 论文尚未纳入核实范围，后续需补充。
+- 2026 年下半年增补仅选取代表作。OSDI、ATC 等会议的更多条目见[分类总索引](README.md#6-论文分类索引)。
 
 ## 1. 核心必读 25 篇
 
@@ -85,6 +85,7 @@
 | 2025 | 3FS（Fire-Flyer File System）设计说明与开源 | DeepSeek | 开源报告（非同行评审） | 无状态元数据 + FoundationDB + CRAQ 链复制 + 全闪存 RDMA，当前 AI 存储的公开参考实现 |
 | 2026 | FalconFS: Distributed File System for Large-Scale Deep Learning Pipeline | Huawei / 上交 IPADS | NSDI | 深度学习流水线下的单 RPC 路径解析与元数据布局 |
 | 2026 | Discard-Based GC for Distributed Log-Structured Storage | ByteDance | FAST | 日志结构分布式存储的空间回收，用 discard 取代 compaction |
+| 2026 | [3FS: A High-Bandwidth Distributed File System for AI Infrastructure](3fs-fast2027/deep-read.md) | DeepSeek-AI | FAST 2027（已录用） | 2026-12 公开，给出副本与 EC 转换、故障恢复和生产集群数据 |
 
 ## 3. 元数据服务与命名空间扩展
 
@@ -188,6 +189,7 @@
 | 2025 | ByteCheckpoint: A Unified Checkpointing System for Large Foundation Models | ByteDance / HKU | NSDI | 大模型训练 checkpoint 的统一存储层 |
 | 2025 | 3FS | DeepSeek | 开源报告 | 见第 2 节 |
 | 2026 | FalconFS | Huawei / 上交 IPADS | NSDI | 见第 2 节 |
+| 2026 | [3FS 独立系统论文](3fs-fast2027/deep-read.md) | DeepSeek-AI | FAST 2027（已录用） | 见第 2 节 |
 
 ## 8. 客户端、缓存与 FUSE
 
@@ -241,7 +243,7 @@
 
 | 本仓库系统调研 | 直接相关论文 |
 |----------------|--------------|
-| [3FS](../project/3fs/README.md) | Fire-Flyer SC 2024、3FS 开源报告、CRAQ ATC 2009、FoundationDB SIGMOD 2021 |
+| [3FS](../project/3fs/README.md) | Fire-Flyer SC 2024、3FS 开源报告、[3FS 系统论文](3fs-fast2027/deep-read.md)、CRAQ ATC 2009、FoundationDB SIGMOD 2021 |
 | [BeeGFS](../project/beegfs/README.md) | 无同行评审论文；参照 PVFS、GPFS、Lustre 与 A Year in the Life SC 2018 |
 | [CephFS](../project/cephfs/README.md) | Ceph OSDI 2006、CRUSH SC 2006、RADOS PDSW 2007、Dynamic Metadata SC 2004、Mantle SC 2015、BlueStore SOSP 2019 |
 | [CubeFS](../project/cubefs/README.md) | ChubaoFS SIGMOD 2019 |
@@ -281,4 +283,4 @@
 | 2023 | Pangu (FAST)；Fisc (FAST)；Baidu CFS (EuroSys)；SingularFS (ATC)；λFS (ASPLOS)；FileScale (SoCC)；Tectonic-Shift (ATC)；Perseus (FAST)；HadaFS (FAST)；Wide LRC (FAST)；ParaRC (FAST)；Gemini (SOSP)；DPFS (SYSTOR)；UnifyFS (IPDPS)；SHADE (FAST)；SiloD (EuroSys) |
 | 2024 | RFUSE (FAST)；EBS Glory (FAST)；Metis (FAST)；Fire-Flyer (SC)；DPC (ICPP) |
 | 2025 | ByteCheckpoint (NSDI)；Mantle (SOSP)；HMFS (SoCC)；DFUSE (SoCC)；Famfs (FAST poster)；3FS 开源报告；FUSE-over-io_uring (Linux 6.14) |
-| 2026（至 8 月） | FalconFS (NSDI)；MesaFS (EuroSys)；SwitchFS (EuroSys)；Discard-Based GC (FAST) |
+| 2026（选录） | FalconFS (NSDI)；MesaFS (EuroSys)；SwitchFS (EuroSys)；Discard-Based GC (FAST)；[3FS](3fs-fast2027/deep-read.md)（12 月公开，FAST 2027 已录用） |

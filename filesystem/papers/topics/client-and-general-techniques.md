@@ -1,6 +1,6 @@
 # 分布式文件系统通用技术论文调研：客户端接口、缓存一致性、纠删码与可靠性
 
-> 调研日期：2026-08-15
+> 初次调研于 2026-08-15，近期论文补充于 2026-12-19。本次补充 Ceph 运维、客户端压缩布局和编码共识。
 >
 > 范围说明：本文调研 2020 年（含）之后发表于 FAST / OSDI / ATC / EuroSys / SoCC / HotStorage / ACM TOS 等会议与期刊的、与分布式文件系统相关的通用技术论文，覆盖四个主题：客户端接口（FUSE 及其替代方案）、缓存一致性与元数据事务、纠删码（erasure coding）与数据修复、可靠性实证研究与 crash consistency。所有论文均已通过 Web 检索核实真实性、会议与年份；个别信息不确定处以"待确认"标注。每篇论文附面向分布式文件系统设计者的设计启示。
 
@@ -59,6 +59,12 @@ FUSE 是分布式文件系统挂载 POSIX 接口最常见的途径（CephFS、Gl
 - **核心设计**：用 DPU 承载 virtio-fs 后端，将文件系统客户端（如 NFS 客户端）完全运行在 DPU 上，主机侧仅通过 virtio-fs 队列与之交互，实现主机零客户端代码。
 - **关键结果**：主机每 I/O 内核态 CPU 周期为内核 NFS 客户端的 1/4.4（指令数 −62.8%，IPC 0.57→0.94；DPU 侧周期未计入）；框架基础延迟约 40 µs，4 KiB 峰值 327K 读 IOPS；I/O 深度 ≥4 时吞吐比主机 NFS 高 12%–32%，但深度 ≤3 时低 11%–21%，单次 4 KiB 读延迟 91.5 µs vs 71.2 µs。受单 virtio 队列、队列深度 ≤16 和 BlueField-2 ARM 核性能限制。
 - **设计启示**：与 Fisc 同方向的佐证：virtio-fs 是"FUSE 语义 + 硬件队列"的标准化形态。客户端协议若保持简洁（请求/响应无复杂本地状态），未来迁移到 DPU/virtio-fs 形态的成本会低得多。
+
+### 1.6 SkyFS
+
+[Similarity-Aware Client-Side Reordering for Server-Side Storage Compression in Distributed File Systems](https://arxiv.org/abs/2611.22847)，Yuanhong Huang 等，2026 年 11 月 17 日公开于 arXiv（预印本）。
+
+SkyFS 客户端对样本试压缩，在有限的写入窗口里把相似块放进同一压缩记录，读取时借助窗口内映射还原逻辑顺序。后端沿用 OpenZFS 的 Zstd。评估时要把节省的物理空间与客户端构建布局的 CPU 开销、乱序读取开销一起衡量。
 
 ---
 
@@ -158,6 +164,12 @@ FUSE 是分布式文件系统挂载 POSIX 接口最常见的途径（CephFS、Gl
 - **关键结果**：揭示修复带宽与最大修复负载之间的权衡；相比集中式修复显著缩短修复时间（具体倍数待确认；后续扩展工作 HyperParaRC 发表于 ACM TOS 2025）。
 - **设计启示**：若初期采用 RS 码，可暂不引入 MSR 的复杂度；但"修复负载（单点带宽瓶颈）与修复带宽（总流量）是两个不同优化目标"这一结论普适——修复管线应做成部分解码可在中间节点聚合的形态（partial repair），为后续升级留接口。
 
+### 3.6 Fast-eAID
+
+[Fast Paxos meets Erasure-Codes and Elastic Quorums](https://arxiv.org/abs/2612.12481)，Rithwik Kerur、Dahlia Malkhi、Amit Wieder，2026 年 12 月 8 日公开于 arXiv（预印本）。
+
+提议者可按提案选择法定人数，在单个接收者的数据量和需要等待的响应数之间取舍。发生竞争或故障时，领导者必须判断不同轮次、不同法定人数留下的片段是否约束后续取值。论文关注崩溃故障下的共识安全性，不能从单轮快速路径直接推算文件写入延迟。
+
 ---
 
 ## 4. 可靠性实证研究与 Crash Consistency
@@ -212,6 +224,12 @@ FUSE 是分布式文件系统挂载 POSIX 接口最常见的途径（CephFS、Gl
 - **关键结果**：相比既有工具覆盖更多样的输入分区，在多个文件系统中发现不一致与 bug（具体数量待确认）；框架与 RefFS 均已开源。
 - **设计启示**：差分测试对自研文件系统极其划算：以本地 ext4（或内存参考实现）为 oracle，对被测系统的 FUSE 挂载点回放同一 syscall 序列比对结果，能在协议/元数据实现早期扫出大量语义偏差；输入分区加权思想可直接用于随机化测试生成器。
 
+### 4.6 CephMaestro
+
+[CephMaestro: A Safety-Gated AI Agent for Natural-Language Ceph Storage Management](https://arxiv.org/abs/2611.35236)，Vladislav Esaulov、Lipeng Wan，ICPADS 2026。
+
+模型将自然语言请求分解为工具调用，独立的执行模块负责风险分级、试运行、确认、限流和审计。论文用 122 条管理提示测试工作流。评估 Ceph 运维助手时，要分别看诊断是否正确、危险变更能否被拦截。测试集中的拦截结果不能保证生产集群里所有操作都安全。[会议日程](https://www.cloud-conf.net/icpads2026/program.html)列出了这篇论文。
+
 ---
 
 ## 5. 汇总表
@@ -237,6 +255,9 @@ FUSE 是分布式文件系统挂载 POSIX 接口最常见的途径（CephFS、Gl
 | PFault PFS 故障研究 | ACM TOS 2021 | 可靠性实证 | 故障注入实证 Lustre/BeeGFS 恢复与日志缺陷（LFSCK 挂起、错修等） |
 | PFS Crash-Consistency Bugs | HotStorage 2020 | crash consistency | 将崩溃一致性测试扩展到并行文件系统并发现真实 bug |
 | Metis | FAST 2024 | crash consistency/测试 | 输入分区可配置的文件系统模型检查 + 参考实现差分比对 |
+| CephMaestro | ICPADS 2026 | Ceph 运维 | 把 Ceph 运维计划与变更执行分开，按风险决定是否需要确认 |
+| SkyFS | arXiv 2026（预印本） | 客户端布局 | 客户端在有限窗口内重排相似块，提升服务端压缩率 |
+| Fast-eAID | arXiv 2026（预印本） | 编码共识 | 用纠删码分散提案数据，快速路径和领导者接管路径复用同一编码 |
 
 ---
 

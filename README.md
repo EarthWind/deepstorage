@@ -38,7 +38,7 @@ deepstorage/
 
 ## 论文清单与论文调研
 
-[filesystem/papers/](filesystem/papers/README.md) 是论文总索引：约 290 篇论文分 6 类 12 个系列（S01–S12），每篇标注解读状态（✅ 全套 / 📄 精读 / 📝 简述 / 📌 列名 / ⬜ 未收录）与补充优先级。每篇已解读论文有独立目录：`deep-read.md` 逐章精读；全套论文另有 PDF、故事版等 HTML 解读，以及 `illustrated/` 下的图解与配图。[重要论文清单](filesystem/papers/essential-papers-2000-2026.md) 给出核心必读 25 篇与按年份索引。
+[filesystem/papers/](filesystem/papers/README.md) 是论文总索引：304 篇论文分 6 类 12 个系列（S01–S12），每篇标注解读状态（✅ 全套 / 📄 精读 / 📝 简述 / 📌 列名 / ⬜ 未收录）与补充优先级。每篇已解读论文有独立目录：`deep-read.md` 逐章精读；全套论文另有 PDF、故事版等 HTML 解读，以及 `illustrated/` 下的图解与配图。[重要论文清单](filesystem/papers/essential-papers-2000-2026.md) 给出核心必读 25 篇与按年份索引。
 
 `topics/` 下的主题详解收录 2020 年（含）之后发表于 FAST / OSDI / SOSP / ATC / EuroSys / NSDI / ASPLOS / SC / SoCC 等会议的分布式文件系统论文，以及少量经核实的工业界技术报告，按五个方向组织：
 
