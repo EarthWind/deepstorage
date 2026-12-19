@@ -40,6 +40,7 @@ filesystem/papers/
     ├── deep-read.md                 逐章精读（解读正文）
     ├── <论文>.pdf                   论文原文本地副本（全套才有）
     ├── storytelling.html            故事版解读（全套才有；部分另有 academic.html、concise.html）
+    ├── wechat.html                  公众号复制稿（部分论文另附横版与方形封面）
     └── illustrated/                 生成的产物：图解速览 md、NN-*.png 配图，及其生成源（prompts/*.json + generate.sh，或 src/ 绘图脚本）
 ```
 
@@ -83,12 +84,12 @@ filesystem/papers/
 | S09 | 纠删码与冗余管理 | 28 | 0 | 0 | 5 | 6 | 17 |
 | **五、HPC 与 AI** | | | | | | | |
 | S10 | 并行文件系统与 HPC | 31 | 0 | 1 | 7 | 8 | 15 |
-| S11 | AI 训练存储与 checkpoint | 26 | 1 | 3 | 9 | 1 | 12 |
+| S11 | AI 训练存储与 checkpoint | 26 | 2 | 2 | 9 | 1 | 12 |
 | **六、可靠性** | | | | | | | |
 | S12 | 可靠性、故障实证与测试验证 | 42 | 0 | 0 | 4 | 12 | 26 |
-| **合计** | | **304** | **4** | **22** | **40** | **80** | **158** |
+| **合计** | | **304** | **5** | **21** | **40** | **80** | **158** |
 
-已完成解读（✅ + 📄）26 篇，其中全套 4 篇。
+已完成解读（✅ + 📄）26 篇，其中全套 5 篇。
 
 ## 4. 已完成解读
 
@@ -98,6 +99,7 @@ filesystem/papers/
 | S05 | InfiniFS | FAST 2022 | ✅ | [精读](infinifs-fast2022/deep-read.md) | [8 张](infinifs-fast2022/illustrated/README.md) | [故事版](infinifs-fast2022/storytelling.html) |
 | S05 | CFS（Baidu） | EuroSys 2023 | ✅ | [精读](cfs-eurosys2023/deep-read.md) | [8 张](cfs-eurosys2023/illustrated/README.md) | [故事版](cfs-eurosys2023/storytelling.html) |
 | S11 | Tectonic-Shift | ATC 2023 | ✅ | [精读](tectonic-shift-atc2023/deep-read.md) | [7 张](tectonic-shift-atc2023/illustrated/tectonic-shift-illustrated.md) | [故事版](tectonic-shift-atc2023/storytelling.html) · [学术版](tectonic-shift-atc2023/academic.html) · [精炼版](tectonic-shift-atc2023/concise.html) |
+| S11 | 3FS 独立系统论文 | FAST 2027（已录用，2026-12 公开） | ✅ | [精读](3fs-fast2027/deep-read.md) | [8 张](3fs-fast2027/illustrated/README.md) | [故事版](3fs-fast2027/storytelling.html) · [公众号稿](3fs-fast2027/wechat.html) |
 | S01 | Colossus（2021 博客 + 2025 续篇） | 官方博客 | 📄 | [精读](colossus-blog2021/deep-read.md) | | |
 | S03 | 盘古 2.0 | FAST 2023 | 📄 | [精读](pangu-fast2023/deep-read.md) | | |
 | S03 | Fisc | FAST 2023 | 📄 | [精读](fisc-fast2023/deep-read.md) | | |
@@ -119,9 +121,8 @@ filesystem/papers/
 | S10 | DAOS | SCFA 2020 | 📄 | [精读](daos-scfa2020/deep-read.md) | | |
 | S11 | Fire-Flyer AI-HPC | SC 2024 | 📄 | [精读](fireflyer-aihpc-sc2024/deep-read.md) | | |
 | S11 | 3FS / Fire-Flyer File System | SC 2024 + 2025 开源报告 | 📄 | [精读](3fs-fireflyer-sc2024/deep-read.md) | | |
-| S11 | 3FS 独立系统论文 | FAST 2027（已录用，2026-12 公开） | 📄 | [精读](3fs-fast2027/deep-read.md) | | |
 
-全套的下一步候选（已有精读、补图解与故事版即可）：盘古 2.0、FalconFS、SingularFS、Colossus、3FS。
+全套的下一步候选（已有精读、补图解与故事版即可）：盘古 2.0、FalconFS、SingularFS、Colossus。
 
 ## 5. 主题详解文档
 
@@ -517,7 +518,7 @@ FUSE 与内核通道、客户端缓存一致性、分布式锁、flash 缓存准
 | 2026 | [Preparation Meets Opportunity: Enhancing Data Preprocessing for ML Training With Seneca](https://www.usenix.org/conference/fast26/presentation/desai) | Syracuse 等 | FAST | 并发训练的缓存划分与采样，SHADE 的后续方向 | P2 | ⬜ 未收录 |
 | 2026 | [Checkmate: Zero Performance Overhead Model Checkpointing via Network Gradient Replication](https://www.usenix.org/conference/nsdi26/presentation/bhardwaj) | — | NSDI | 网络复制梯度的 checkpoint | P2 | ⬜ 未收录 |
 | 2026 | [Sharing a Fabric with Collective Communication: Two Storage Penalties in DL Training（Nimbus）](topics/hpc-ai-storage.md#45-nimbus) | 南洋理工大学 / LLNL | [PDSW](https://sc26.supercomputing.org/proceedings/workshops/workshop_pages/ws_pdsw101.html) | 区分共享网络上的数据加载长尾与集合通信阻塞 | P1 | 📝 简述 |
-| 2026 | [3FS: A High-Bandwidth Distributed File System for AI Infrastructure](3fs-fast2027/deep-read.md) | DeepSeek-AI | [FAST 2027](https://www.usenix.org/conference/fast27/presentation/zhou)（已录用，2026-12 公开） | 按块切换副本与纠删码，区分普通文件与可重算 KV Cache 的恢复策略 | — | 📄 精读 |
+| 2026 | [3FS: A High-Bandwidth Distributed File System for AI Infrastructure](3fs-fast2027/deep-read.md) | DeepSeek-AI | [FAST 2027](https://www.usenix.org/conference/fast27/presentation/zhou)（已录用，2026-12 公开） | 按块切换副本与纠删码，区分普通文件与可重算 KV Cache 的恢复策略 | — | ✅ 全套 |
 
 相关：[FalconFS](falconfs-nsdi2026/deep-read.md)（S05，深度学习流水线元数据）、[CacheSack](cachesack-atc2022/deep-read.md)（S06）、[CacheLib](https://www.usenix.org/conference/osdi20/presentation/berg)（S06）、[3FS 调研](../project/3fs/README.md)
 

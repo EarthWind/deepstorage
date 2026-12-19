@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>换盘后的 108 分钟，3FS 怎么边修边写？</title>
+<style>
+:root{--ink:#142e48;--blue:#1f4e9e;--muted:#536879;--line:#d6e1ee}
+*{box-sizing:border-box}
+body{max-width:790px;margin:auto;padding:52px 32px 90px;background:#fff;color:var(--ink);font:18px/1.92 "Noto Serif CJK SC","Songti SC",serif;overflow-wrap:anywhere}
+h1,h2,h3,figcaption,.meta,table,.golden,.ps{font-family:system-ui,"PingFang SC","Microsoft YaHei",sans-serif}
+h1{font-size:clamp(27px,4.1vw,40px);line-height:1.38;letter-spacing:-.025em;margin:0 0 18px;text-wrap:balance}
+h1:before{content:"3FS    /    FAST 2027";display:block;font:700 14px/1.35 system-ui;color:var(--blue);border-left:12px solid #e8711a;letter-spacing:.1em;padding-left:12px;margin-bottom:25px}
+.meta{font-size:14px;line-height:1.85;border-bottom:1px solid var(--line);padding-bottom:24px;margin-bottom:34px;color:var(--muted)}
+a,strong,h2{color:var(--blue)}a{text-underline-offset:4px}
+h2{font-size:1.4em;line-height:1.45;margin:2.4em 0 .9em}
+h3{font-size:1.05em}
+p{margin:1em 0}figure{margin:2em 0}img{display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:8px}
+figcaption,.ps{font-size:14px;line-height:1.7;color:var(--muted);margin-top:.7em}
+table{border-collapse:collapse;width:100%;font-size:.86em;line-height:1.65;margin:1.6em 0}
+th,td{padding:10px;text-align:left;border:1px solid var(--line)}th{color:var(--blue);background:#edf3fc}
+blockquote{border-left:4px solid #d46c1d;padding:.65em 1em;background:#fff6ed;margin:1.5em 0}
+code{font: .87em/1.65 monospace;color:#194380}pre{white-space:pre-wrap;word-break:break-all;background:#f3f6fa;padding:16px;border-radius:6px}
+.golden{font-size:1.18em;font-weight:700;color:var(--blue);border-block:2px solid var(--blue);text-align:center;padding:1.1em 0;margin:2em 0}
+@media(max-width:600px){body{padding:28px 17px 55px;font-size:16px}th,td{padding:6px}h2{font-size:1.28em}}
+@media print{figure,pre,table{break-inside:avoid}h2{break-after:avoid}}
+</style>
+</head>
+<body>
+<h1>换盘后的 108 分钟，3FS 怎么边修边写？</h1>
+<!-- 备选标题
+1. 一块空盘刚上线，3FS 就让它接手新写入
+2. 同样丢了一块数据，训练要补，推理可以等
+-->
+<div class="meta">3FS: A High-Bandwidth Distributed File System for AI Infrastructure<br>
+Shunfeng Zhou、Yiyuan Liu、Hao Guo 等 · DeepSeek-AI · FAST 2027 已录用<br>
+依据 2026 年 12 月 18 日作者公开版，图号均指该版论文。<br>
+链接：<a href="https://www.usenix.org/conference/fast27/presentation/zhou">会议页面</a> · <a href="https://github.com/deepseek-ai/3FS/blob/aa790ac36e2bb74ef06f2fba50da1ceaff3062f2/docs/3fs_paper.pdf">论文原文</a> · <a href="3fs_paper.pdf">本地 PDF</a> · <a href="deep-read.md">逐章精读</a> · <a href="illustrated/README.md">图解</a></div>
+
+<p>一块坏掉的 SSD 上存着约 25 TiB 数据。换上一块空盘，把缺的内容补齐，花了 108 分钟。</p>
+<p>如果这时候你正负责训练一个大模型，接下来的一小时四十八分钟里，你敢把新进度交给这块空盘吗？</p>
+<p>DeepSeek 的做法是让它一回来就接收新写入。论文图 4 里，新盘每秒接收约 4 GiB 恢复数据，同时还要应付约 2.5 GiB 的前台 I/O 流量。这里有条容易漏看的限制，<strong>恢复中的副本暂时没有资格回答读请求。</strong></p>
+<p>翻到推理缓存那一节，作者给出了一个更出人意料的选择。遇到推理缓存缺片，存储服务器可以一直不去补它。即使有用户恰好需要这段内容，系统算出了缺的部分，也可能只把结果交给用户就结束这次工作。</p>
+<p>同一个文件系统，为什么有的数据要边写边追，有的数据却能一直等？</p>
+
+<h2>先算一算，停下来要错过多少次存档</h2>
+<p>你可以把训练检查点想成游戏存档。机器出了故障，训练程序得找回模型参数，也得找回优化器上次走到了哪里。DeepSeek-V4-Pro 的一份存档约有 10 TiB，训练期间每隔 5 到 20 分钟保存一次。</p>
+<p>照这个节奏，108 分钟够走过五个以上的长周期，或者二十多个短周期。要是每次换盘都得等旧进度搬完才能写新进度，等机器恢复服务，训练很可能已经往前跑了很远。</p>
+<p>还有人在看旧存档。评估团队可能正并排比较好几个版本，后训练作业也在读取此前的结果。对负责存储的人来说，最省事的办法是先把所有人挡在门外，等复制完成再开门。这个办法的代价会落到一整批作业身上。</p>
+<figure><img src="illustrated/00-cover.png" alt="预处理、检查点、推理缓存对存储的不同需求"><figcaption>三种工作共用 3FS 的设计，生产中可以各自部署。约 1 EiB 是多个实例的合计存储量。</figcaption></figure>
+
+<h2>空盘最怕收到一句“把第七行改掉”</h2>
+<p>假设你要接手一本每天都在更新的账簿，同事正在把旧账一页页送过来。这时电话响了，有人说，把第七行改成 300 元。偏偏你还没收到那一页。即使把这行写对，前后几行也全是空的。</p>
+<p>解决办法很直观。让手里有完整账簿的同事先改好，再把改完的整页交给你。这正是 3FS 在恢复期间处理局部写入的办法。</p>
+<p>3FS 把文件切成固定大小的数据块，论文里的默认值是 512 KiB。一个块的几份副本按顺序排成一条链。正常写入先到链头，再沿链向后传，到达链尾后提交，确认信号一路返回。</p>
+<p>当其中一台机器失联，管理服务把故障目标移到链尾。等它回来，排在它前面的那台机器要负两份责任。它一边对照双方的块清单，找出少了哪些、哪些版本旧了，一边把刚改过的完整块发给回来追进度的同伴。</p>
+<blockquote>论文 §4 用了一个很明确的说法，前一台机器是 “the source of truth”。追赶期间，两边记录有出入，就以前驱的版本为准。</blockquote>
+<p>比如只改了 4 KiB，前驱也可能要向新盘发整整 512 KiB。这一跳的数据量放大到 128 倍。好处是新盘收到的每一次更新都自带完整底稿，旧内容还没到，也能把这一页填对。</p>
+<figure><img src="illustrated/05-recovery.png" alt="新盘先接收完整更新，补齐差异以后才服务读请求"><figcaption>恢复中的两件事可以并行。新写入持续前进，旧数据逐块追赶。依据 §4、图 4–5 重绘。</figcaption></figure>
+<p>读者要遵守另一套规则。即使新盘刚刚接收了几页，也要等它追完整条链上的进度才开放读取。管理服务每次改变链拓扑，都会提高版本号。拿着旧版本地址去找存储端的客户端，会收到拒绝，刷新地址后再试。</p>
+<p>同样是把进度写进账簿，为什么要找链头？因为两个人同时来改同一页，总得有人决定先后。3FS 对同一个块最多留一个待提交版本。覆盖时另找位置放新内容，保留已经提交的旧内容。读者遇到仍在修改的副本，默认稍等再试。没有更新悬而未决时，任一副本都能提供读取。</p>
+
+<h2>一台机器掉线，谁来替它干活</h2>
+<p>把故障机器挪到队尾，只解决了继续写的问题。原来找它读数据的人，现在往哪里去？</p>
+<p>想象七个人排值班表。每人值三次班，看起来相当公平。可如果 A 每次都和 B、C 同班，A 请一天假，替他忙的永远只有 B 和 C。排班表还得管另一件事，<strong>每两个人搭过几次班。</strong></p>
+<figure><img src="illustrated/03-placement.png" alt="七节点三副本链表，前三条链包含 A 和六个不同的伙伴"><figcaption>按论文表 4 重排。左表的每个编号列是一条链，橙色表示故障节点 A。这个例子用三副本演示排法。</figcaption></figure>
+<p>看左表的第 1 至 3 条链。第一列 A 搭配 B 和 C，第二列搭配 E 和 D，第三列搭配 F 和 G。划掉 A，剩下六个人恰好各出现一次。换任何一个人请假，也能得到同样的结果。</p>
+<p>这种排法在组合数学里叫平衡不完全区组设计，英文缩写 BIBD。3FS 提前把链表排好。应用打开文件时拿到布局参数，客户端用文件里的随机种子复原选链顺序，算出某个偏移该去找哪条链。一次大读取切成几百块，也用不着为每块单独问路。</p>
+<figure><img src="illustrated/01-architecture.png" alt="先通过元数据服务打开文件，再由客户端直接访问存储服务"><figcaption>路径 ① 查文件名和布局，路径 ② 直接读写数据。链版本过期时，客户端通过路径 ③ 刷新路由。</figcaption></figure>
+<p>这个办法有个前提。如果所有人都追着第一列的一个热门文件块读，B 和 C 仍然最忙。排班表能分散替班机会，每一次班有多忙，还要看真实请求。</p>
+
+<h2>文件的前半段，能比后半段更省空间</h2>
+<p>把每一页都完整抄两遍，恢复起来方便，盘用得也快。3FS 给了同一个文件里的每一块数据一个单独选择的机会。</p>
+<p>刚写到一半的尾块，接下来还要改，先保留完整副本。前面已经写满、过了一段时间都没动的块，可以拆开来存。论文举的等待时间是 30 分钟。若应用一次就交来完整一块，客户端还可以当场把它编码好。</p>
+<figure><img src="illustrated/04-encoding.png" alt="512 KiB 数据可以存为双副本或八个数据片与两个校验片"><figcaption>按 8+2 编码时，每片 64 KiB。D 代表数据，P 代表校验。左边是双副本，右边是纠删码。</figcaption></figure>
+<p>拿一块 512 KiB 的数据算一遍。两份完整副本占 1,024 KiB。把原文分成八片，再算出两片能帮忙还原内容的校验片，十片一共只用 640 KiB。单看这笔账，少了 37.5%。这就是纠删码在这里的吸引力。</p>
+<p>节省的空间有代价。客户端读普通文件时先去复制链打听状态。若已经转成纠删码，再去取八份数据片和一份校验片。只要先回来的八份足以还原内容，就能结束等待。有一台机器慢了，校验片正好可以顶上。</p>
+<p>写起来又是另一回事。你只改其中一小段，相关的校验片也要跟着改。万一改了一半断电，多台机器上的内容怎么对齐？3FS 先把这个块转回完整副本，再做局部修改。复制链上记录块形态的那条元数据，决定此刻哪种存法有效。</p>
+<p>所以，反复改动文件开头几个字节的应用，最好先测一测转换流量。还有个更要紧的边界，一块更新成功，只能说明这一块写好了。要让几十台机器一起看见一份完整检查点，应用仍得等所有部分写完再发布。</p>
+
+<h2>昨天的对话，今天还值得留吗</h2>
+<p>推理服务遇到的是另一种存档。你昨天发了一份长文档，今天接着问第二个问题。如果前面那段输入相同，模型可以复用先前算过的键和值。这些中间结果有个常见的名字，KV Cache。</p>
+<p>论文表 2 里有一组很能说明问题的数字。V4-Flash 聊天场景下，一块缓存两次被使用的间隔，中位数是 66 秒，到了第 99 百分位却有 80,712 秒，差不多 22 个半小时。只盯着那一分钟，很容易错估隔天继续对话的需求。</p>
+<p>DeepSeek 为缓存单独部署了 300 台存储节点，存了约 100 PiB。推理机器增减时，已经存下来的缓存容量仍然稳定。读者可以从另一个角度理解多留一点缓存的价值。假设一百次访问中原来要重算五次，后来只要重算一次，命中率增长四个百分点，剩下的重算次数却少了八成。</p>
+<p>既然缓存可以重算，为什么还要为它付出校验片的空间？因为一段很长的输入会分布在许多盘上，一块盘可能同时牵连很多人的上下文。如果只坏一块盘就让大量长前缀同时失效，推理机器会突然接到一大堆额外的计算。</p>
+<p>纠删码能帮这次请求把内容凑回来。等这次请求有了答案，接下来才轮到一个独立的决定，要不要把缺的那一片重新写到盘上？</p>
+<blockquote>作者在 §6.2 把原因归结为 “KV Cache is disposable”。缓存丢了可以重新计算，重新计算要花时间和算力。</blockquote>
+<figure><img src="illustrated/06-kv-cache.png" alt="普通文件和推理缓存缺失分片时，修复路径不同"><figcaption>同样缺一片，读者能把内容还原出来，也可以稍后再补盘。这里用 4+2 举例。</figcaption></figure>
+<p>3FS 让读取给出线索。热门前缀有人反复来读，每次符合条件的降级读取都能给它一次补写的机会。冷门前缀可能再也没人来问，等空间满了，系统按最近使用情况淘汰它，连一次多余的写入也省了。</p>
+<table><thead><tr><th>缺了什么</th><th>谁来补</th><th>要保住什么</th></tr></thead><tbody>
+<tr><td>文件副本</td><td>前驱补齐差异</td><td>最新完整副本</td></tr>
+<tr><td>文件校验片或数据片</td><td>存储端主动重建，读者也能参与</td><td>持久数据的冗余</td></tr>
+<tr><td>缓存分片</td><td>降级读时按概率尝试</td><td>下次复用的机会</td></tr>
+</tbody></table>
+<p>这里的概率到底是多少？论文没有公布线上取值。好在 3FS 已经开源，可以沿着 <a href="https://github.com/deepseek-ai/3FS/tree/690c46a99e692b3ed167db959214253db160feb0">vnext 的固定版本</a>看两个判断。</p>
+<p>第一个判断是这次要不要参加修复。以下节选自 <a href="https://github.com/deepseek-ai/3FS/blob/690c46a99e692b3ed167db959214253db160feb0/src/client/kvcache/KvCacheRead.cc#L1019-L1022">src/client/kvcache/KvCacheRead.cc 第 1019–1022 行</a>，省略了计数语句。</p>
+<pre><code>if (!folly::Random::randBool(
+    config.
+    enable_reconstruct_on_read)) {
+  co_return;
+}</code></pre>
+<p>这个开关取值可以在 0 到 1 之间。公开代码的<a href="https://github.com/deepseek-ai/3FS/blob/690c46a99e692b3ed167db959214253db160feb0/src/client/kvcache/KvCacheClient.h#L1144">全局默认值</a>是 1.0，意味着默认能通过这一关。后面还要看修复带宽和请求剩余时间。</p>
+<p>第二个判断更容易被忽略。假设你刚还原出旧内容，另一位写者已经换了新版本，这时热心地把旧片补回去，反而可能添乱。看 <a href="https://github.com/deepseek-ai/3FS/blob/690c46a99e692b3ed167db959214253db160feb0/src/client/kvcache/KvCacheReconstruct.cc#L83-L91">src/client/kvcache/KvCacheReconstruct.cc 第 83–91 行</a>，省略了日志。</p>
+<pre><code>if (crResult-&gt;meta-&gt;etag
+    != meta.etag) {
+  co_return Void{};
+}</code></pre>
+<p>客户端把元数据重读一遍，发现版本标识已经变化就停手。即便手里的数据曾经正确，修复之前仍要确认它属于现在这个版本。</p>
+
+<h2>每秒读 10.8 TiB，用户要等多久</h2>
+<p>缓存块散布在许多机器上，读一次长前缀可能带来一批请求。3FS 把能发往同一台存储服务的请求装进一次远程调用，像把寄往同一地址的几封信合装进一个信封。接收一方同时能收的包裹有限，合装以后，同样多的名额能运回更多内容。</p>
+<p>文件应用也可以选择专门的批量接口 USRBIO。应用把要读的位置写进共享队列，网卡可以直接访问注册过的缓冲区。万一进程突然退出，内核关掉它持有的虚拟目录句柄，守护进程借这个通知清理共享资源。已经在途的请求仍能用完自己的缓冲区。</p>
+<figure><img src="illustrated/02-usrbio.png" alt="USRBIO 提交队列、数据缓冲区与退出通知"><figcaption>文件客户端的批量接口保留了 FUSE 的退出通知。专用缓存客户端还可以直接按块访问存储服务。</figcaption></figure>
+<p>这些机制最终支撑了多大的流量？论文分别展示了两套生产实例一天内的读带宽。看图时要把节点数和请求类型一起带上。</p>
+<figure><img src="illustrated/07-results.png" alt="通用实例日均读取 0.96 TiB/s，缓存实例日均读取 6.3 TiB/s"><figcaption>依据论文图 3–5 和图 7–8 重绘。左图灰条是日平均值，深蓝条是峰值。两组数据来自不同的作业和集群。</figcaption></figure>
+<table><thead><tr><th>观察范围</th><th>读平均值</th><th>读峰值</th></tr></thead><tbody>
+<tr><td>通用，240 节点</td><td>0.96 TiB/s</td><td>4.67 TiB/s</td></tr>
+<tr><td>缓存，300 节点</td><td>6.3 TiB/s</td><td>10.8 TiB/s</td></tr>
+</tbody></table>
+<p>如果你在等聊天窗口冒出第一个字，最接近你这次体验的测量，是取齐一条推理请求所需全部缓存用了多久。图 7 给出的中位数是 <strong>14.7 毫秒</strong>。接下来还有排队、计算和生成的时间。单看存储带宽，推不出首字要等多久。</p>
+<p>再看一周的统计，图 8 里 V4-Flash 的平均命中率约为 95.0%，V4-Pro 为 97.6%。作者还量了每块缓存从最后一次访问到被淘汰的间隔。观察到的下界，API 至少 2.7 天，聊天至少 7.7 天。空间满了才触发淘汰，下一周如果负载变了，这个数字也会变。</p>
+
+<h2>有两件事，照搬之前得先问清</h2>
+<p>第一件是你的应用是否能管住删除。3FS 做到每秒 97 万次只读打开，靠的是数据集通常会保留到作业结束，系统省去了持久登记只读描述符的一步。论文 §3.4 也直说 “This relaxes POSIX unlink semantics”。如果清理程序提前删掉文件，手中握着只读描述符的旧读者就失去了文件继续存续的保证。</p>
+<p>第二件是你的流量有没有论文里那样分散。换盘期间，图 4 里新盘的 I/O 延迟从约 2 毫秒涨到 4 毫秒。图 5 里的四个客户端整体变化却很小。文件铺在数十到数百条链上，大多数请求能继续走其他路径。若你每天都在反复改同一个热门块，最好亲自量一下最慢那批请求等了多久。</p>
+<p>回到开头那块空盘。108 分钟里，它可以接住新进度，因为前驱送来的是一整页。它还不能替读者翻旧账，因为缺页尚未补齐。换到能重算的推理缓存，读者已经拿到这一页之后，系统甚至可以把补写的机会留给下一位来访者。</p>
+<div class="golden">读者现在要拿到的内容，和磁盘今天要补齐的内容，可以分开决定。</div>
+</body>
+</html>
